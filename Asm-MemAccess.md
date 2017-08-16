@@ -40,3 +40,8 @@
         mov     r/m, ss:[sp]  
         add     sp, 2
         ```
+
+
+[Previouse Chapter](Asm-Register)
+
+[Next Chapter](Asm-Debug)

@@ -29,3 +29,7 @@
     3. 任意时刻，CPU总在执行CS:IP指向的内存单元的指令
     4. 80x86CPU加点启动或复位的时候，CS = ffffH, IP = 0000H
     5. CS, IP无法通过mov指令改变，可以通过转移指令jmp的相关指令改变
+
+[Previouse Chapter](Asm-Basic)
+
+[Next Chapter](Asm-MemAccess)

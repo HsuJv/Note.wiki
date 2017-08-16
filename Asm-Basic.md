@@ -33,4 +33,6 @@
     1. 主板上有通过总线相连的pc核心、主要器件
     2. CPU通过接口实现和外部设备的通信
 
+No Previouse Chapter
 
+[Next Chapter](Asm-Register)

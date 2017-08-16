@@ -8,3 +8,9 @@
 + A: 以汇编指令的格式向内存中写入机器指令
 + P: 以单步步过方式执行一条指令
 + G: 执行到(CS:)指定地址处停止
+
+
+
+[Previouse Chapter](Asm-MemAccess)
+
+[Next Chapter](Asm-1stPro)
