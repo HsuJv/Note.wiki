@@ -29,3 +29,9 @@
     1. 80x86CPU中，地址0:200到0:2ff共256B的内存单元是肯定不会有任何数据
     1. 所以可以认为这是一段安全的空间
     1. 在这一段空间内存储数据不会对操作系统产生影响
+
+
+[Previouse Chapter](Asm-1stPro)
+
+[Next Chapter](Asm-MultiSeg)
+
