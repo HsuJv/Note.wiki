@@ -22,11 +22,11 @@
     2. 单位: <img src="http://latex.codecogs.com/svg.latex?1 GB = 2^{10} MB = 2^{20} KB = 2^{30} B = 2^{33} bits" alt="Crash">
 
 1. CPU对存储器的读和写
-    1. 通过*地址总线(Data Bus)*定位地址
+    1. 通过 *地址总线(Data Bus)* 定位地址
         * n根地址线传递n位地址，最大寻址空间是 <img src="http://latex.codecogs.com/svg.latex?2^{n}" alt="Crash">
-    2. 通过*控制总线(Control Bus)*得到指令
+    2. 通过 *控制总线(Control Bus)* 得到指令
         * 有多少根控制总线，就意味着CPU提供了多少种对外部器件的控制
-    3. 通过*数据总线(Data Bus)*传递数据
+    3. 通过 *数据总线(Data Bus)* 传递数据
         * 数据总线的宽度直接决定CPU和外界的数据传送速度
 
 1. 主板和接口卡
