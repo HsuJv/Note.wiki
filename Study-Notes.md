@@ -1,8 +1,7 @@
-[TOC]
 
-# Table of Contents
++ Table of Contents
 
-## C/Cpp
+    + C/Cpp
 
 ## C#
 
