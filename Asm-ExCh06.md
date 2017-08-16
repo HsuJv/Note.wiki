@@ -3,27 +3,19 @@
 
 ```
 assume cs : code
-```
 
-```
 a segment
     db 1, 2, 3, 4, 5, 6, 7, 8
 a ends
-```
 
-```
 b segment
     db 1, 2, 3, 4, 5, 6, 7, 8
 b ends
-```
 
-```
 d segment
     db 0, 0, 0, 0, 0, 0, 0, 0
 d ends
-```
 
-```
 code segment
 start:
 ...
