@@ -31,6 +31,6 @@ codesg ends
 end start
 ```
 
-思考: 因为编译器在编译程序时就会根据offset给出的标号计算出偏移量， 所以 `mov   cs:[di], ax` 复制给cs:\[offset s\]的开头的指令并不是 `jmp   short   s1` 而是 `jmp     short   offset s2 - offset s1 + 2` 从而导致程序跳转到s标号后，ip的值继续变小，接着执行代码段最开始的返回指令
+思考: 因为编译器在编译程序时就会根据offset给出的标号计算出偏移量， 所以 `mov   cs:[di], ax` 复制给cs:\[offset s\]的开头的指令并不是 `jmp   short   s1` 而是 `jmp     short   offset s2 - offset s1` 从而导致程序跳转到s标号后，ip的值继续变小，接着执行代码段最开始的返回指令
 
 [Return To Notes](Asm-Jmp)
