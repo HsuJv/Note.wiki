@@ -40,6 +40,6 @@ end start
 
 [Think And Solve](Asm-ExCh06)
 
-[Previouse Chapter](Asm-Bx_Loop)
+[Previous Chapter](Asm-Bx_Loop)
 
 [Next Chapter](Asm-LocFlex)

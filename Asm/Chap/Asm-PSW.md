@@ -93,6 +93,6 @@
 >       IF     EI  DI
 >       TF     --  --
 
-[Previouse Chapter](Asm-CallRet)
+[Previous Chapter](Asm-CallRet)
 
 [Next Chapter](Asm-In_Interrupt)

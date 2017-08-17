@@ -89,6 +89,6 @@ end start
 
 [Think And Solve](Asm-ExCh09-2)
 
-[Previouse Chapter](Asm-DataPro)
+[Previous Chapter](Asm-DataPro)
 
 [Next Chapter](Asm-CallRet)

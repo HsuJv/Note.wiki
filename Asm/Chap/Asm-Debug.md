@@ -11,6 +11,6 @@
 
 
 
-[Previouse Chapter](Asm-MemAccess)
+[Previous Chapter](Asm-MemAccess)
 
 [Next Chapter](Asm-1stPro)

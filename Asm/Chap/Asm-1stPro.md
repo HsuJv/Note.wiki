@@ -55,6 +55,6 @@
 + PSP
     + exe文件加载之后，内存的前256字节会被创建为一个程序的前缀(PSP)，DOS要利用PSP来和被加载程序进行通信
 
-[Previouse Chapter](Asm-Debug)
+[Previous Chapter](Asm-Debug)
 
 [Next Chapter](Asm-Bx_Loop)

@@ -66,6 +66,6 @@ table ends
 
 [Think And Solve](Asm-ExCh08)
 
-[Previouse Chapter](Asm-LocFlex)
+[Previous Chapter](Asm-LocFlex)
 
 [Next Chapter](Asm-Jmp)

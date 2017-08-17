@@ -41,6 +41,6 @@
         ```
 
 
-[Previouse Chapter](Asm-Register)
+[Previous Chapter](Asm-Register)
 
 [Next Chapter](Asm-Debug)

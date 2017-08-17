@@ -30,6 +30,6 @@
     + 80x86CPU加点启动或复位的时候，CS = ffffH, IP = 0000H
     + CS, IP无法通过mov指令改变，可以通过转移指令jmp的相关指令改变
 
-[Previouse Chapter](Asm-Basic)
+[Previous Chapter](Asm-Basic)
 
 [Next Chapter](Asm-MemAccess)

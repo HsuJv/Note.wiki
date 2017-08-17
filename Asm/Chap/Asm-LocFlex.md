@@ -46,7 +46,7 @@
     + *bx和bp可以相互替换，si和di同样也可以*
 
 
-[Previouse Chapter](Asm-MultiSeg)
+[Previous Chapter](Asm-MultiSeg)
 
 [Next Chapter](Asm-DataPro)
 

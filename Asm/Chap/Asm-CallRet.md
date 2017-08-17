@@ -63,6 +63,6 @@
 
 [Think And Solve](Asm-ExCh10-2)
 
-[Previouse Chapter](Asm-Jmp)
+[Previous Chapter](Asm-Jmp)
 
 [Next Chapter](Asm-PSW)

@@ -31,7 +31,7 @@
     + 在这一段空间内存储数据不会对操作系统产生影响
 
 
-[Previouse Chapter](Asm-1stPro)
+[Previous Chapter](Asm-1stPro)
 
 [Next Chapter](Asm-MultiSeg)
 
