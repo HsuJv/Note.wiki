@@ -21,6 +21,8 @@
         + [Data Processing](Asm-DataPro)
         + [The Branch Instructions](Asm-Jmp)
         + [Call And Ret](Asm-CallRet)
+        + [Program Status Word](Asm-PSW)
+        + [Internal Interrupt](Asm-In_Interrupt)
 
     + DisAsm
 
