@@ -19,6 +19,8 @@
         + [Program With MultiSegment](Asm-MultiSeg)
         + [Locating Flexibly](Asm-LocFlex)
         + [Data Processing](Asm-DataPro)
+        + [The Branch Instructions](Asm-Jmp)
+        + [Call And Ret](Asm-CallRet)
 
     + DisAsm
 

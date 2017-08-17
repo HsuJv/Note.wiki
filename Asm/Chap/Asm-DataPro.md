@@ -59,5 +59,13 @@ table segment
 table ends
 ```
 
-    > 编程，将data段中的数据按如下格式写入到table段中，并计算21年中的人均收入(取整)，结果也按照下面的格式保存在table段中
+    > 编程，将data段中的数据按如下格式写入到table段中，并计算21年中的人均收入(
+    > 取整)，结果也按照下面的格式保存在table段中
+
 ![Asm-ExCh08_Pic](Asm-ExCh08_Pic.png)
+
+[Think And Solve](Asm-ExCh08)
+
+[Previouse Chapter](Asm-LocFlex)
+
+[Next Chapter](Asm-Jmp)

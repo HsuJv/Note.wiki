@@ -42,7 +42,6 @@ s1:
 
 接着，再进行8次循环，一次使用 `add` 指令将b段数据与d段数据相加，结果保存在d段
 
-
 ```
     mov cx, 8
 s2:
@@ -54,6 +53,7 @@ s2:
 ```
 
 
-详细代码在Repository中可见
+详细代码在Repository-Note中可见
 
 [Return To Notes](Asm-MultiSeg)
+
