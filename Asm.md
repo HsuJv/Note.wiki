@@ -95,7 +95,7 @@
 ### 内存访问
 
 
-+ DS和\[address\]
++ DS和[address]
     + 80x86CPU中的DS段寄存器同常用来存放要访问的数据的段地址
     + 索引时默认使用DS中的段地址，和指令给出的偏移地址进行寻址
     + 当然，也可以显示的给出段寄存器
@@ -209,7 +209,7 @@
 
 + [bx]
     + 对于编译器来说，`mov     ax, [0]`等价于`mov     ax, 0`
-    + 所以偏移地址不由立即数给出，而是存在\[bx\]中
+    + 所以偏移地址不由立即数给出，而是存在[bx]中
     + 将指令改写为
     ```
     mov     bx, 0
@@ -301,38 +301,38 @@ end start
     + 小写字母转换为大写 `and       [bx], 11011111b` 
     + 大小写互相转换 `xor     [bx], 20h`
 
-+ \[bx+idata\]
-    + 还可以表述为\[idata+bx\]、idata\[bx\]、\[bx\].idata三种形式
-    + idata\[bx\]形式中，idata可以表述为数组首地址
-    + \[bx\].idata形式中，idata可以表述为结构体内数据的offset
++ [bx+idata]
+    + 还可以表述为[idata+bx]、idata[bx]、[bx].idata三种形式
+    + idata[bx]形式中，idata可以表述为数组首地址
+    + [bx].idata形式中，idata可以表述为结构体内数据的offset
 
 + si和di
     + *源变址寄存器si(source index)* 、*目的变址寄存器di(destination index)*常用来进行复制功能，ds:si指向被复制内存, ds:di指向目的内存，然后使用循环完成复制(或其他操作)
-    + 可以利用\[bx(si/di)+idata\]使程序更加简洁
+    + 可以利用[bx(si/di)+idata]使程序更加简洁
 
-+ \[bx+si\]和\[bx+di\]
-    + 还可以表述为\[bx\]\[si\]
++ [bx+si]和[bx+di]
+    + 还可以表述为[bx][si]
     + 用于二维数组
 
-+ \[bx+si+idata\]和\[bx+di+idata\]
-    + 还可以表述为\[bx+idata+si\]、\[idata+bx+si\]、idata\[bx\]\[si\]、\[bx\].idata\[si\]、\[bx\]\[si\].idata
-    + 用于表格中的数据项: \[bx\].idata\[si\]可以表述为表.行\[属性\], idata\[bx\]\[si\]可以表述为表\[行\]\[属性\]; idata也可以表述为某行某属性中某成员变量的offset
++ [bx+si+idata]和[bx+di+idata]
+    + 还可以表述为[bx+idata+si]、[idata+bx+si]、idata[bx][si]、[bx].idata[si]、[bx][si].idata
+    + 用于表格中的数据项: [bx].idata[si]可以表述为表.行[属性], idata[bx][si]可以表述为表[行][属性]; idata也可以表述为某行某属性中某成员变量的offset
 
 + 灵活的寻址方式
-    + \[idata\], 立即寻址，汇编中等效于idata
-    + ds:/es:\[idata\], 直接寻址
-    + \[bx\]、\[si\], 寄存器间接寻址
-    + \[bx+idata\]、\[si+idata\], 寄存器相对寻址
-    + \[bx+si\], 基址变址寻址
-    + \[bx+si+idata\] , 相对基址变址寻址
+    + [idata], 立即寻址，汇编中等效于idata
+    + ds:/es:[idata], 直接寻址
+    + [bx]、[si], 寄存器间接寻址
+    + [bx+idata]、[si+idata], 寄存器相对寻址
+    + [bx+si], 基址变址寻址
+    + [bx+si+idata] , 相对基址变址寻址
     + *bx和bp可以相互替换，si和di同样也可以*
 
 ### 数据处理的两个基本问题
 
 + bx, si, di, bp
-    * 80x86CPU中，有且只有四个寄存器(bx, si, di, bp)可以用在'\[...\]'进行内存单元的寻址
-    * bx和bp不能同时出现在一个'\[ \]'中
-    * si和di不能同时出现在一个'\[ \]'中
+    * 80x86CPU中，有且只有四个寄存器(bx, si, di, bp)可以用在'[...]'进行内存单元的寻址
+    * bx和bp不能同时出现在一个'[ ]'中
+    * si和di不能同时出现在一个'[ ]'中
     * 只要没有显式指明段地址，若bp出现，则默认为ss段，否则为ds段
 
 + 机器指令处理的数据所在位置
