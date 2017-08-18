@@ -67,7 +67,7 @@ s2:
 
 详细代码在Repository-Note中可见
 
-[Return To Notes](Asm-MultiSeg)
+[Return To Notes](Asm#%E5%8C%85%E5%90%AB%E5%A4%9A%E4%B8%AA%E6%AE%B5%E7%9A%84%E7%A8%8B%E5%BA%8F)
 
 ### Chapter 08: 
     > Power idea 公司从1975年成立一直到1995年的基本情况如下
@@ -147,7 +147,7 @@ l2:
 
 详细代码在Repository-Note中可见
 
-[Return To Notes](Asm-DataPro)
+[Return To Notes](Asm#%E6%95%B0%E6%8D%AE%E5%A4%84%E7%90%86%E7%9A%84%E4%B8%A4%E4%B8%AA%E5%9F%BA%E6%9C%AC%E9%97%AE%E9%A2%98)
 
 ### Chapter 09-1: 
     > 分析下面程序，在运行前思考，这个程序可以正确返回吗？
@@ -184,7 +184,7 @@ end start
 
 思考: 因为编译器在编译程序时就会根据offset给出的标号计算出偏移量， 所以 `mov   cs:[di], ax` 复制给cs:\[offset s\]的开头的指令并不是 `jmp   short   s1` 而是 `jmp     short   offset s2 - offset s1` 从而导致程序跳转到s标号后，ip的值继续变小，接着执行代码段最开始的返回指令
 
-[Return To Notes](Asm-Jmp)
+[Return To Notes](Asm#%E8%BD%AC%E7%A7%BB%E6%8C%87%E4%BB%A4%E7%9A%84%E5%8E%9F%E7%90%86)
 
 ### Chapter 09-2:
     > 编程。在屏幕中间分别显示绿色、绿底红色、白底蓝色的字符串'Welcome to 
@@ -214,7 +214,7 @@ end start
 
 详细代码在Repository-Note中可见
 
-[Return To Notes](Asm-Jmp)
+[Return To Notes](Asm#%E8%BD%AC%E7%A7%BB%E6%8C%87%E4%BB%A4%E7%9A%84%E5%8E%9F%E7%90%86)
 
 ### Chapter 10-1:
     > 编写一个通用的子程序来实现显示字符串的功能
@@ -295,4 +295,4 @@ trans:
 
 详细代码在Repository-Note中可见
 
-[Return To Notes](Asm-CallRet)
+[Return To Notes](Asm#call%E5%92%8Cret%E6%8C%87%E4%BB%A4)

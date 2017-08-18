@@ -278,7 +278,7 @@ code ends
 end start
 ```
 
-[Think And Solve](Asm-ExCh06)
+[Think And Solve](AsmEx#Chapter-06)
 
 ### 更灵活定位内存地址
 
@@ -397,7 +397,7 @@ table ends
     > table:0    | '1 9 7 5' |   |     16   |   |    3     |  |     ??     |
     > table:10H  | '1 9 7 6' |   |     22   |   |    7     |  |     ??     | 
 
-[Think And Solve](Asm-ExCh08)
+[Think And Solve](AsmEx#Chapter-08)
 
 ### 转移指令的原理
 
@@ -462,7 +462,7 @@ codesg ends
 end start
 ```
 
-[Think And Solve](Asm-ExCh09-1)
+[Think And Solve](AsmEx#Chapter-09-1)
 
 #### 实验2:
     > 编程。在屏幕中间分别显示绿色、绿底红色、白底蓝色的字符串'Welcome to 
@@ -488,7 +488,7 @@ end start
     > 含义     BL   R   G   B   I   R   G   B
     >          闪烁    背景    高亮    前景
 
-[Think And Solve](Asm-ExCh09-2)
+[Think And Solve](AsmEx#Chapter-09-2)
 
 ### Call和Ret指令
 
@@ -541,7 +541,7 @@ end start
     >       (cl) = 颜色, ds:si指向字符串的首地址
     > 返回: 无
 
-[Think And Solve](Asm-ExCh10-1)
+[Think And Solve](AsmEx#Chapter-10-1)
 
 #### 实验2:
     > 编写一个通用的子程序来实现不会溢出的除法运算，被除数为dword型，除数为word
@@ -553,7 +553,7 @@ end start
     >       (ax) = 商的低16位
     >       (cx) = 余数
 
-[Think And Solve](Asm-ExCh10-2)
+[Think And Solve](AsmEx#Chapter-10-2)
 
 ### 标志寄存器
 
