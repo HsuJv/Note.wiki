@@ -20,3 +20,5 @@
         + [Chapter 15](AsmEx#chapter-15)
 
     + DisAsm
+        * Environment: windows 7 32-bits basic home; OllyDbg v1.1; IDAPro 6.6
+        - [abex' crackme#1](DisAsm#abex-crackme1)
