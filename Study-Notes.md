@@ -44,8 +44,8 @@
 [Asm#Jmp]: Asm#%E8%BD%AC%E7%A7%BB%E6%8C%87%E4%BB%A4%E7%9A%84%E5%8E%9F%E7%90%86
 [Asm#CallRet]: Asm#call%E5%92%8Cret%E6%8C%87%E4%BB%A4
 [Asm#PSW]: Asm#%E6%A0%87%E5%BF%97%E5%AF%84%E5%AD%98%E5%99%A8
-[Asm#In_Interrupt]: #%E5%86%85%E4%B8%AD%E6%96%AD
+[Asm#In_Interrupt]: Asm#%E5%86%85%E4%B8%AD%E6%96%AD
 [Asm#Int]: Asm#int%E6%8C%87%E4%BB%A4
-[Asm#Port]: (Asm#%E7%AB%AF%E5%8F%A3)
-[Asm#Ex_Interrupt]: (Asm#%E5%A4%96%E4%B8%AD%E6%96%AD)
-[Asm#DirectLoc]: (Asm#%E7%9B%B4%E6%8E%A5%E5%AE%9A%E5%9D%80%E8%A1%A8)
+[Asm#Port]: Asm#%E7%AB%AF%E5%8F%A3
+[Asm#Ex_Interrupt]: Asm#%E5%A4%96%E4%B8%AD%E6%96%AD
+[Asm#DirectLoc]: Asm#%E7%9B%B4%E6%8E%A5%E5%AE%9A%E5%9D%80%E8%A1%A8
