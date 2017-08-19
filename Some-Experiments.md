@@ -10,13 +10,13 @@
 
     + Asm
         + Environment: 80x86CPU, MASM 5.6
-        + [Chapter 06](Asm-ExCh06)
-        + [Chapter 08](Asm-ExCh08)
-        + [Chapter 09.1](Asm-ExCh09-1)
-        + [Chapter 09.2](Asm-ExCh09-2)
-        + [Chapter 10.1](Asm-ExCh10-1)
-        + [Chapter 10.2](Asm-ExCh10-2)
+        + [Chapter 06](AsmEx#chapter-06)
+        + [Chapter 08](AsmEx#chapter-08)
+        + [Chapter 09-1](AsmEx#chapter-09-1)
+        + [Chapter 09-2](AsmEx#chapter-09-2)
+        + [Chapter 10-1](AsmEx#chapter-10-1)
+        + [Chapter 10-2](AsmEx#chapter-10-2)
+        + [Chapter 14](AsmEx#chapter-14)
+        + [Chapter 15](AsmEx#chapter-15)
 
     + DisAsm
-
-
