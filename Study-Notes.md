@@ -29,6 +29,8 @@
         + [Direct Locating][Asm#DirectLoc]
 
     + DisAsm
+        * Environment: windows 7 32-bits basic home; OllyDbg v1.1; IDAPro 6.6
+        * [Reverse 'Hello World'][DisAsm#Chapter01]
 
 
 
@@ -49,3 +51,6 @@
 [Asm#Port]: Asm#%E7%AB%AF%E5%8F%A3
 [Asm#Ex_Interrupt]: Asm#%E5%A4%96%E4%B8%AD%E6%96%AD
 [Asm#DirectLoc]: Asm#%E7%9B%B4%E6%8E%A5%E5%AE%9A%E5%9D%80%E8%A1%A8
+
+[DisAsm#Chapter01]: DisAsm#%E9%80%86%E5%90%91%E5%88%86%E6%9E%90hello-world
+
