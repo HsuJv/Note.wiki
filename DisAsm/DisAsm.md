@@ -212,7 +212,7 @@
         - Characteristics: 标识文件属性, 文件是否是可运行的形态, 是否为DLL等文件信息, 以bit OR形式组合起来(常用值: 0x0002 - exe; 0x2000 - dll)
     * TimeDateStamp成员用来记录编译器创建此文件的时间, 但有的开发工具未提供设置该值的工具
     * 可选头: 是PE结构体中最大的
-```
+    ```
     typedef struct _IMAGE_DATA_DIRECTORY{
         DWORD   VirtualAddress;
         DWORD   Size;
@@ -259,7 +259,7 @@
     +78h IMAGE_DATA_DIRECTORY DataDirectory[IMAGE_NUMBEROF_DIRECTORY_ENTRIES];
     // 数据目录表
     } IMAGE_OPTIONAL_HEADER32, *PIMAGE_OPTIONAL_HEADER32;
-```
+    ```
     * 重要成员:
         * Magic: 为IMAGA_OPTIONAL_HEADER32结构体时, 其职为10B; 64位是为20B
         * AddressOfEntryPoint: 持有EP的RVA值, 指出程序最先执行的代码起始地址

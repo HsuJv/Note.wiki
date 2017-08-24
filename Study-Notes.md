@@ -30,7 +30,7 @@
 
     + DisAsm
         * Environment: windows 7 32-bits basic home; OllyDbg v1.1; IDAPro 6.6
-        * [Notes][DisAsm]
+        * [Notes](DisAsm)
 
 
 
