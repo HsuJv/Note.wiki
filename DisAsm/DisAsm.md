@@ -3,6 +3,8 @@
 - [OllyDbg](#ollydbg)
 - [小端标记法](#%E5%B0%8F%E7%AB%AF%E6%A0%87%E8%AE%B0%E6%B3%95)
 - [栈帧](#%E6%A0%88%E5%B8%A7)
+- [函数调用约定](#%E5%87%BD%E6%95%B0%E8%B0%83%E7%94%A8%E7%BA%A6%E5%AE%9A)
+- [PE文件格式](#pe%E6%96%87%E4%BB%B6%E6%A0%BC%E5%BC%8F)
 
 <!-- /MarkdownTOC -->
 
@@ -81,3 +83,191 @@
 
 *retn* : `(eip) = (esp), (esp) = (esp) + 4`
 *retn N* : `(eip) = (esp), (esp) = (esp) + 4 + N`
+
+### 函数调用约定
+
++ *Calling Convention* 即函数调用约定, 它是对函数调用时如何穿参的一种约定
+    * 调用函数前先把参数压入栈然后再传递给函数
+    * 栈是定义在进程中的一段内存空间, 向下扩展, 其大小被记录在PE头中
+    * 函数执行完成后, 栈中参数会被自然覆盖, 无须清理空间
+    * 函数执行完毕后, ESP恢复到调用前, 这样可引用的栈的大小才不会缩减
+    * 主要的函数调用约定如下: cdecl, stdcall, fastcall
+
++ cdecl
+    * cdecl是主要用在C语言中的使用方式, 调用者负
+    * 好处在于, 它可以像C语言的printf()函数一样, 向被调用函数传递长度可变的参数, 这种长度可变的参数在其他调用约定中很难实现
+    * 责处理栈
+    ```
+    push    argn
+    push    arg(n-1)
+    ...
+    push    arg1
+    calls   func
+    ```
+
++ stdcall
+    * stdcall方式常用win32 api, 该方式由被调用者负责清理栈.
+    * 如果在c语言中想使用stdcall方式编译, 使用关键字_stdcall即可
+    ```
+    return_type     _stdcall    function_name(arg1, arg2, ...)
+    ```
+    + 好处在于, 被调用者内部存在着栈清理代码, 与每次调用函数时都要用`add     esp, xxx` 命令的cdecl方式相比, 代码尺寸要小.
+    ```
+    push    ebp
+    mov     ebp, esp
+    ...
+    mov     esp, ebp
+    pop     ebp
+    retn    xxx     ; 用retn N指令完成栈的清理
+                    ; cdecl方式中该处为retn指令
+    ```
+
++ fastcall
+    * fastcall方式与stdcall方式基本类似, 但是该方式同常使用寄存器(而非栈内存)去传递部分参数(前两个)
+    * 若函数有4个参数, 则前2个参数分别用ecx, edx传递
+
+### PE文件格式
+
++ *PE(Portable Executable)* 文件
+    * PE文件是Windows操作系统下使用的可执行文件格式
+    * PE文件指32位可执行文件, 也称PE32
+    * 64位的可执行文件称为PE+或PE32+
+
++ PE文件种类
+    * 可执行系列: exe, scr
+    * 库系列: dll, ocx, cpl, drv
+    * 驱动程序系列: sys, vxd
+    * 对象文件系列: obj 
+    * 根据PE规范, obj也视为PE文件, 但是obj文件本身不能以任何形式执行
+
++ 基本结构
+    * 从DOS头(DOS header)到节区头(Section header)是PE头部分
+    * 其下的节区合称PE体
+    * 文件中使用偏移(offset), 内存中使用VA(Virtual Address)来表示位置
+    * 各节区头定义了各节区在文件或内存中的大小, 位置, 属性等
+    * PE头与各节区尾部存在一个区域, 称为NULL填充(NULL padding)
+
++ VA & RVA
+    * VA指的是进程虚拟内存的绝对地址, RVA(Relative Virtual Address)指从某个基准位置(ImageBase)开始的相对地址
+    * VA和RVA满足: `RVA + ImageBase = VA` 
+    * PE头内部信息大多以RVA形式存在
+
++ PE头
+    * DOS头: 考虑PE文件对DOS文件的兼容性, 在PE头最前面添加了IMAGE_DOS_HEADER结构体, 用来扩展已有的DOS EXE头
+    ```
+    typedef struct _IMAGE_DOS_HEADER {      // DOS .EXE header
+        WORD   e_magic;                     // Magic number
+        WORD   e_cblp;                      // Bytes on last page of file
+        WORD   e_cp;                        // Pages in file
+        WORD   e_crlc;                      // Relocations
+        WORD   e_cparhdr;                   // Size of header in paragraphs
+        WORD   e_minalloc;                  // Minimum extra paragraphs needed
+        WORD   e_maxalloc;                  // Maximum extra paragraphs needed
+        WORD   e_ss;                        // Initial (relative) SS value
+        WORD   e_sp;                        // Initial SP value
+        WORD   e_csum;                      // Checksum
+        WORD   e_ip;                        // Initial IP value
+        WORD   e_cs;                        // Initial (relative) CS value
+        WORD   e_lfarlc;                    // File address of relocation table
+        WORD   e_ovno;                      // Overlay number
+        WORD   e_res[4];                    // Reserved words
+        WORD   e_oemid;                     // OEM identifier (for e_oeminfo)
+        WORD   e_oeminfo;                   // OEM information; e_oemid specific
+        WORD   e_res2[10];                  // Reserved words
+        LONG   e_lfanew;                    // File address of new exe header
+  } IMAGE_DOS_HEADER, *PIMAGE_DOS_HEADER
+    ```
+    * IMAGE_DOS_HEADER结构体为0x40字节, 其中有两个重要成员:
+        - e_magic: DOS签名(signature, 0x5a4d = 'MZ')
+        - e_lfanew: 指示NT头的偏移
+    * DOS存根(stub): 在DOS头下方, 是个可选项, 且大小不固定, 由代码和数据混合而成, 在32位的Windows OS中不会运行该命令, 但在16位的DOS环境中可以执行
+    * NT头
+    ```
+    typedef struct _IMAGE_NT_HEADERS {
+        DWORD                     Signature;        // PE Signature
+        IMAGE_FILE_HEADER         FileHeader;
+        IMAGE_OPTIONAL_HEADER32   OptionalHeader;
+    } IMAGE_NT_HEADERS32, *PIMAGE_NT_HEADERS32;
+    ```
+    * IMAGE_NT_HEADERS结构体为0xf8字节, 成员有:
+        - Signature 其值为0x00004550（"PE"00）
+        - fileHeader 文件头
+        - Optionalheader 可选头
+    * 文件头:
+    ```
+    typedef struct _IMAGE_FILE_HEADER {
+        WORD    Machine;
+        WORD    NumberOfSections;
+        DWORD   TimeDateStamp;
+        DWORD   PointerToSymbolTable;
+        DWORD   NumberOfSymbols;
+        WORD    SizeOfOptionalHeader;
+        WORD    Characteristics;
+    } IMAGE_FILE_HEADER, *PIMAGE_FILE_HEADER;
+    ```
+    * IMAGE_FILE_HEADER结构体中有如下4种重要成员, 如果它们设置不正确, 将导致文件无法正常运行:
+        - Machine: 每个CPU都拥有唯一的Machine码, 兼容32位Intel x86芯片的Machine码为0x014C, 64位为0x0200
+        - NumberOfSections: 用来指出文件中存在的节区数量, 该值严格大于0, 若与实际节区不等, 将发生运行错误
+        - SizeOfOptionalHeader: 用来指出IMAGE_NT_HEADERS最后一个成员IMAGE_OPTIONAL_HEADER32结构体的大小(PE32+格式的文件中使用的是IMAGE_OPTIONAL_HEADER64结构体)
+        - Characteristics: 标识文件属性, 文件是否是可运行的形态, 是否为DLL等文件信息, 以bit OR形式组合起来(常用值: 0x0002 - exe; 0x2000 - dll)
+    * TimeDateStamp成员用来记录编译器创建此文件的时间, 但有的开发工具未提供设置该值的工具
+    * 可选头: 是PE结构体中最大的
+```
+    typedef struct _IMAGE_DATA_DIRECTORY{
+        DWORD   VirtualAddress;
+        DWORD   Size;
+    } IMAGE_DATA_DIRECTORY, *PIMAGE_DATA_DIRECTORY;
+
+    typedef struct _IMAGE_OPTIONAL_HEADER{
+    //
+    // Standard fields.
+    //
+    +18h WORD Magic; // 标志字, ROM 映像（0107h）,普通可执行文件（010Bh）
+    +1Ah BYTE MajorLinkerVersion; // 链接程序的主版本号
+    +1Bh BYTE MinorLinkerVersion; // 链接程序的次版本号
+    +1Ch DWORD SizeOfCode; // 所有含代码的节的总大小
+    +20h DWORD SizeOfInitializedData; // 所有含已初始化数据的节的总大小
+    +24h DWORD SizeOfUninitializedData; // 所有含未初始化数据的节的大小
+    +28h DWORD AddressOfEntryPoint; // 程序执行入口RVA
+    +2Ch DWORD BaseOfCode; // 代码的区块的起始RVA
+    +30h DWORD BaseOfData; // 数据的区块的起始RVA
+    //
+    // NT additional fields. 以下是属于NT结构增加的领域。
+    //
+    +34h DWORD ImageBase; // 程序的首选装载地址
+    +38h DWORD SectionAlignment; // 内存中的区块的对齐大小
+    +3Ch DWORD FileAlignment; // 文件中的区块的对齐大小
+    +40h WORD MajorOperatingSystemVersion; // 要求操作系统最低版本号的主版本号
+    +42h WORD MinorOperatingSystemVersion; // 要求操作系统最低版本号的副版本号
+    +44h WORD MajorImageVersion; // 可运行于操作系统的主版本号
+    +46h WORD MinorImageVersion; // 可运行于操作系统的次版本号
+    +48h WORD MajorSubsystemVersion; // 要求最低子系统版本的主版本号
+    +4Ah WORD MinorSubsystemVersion; // 要求最低子系统版本的次版本号
+    +4Ch DWORD Win32VersionValue; // 莫须有字段，不被病毒利用的话一般为0
+    +50h DWORD SizeOfImage; // 映像装入内存后的总尺寸
+    +54h DWORD SizeOfHeaders; // 所有头 + 区块表的尺寸大小
+    +58h DWORD CheckSum; // 映像的校检和
+    +5Ch WORD Subsystem; // 可执行文件期望的子系统
+    +5Eh WORD DllCharacteristics; // DllMain()函数何时被调用，默认为 0
+    +60h DWORD SizeOfStackReserve; // 初始化时的栈大小
+    +64h DWORD SizeOfStackCommit; // 初始化时实际提交的栈大小
+    +68h DWORD SizeOfHeapReserve; // 初始化时保留的堆大小
+    +6Ch DWORD SizeOfHeapCommit; // 初始化时实际提交的堆大小
+    +70h DWORD LoaderFlags; // 与调试有关，默认为 0
+    +74h DWORD NumberOfRvaAndSizes; 
+    // 下边数据目录的项数，这个字段自Windows NT 发布以来 // 一直是16
+    +78h IMAGE_DATA_DIRECTORY DataDirectory[IMAGE_NUMBEROF_DIRECTORY_ENTRIES];
+    // 数据目录表
+    } IMAGE_OPTIONAL_HEADER32, *PIMAGE_OPTIONAL_HEADER32;
+```
+    * 重要成员:
+        * Magic: 为IMAGA_OPTIONAL_HEADER32结构体时, 其职为10B; 64位是为20B
+        * AddressOfEntryPoint: 持有EP的RVA值, 指出程序最先执行的代码起始地址
+        * ImageBase: 进程虚拟内存的范围为0-ffffffff(32位系统). 该值指出文件的优先装入地址
+            - exe, dll文件被装载到0-7fffffff
+            - sys文件被载入80000000-ffffffff
+            - 一般而言, 使用开发工具创建好exe后, 其值为00400000, dll文件为10000000
+            - 执行PE文件时:
+                + PE装载器创建进程
+                + 将文件载入内存
+                + 把eip值设置为ImageBase+AddressOfEntryPoint
