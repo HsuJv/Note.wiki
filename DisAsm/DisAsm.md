@@ -191,83 +191,168 @@
     ```
     * IMAGE_NT_HEADERS结构体为0xf8字节, 成员有:
         - Signature 其值为0x00004550（"PE"00）
-        - fileHeader 文件头
-        - Optionalheader 可选头
-    * 文件头:
-    ```
-    typedef struct _IMAGE_FILE_HEADER {
-        WORD    Machine;
-        WORD    NumberOfSections;
-        DWORD   TimeDateStamp;
-        DWORD   PointerToSymbolTable;
-        DWORD   NumberOfSymbols;
-        WORD    SizeOfOptionalHeader;
-        WORD    Characteristics;
-    } IMAGE_FILE_HEADER, *PIMAGE_FILE_HEADER;
-    ```
-    * IMAGE_FILE_HEADER结构体中有如下4种重要成员, 如果它们设置不正确, 将导致文件无法正常运行:
-        - Machine: 每个CPU都拥有唯一的Machine码, 兼容32位Intel x86芯片的Machine码为0x014C, 64位为0x0200
-        - NumberOfSections: 用来指出文件中存在的节区数量, 该值严格大于0, 若与实际节区不等, 将发生运行错误
-        - SizeOfOptionalHeader: 用来指出IMAGE_NT_HEADERS最后一个成员IMAGE_OPTIONAL_HEADER32结构体的大小(PE32+格式的文件中使用的是IMAGE_OPTIONAL_HEADER64结构体)
-        - Characteristics: 标识文件属性, 文件是否是可运行的形态, 是否为DLL等文件信息, 以bit OR形式组合起来(常用值: 0x0002 - exe; 0x2000 - dll)
-    * TimeDateStamp成员用来记录编译器创建此文件的时间, 但有的开发工具未提供设置该值的工具
-    * 可选头: 是PE结构体中最大的
-    ```
-    typedef struct _IMAGE_DATA_DIRECTORY{
-        DWORD   VirtualAddress;
-        DWORD   Size;
-    } IMAGE_DATA_DIRECTORY, *PIMAGE_DATA_DIRECTORY;
+        - FileHeader 文件头:
+        ```
+        typedef struct _IMAGE_FILE_HEADER {
+            WORD    Machine;
+            WORD    NumberOfSections;
+            DWORD   TimeDateStamp;
+            DWORD   PointerToSymbolTable;
+            DWORD   NumberOfSymbols;
+            WORD    SizeOfOptionalHeader;
+            WORD    Characteristics;
+        } IMAGE_FILE_HEADER, *PIMAGE_FILE_HEADER;
+        ```
+        - IMAGE_FILE_HEADER结构体中有如下4种重要成员, 如果它们设置不正确, 将导致文件无法正常运行:
+            + Machine: 每个CPU都拥有唯一的Machine码, 兼容32位Intel x86芯片的Machine码为0x014C, 64位为0x0200
+            + NumberOfSections: 用来指出文件中存在的节区数量, 该值严格大于0, 若与实际节区不等, 将发生运行错误
+            + SizeOfOptionalHeader: 用来指出IMAGE_NT_HEADERS最后一个成员IMAGE_OPTIONAL_HEADER32结构体的大小(PE32+格式的文件中使用的是IMAGE_OPTIONAL_HEADER64结构体)
+            + Characteristics: 标识文件属性, 文件是否是可运行的形态, 是否为DLL等文件信息, 以bit OR形式组合起来(常用值: 0x0002 - exe; 0x2000 - dll)
+        - TimeDateStamp成员用来记录编译器创建此文件的时间, 但有的开发工具未提供设置该值的工具
+        - Optionalheader 可选头: 是PE结构体中最大的
+        ```
+        typedef struct _IMAGE_DATA_DIRECTORY{
+            DWORD   VirtualAddress;
+            DWORD   Size;
+        } IMAGE_DATA_DIRECTORY, *PIMAGE_DATA_DIRECTORY;
 
-    typedef struct _IMAGE_OPTIONAL_HEADER{
-    //
-    // Standard fields.
-    //
-    +18h WORD Magic; // 标志字, ROM 映像（0107h）,普通可执行文件（010Bh）
-    +1Ah BYTE MajorLinkerVersion; // 链接程序的主版本号
-    +1Bh BYTE MinorLinkerVersion; // 链接程序的次版本号
-    +1Ch DWORD SizeOfCode; // 所有含代码的节的总大小
-    +20h DWORD SizeOfInitializedData; // 所有含已初始化数据的节的总大小
-    +24h DWORD SizeOfUninitializedData; // 所有含未初始化数据的节的大小
-    +28h DWORD AddressOfEntryPoint; // 程序执行入口RVA
-    +2Ch DWORD BaseOfCode; // 代码的区块的起始RVA
-    +30h DWORD BaseOfData; // 数据的区块的起始RVA
-    //
-    // NT additional fields. 以下是属于NT结构增加的领域。
-    //
-    +34h DWORD ImageBase; // 程序的首选装载地址
-    +38h DWORD SectionAlignment; // 内存中的区块的对齐大小
-    +3Ch DWORD FileAlignment; // 文件中的区块的对齐大小
-    +40h WORD MajorOperatingSystemVersion; // 要求操作系统最低版本号的主版本号
-    +42h WORD MinorOperatingSystemVersion; // 要求操作系统最低版本号的副版本号
-    +44h WORD MajorImageVersion; // 可运行于操作系统的主版本号
-    +46h WORD MinorImageVersion; // 可运行于操作系统的次版本号
-    +48h WORD MajorSubsystemVersion; // 要求最低子系统版本的主版本号
-    +4Ah WORD MinorSubsystemVersion; // 要求最低子系统版本的次版本号
-    +4Ch DWORD Win32VersionValue; // 莫须有字段，不被病毒利用的话一般为0
-    +50h DWORD SizeOfImage; // 映像装入内存后的总尺寸
-    +54h DWORD SizeOfHeaders; // 所有头 + 区块表的尺寸大小
-    +58h DWORD CheckSum; // 映像的校检和
-    +5Ch WORD Subsystem; // 可执行文件期望的子系统
-    +5Eh WORD DllCharacteristics; // DllMain()函数何时被调用，默认为 0
-    +60h DWORD SizeOfStackReserve; // 初始化时的栈大小
-    +64h DWORD SizeOfStackCommit; // 初始化时实际提交的栈大小
-    +68h DWORD SizeOfHeapReserve; // 初始化时保留的堆大小
-    +6Ch DWORD SizeOfHeapCommit; // 初始化时实际提交的堆大小
-    +70h DWORD LoaderFlags; // 与调试有关，默认为 0
-    +74h DWORD NumberOfRvaAndSizes; 
-    // 下边数据目录的项数，这个字段自Windows NT 发布以来 // 一直是16
-    +78h IMAGE_DATA_DIRECTORY DataDirectory[IMAGE_NUMBEROF_DIRECTORY_ENTRIES];
-    // 数据目录表
-    } IMAGE_OPTIONAL_HEADER32, *PIMAGE_OPTIONAL_HEADER32;
+        typedef struct _IMAGE_OPTIONAL_HEADER {
+        //
+        // Standard fields.
+        //
+        +18h WORD    Magic; // 标志字, ROM 映像（0107h）,普通可执行文件（010Bh）
+        +1Ah BYTE    MajorLinkerVersion; // 链接程序的主版本号
+        +1Bh BYTE    MinorLinkerVersion; // 链接程序的次版本号
+        +1Ch DWORD   SizeOfCode; // 所有含代码的节的总大小
+        +20h DWORD   SizeOfInitializedData; // 所有含已初始化数据的节的总大小
+        +24h DWORD   SizeOfUninitializedData; // 所有含未初始化数据的节的大小
+        +28h DWORD   AddressOfEntryPoint; // 程序执行入口RVA
+        +2Ch DWORD   BaseOfCode; // 代码的区块的起始RVA
+        +30h DWORD   BaseOfData; // 数据的区块的起始RVA
+        //
+        // NT additional fields. 以下是属于NT结构增加的领域。
+        //
+        +34h DWORD   ImageBase; // 程序的首选装载地址
+        +38h DWORD   SectionAlignment; // 内存中的区块的对齐大小
+        +3Ch DWORD   FileAlignment; // 文件中的区块的对齐大小
+        +40h WORD    MajorOperatingSystemVersion; // 要求操作系统最低版本号的主版本号
+        +42h WORD    MinorOperatingSystemVersion; // 要求操作系统最低版本号的副版本号
+        +44h WORD    MajorImageVersion; // 可运行于操作系统的主版本号
+        +46h WORD    MinorImageVersion; // 可运行于操作系统的次版本号
+        +48h WORD    MajorSubsystemVersion; // 要求最低子系统版本的主版本号
+        +4Ah WORD    MinorSubsystemVersion; // 要求最低子系统版本的次版本号
+        +4Ch DWORD   Win32VersionValue; // 莫须有字段，不被病毒利用的话一般为0
+        +50h DWORD   SizeOfImage; // 映像装入内存后的总尺寸
+        +54h DWORD   SizeOfHeaders; // 所有头 + 区块表的尺寸大小
+        +58h DWORD   CheckSum; // 映像的校检和
+        +5Ch WORD    Subsystem; // 可执行文件期望的子系统
+        +5Eh WORD    DllCharacteristics; // DllMain()函数何时被调用，默认为 0
+        +60h DWORD   SizeOfStackReserve; // 初始化时的栈大小
+        +64h DWORD   SizeOfStackCommit; // 初始化时实际提交的栈大小
+        +68h DWORD   SizeOfHeapReserve; // 初始化时保留的堆大小
+        +6Ch DWORD   SizeOfHeapCommit; // 初始化时实际提交的堆大小
+        +70h DWORD   LoaderFlags; // 与调试有关，默认为 0
+        +74h DWORD   NumberOfRvaAndSizes; 
+        // 下边数据目录的项数，这个字段自Windows NT 发布以来 
+        // 一直是16
+        +78h IMAGE_DATA_DIRECTORY DataDirectory[IMAGE_NUMBEROF_DIRECTORY_ENTRIES];
+        // 数据目录表
+        } IMAGE_OPTIONAL_HEADER32, *PIMAGE_OPTIONAL_HEADER32;
+        ```
+        - 重要成员:
+            - Magic: 为IMAGA_OPTIONAL_HEADER32结构体时, 其职为10B; 64位是为20B
+            - AddressOfEntryPoint: 持有EP的RVA值, 指出程序最先执行的代码起始地址
+            - ImageBase: 进程虚拟内存的范围为0-ffffffff(32位系统). 该值指出文件的优先装入地址
+                + exe, dll文件被装载到0-7fffffff
+                + sys文件被载入80000000-ffffffff
+                + 一般而言, 使用开发工具创建好exe后, 其值为00400000, dll文件为10000000
+                + 执行PE文件时:
+                    * PE装载器创建进程
+                    * 将文件载入内存
+                    * 把eip值设置为ImageBase+AddressOfEntryPoint
+            - SectionAlignment, FileAlignment: SectionAlignment指定了节区在内存中的最小单位, FileAlignment指定了节区在磁盘文件中的最小单位
+            - Subsystem: 用来区分系统驱动文件(\*.sys)与普通的可执行文件(\*.exe, \*.dll), Subsystem可拥有的值如下:
+            ```
+            值       含   义          备注
+             1      Driver文件        系统驱动
+             2       GUI文件          窗口应用程序
+             3       GUI文件          控制台应用程序
+            ```
+            - NumberOfRvaAndSizes: 用来指定DataDirectory数组的个数, 虽然结构体定义中明确指出了数组个数为16, 但是PE装载器通过查看NumberOfRvaAndSizes值来识别数组大小, 换言之, 数组大小也可能不是16
+            - DataDirectory: 有IMAGE_DATA_DIRECTORY结构体组成的数组, 每项都被定义有值
+            ```
+            DataDirectory[0] = EXPORT Directory
+            DataDirectory[1] = IMPORT Directory
+            DataDirectory[2] = RESOURCE Directory
+            DataDirectory[3] = EXCEPTION Directory
+            DataDirectory[4] = SECURITY Directory
+            DataDirectory[5] = BASERELOC Directory
+            DataDirectory[6] = DEBUG Directory
+            DataDirectory[7] = COPYRIGHT Directory
+            DataDirectory[8] = GLOBALPTR Directory
+            DataDirectory[9] = TLS Directory
+            DataDirectory[A] = LOAD_CONFIG Directory
+            DataDirectory[B] = BOUND_IMPORT Directory
+            DataDirectory[C] = IAT Directory
+            DataDirectory[D] = DELAY_IMPORT Directory
+            DataDirectory[E] = COM_DESCRIPTOR Directory
+            DataDirectory[F] = Reserved Directory
+            ```
+    * 节区头: 定义了各节区属性, 是由IMAGE_SECTION_HEADER结构体组成的数组, 每个结构体对应一个节区
+    ```
+    类别          访问权限
+    code          执行, 读取权限
+    data          非执行, 读写权限
+    resource      非执行, 读取权限
+    ```
+    ```
+    #define     IMAGE_SIZEOF_SHORT_NAME     8
+    typedef struct _IMAGE_SECTION_HEADER {
+        BYTE    Name[IMAGE_SIZEOF_SHORT_NAME];
+        union   {
+            DWORD   PhysicalAddress;
+            DWORD   VirtualSize;
+        } Misc;
+        DWORD   VirtualAddress;
+        DWORD   SizeofRawData;
+        DWORD   PointerToRawData;
+        DWORD   PointToRelocations;
+        DWORD   PointerToLinenumbers;
+        WORD    NumberOfRelocations;
+        WORD    NumberOfLinenumbers;
+        DWORD   Characteristics;
+    } IMAGE_SECTION_HEADER, *PIMAGE_SECTION_HEADER
     ```
     * 重要成员:
-        * Magic: 为IMAGA_OPTIONAL_HEADER32结构体时, 其职为10B; 64位是为20B
-        * AddressOfEntryPoint: 持有EP的RVA值, 指出程序最先执行的代码起始地址
-        * ImageBase: 进程虚拟内存的范围为0-ffffffff(32位系统). 该值指出文件的优先装入地址
-            - exe, dll文件被装载到0-7fffffff
-            - sys文件被载入80000000-ffffffff
-            - 一般而言, 使用开发工具创建好exe后, 其值为00400000, dll文件为10000000
-            - 执行PE文件时:
-                + PE装载器创建进程
-                + 将文件载入内存
-                + 把eip值设置为ImageBase+AddressOfEntryPoint
+        - VirtualSize: 内存中节区所占大小
+        - VirtualAddress: 内存中节区起始地址(RVA)
+        - SizeofRawData: 磁盘文件中节区所占大小
+        - PointerToRawData: 磁盘文件中节区起始位置
+        - Characteristics: 节区属性(bit OR)
+        ```
+        #define IMAGE_SCN_CNT_CODE              0x00000020 // Section 
+                                                              contains code
+        #define IMAGE_SCN_CNT_INITIALIED_DATA   0x00000040 // Section contains
+                                                              initialized data
+        #define IMAGE_SCN_CNT_UNINITIALIED_DATA 0x00000080 // Section contains
+                                                              uninitialized data
+        #define IMAGE_SCN_MEM_EXECUTE           0x20000000 // Section is 
+                                                              executable
+        #define IMAGE_SCN_MEM_READ              0x40000000 // Section is
+                                                              readable
+        #define IMAGE_SCN_MEM_WRITE             0x80000000 // Section is
+                                                              writeable
+        ```
+        - Name字段: 不以NULL结束, 没有必须使用ASCII值的限制, PE规范未明确规定节区的Name, 所以可以向其中放入任何值
+    * RVA to RAW
+        - PE文件加载到内存时, 每个节区都要能准确完成内存地址与文件偏移间的映射, 这种映射一般称为RVA to RAW
+        - (1) 查找RVA所在节区
+        - (2)使用公司计算文件偏移(RAW): `RAW = RVA - VirtualAddress + PointerToRawData` 
+
++ 映像(Image)
+    * PE文件加载到内存时, 文件不会原封不动地加载
+    * 而要根据节区头定义的节区起始地址, 节区大小等加载
+    * 因此, 磁盘文件中的PE与内存中的PE具有不同的形态
+    * 将加载到内存中的形态称为"映像"以示区别
+
++ IAT
