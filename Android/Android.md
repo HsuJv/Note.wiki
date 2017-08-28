@@ -1,0 +1,178 @@
+<!-- MarkdownTOC -->
+
+- [安卓开发者网站](#%E5%AE%89%E5%8D%93%E5%BC%80%E5%8F%91%E8%80%85%E7%BD%91%E7%AB%99)
+- [Android应用项目的各个文件\(夹\)](#android%E5%BA%94%E7%94%A8%E9%A1%B9%E7%9B%AE%E7%9A%84%E5%90%84%E4%B8%AA%E6%96%87%E4%BB%B6%E5%A4%B9)
+- [Android的外观界面开发](#android%E7%9A%84%E5%A4%96%E8%A7%82%E7%95%8C%E9%9D%A2%E5%BC%80%E5%8F%91)
+- [事件处理](#%E4%BA%8B%E4%BB%B6%E5%A4%84%E7%90%86)
+- [Intents and Intent Filters](#intents-and-intent-filters)
+
+<!-- /MarkdownTOC -->
+
+### 安卓开发者网站
+
++ [中文](https://developer.android.google.cn/index.html)
++ [English](https://developer.android.com/index.html)
+
+### Android应用项目的各个文件(夹)
+1. .gradle, .idea: 这两个目录下放置的都是Android Studio自动生成的一些文件, 无需关心
+
+2. app: 项目中的代码, 资源等内容几乎全部都放置在这个目录下
+
+3. build: 这个目录也不要过多关心, 它主要包含了一些在编译时自动生成的文件
+
+4. gradle: 这个目录下包含了gradle wrapper的配置文件, 使用gradle wrapper的方式不需要提前将gradle下载好, 而是会自动根据本地的缓存情况决定是否需要联网下载gradle。Android Studio默认没有启动gradle wrapper的方式, 如果需要打开, 可以点击Android Studio导航栏→File→Setting→Build, Execution, Deployment→Gradle, 进行配置更改
+
+5. .gitignore: 这个文件用来将指定的目录或者文件排除在版本控制之外 
+
+6. build.gradle: 这是项目全局的.gradle构建脚本, 通常这个文件的内容是不需要修改
+
+7. gardle.properties: 这个文件是全局的.gradle配置文件, 在这里配置的属性将会影响到项目中所有的.gradle编译脚本
+
+8. gradlew, gradlew.bat: 这两个文件是用来在命令行界面中执行gradle命令的, 其中gradlew是在linux或者Mac系统中使用的, gradlew.bat是在windows系统中使用的
+
+9. MyApplication.iml: iml文件是所有IntelliJ IDEA都会自动生成的一个文件, (Android Studio是基于IntelliJ IDEA开发的), 用于标识是一个IntelliJ IDEA项目
+
+10. local.properties: 这个文件用于指定本机中的Android SDK路径
+
+11. setting.gradle: 这个文件用于指定项目中所有引入的模块, 通常情况下模块的引入都是自动完成
+
+### Android的外观界面开发
++ ViewGroup和View: 
+    * ViewGroup相当于一个放置View的容器, 在写布局xml的时候, 会告诉容器(凡是以layout为开头的属性, 都是为用于告诉容器的）, 宽度（layout_width）, 高度（layout_height）, 对齐方式（layout_gravity), margin等 
+    * ViewGroup的职能为: 给childView计算出建议的宽和高和测量模式, 决定childView的位置
+    * View的职责: 根据测量模式和ViewGroup给出的建议的宽和高, 计算出自己的宽和高, 并且在ViewGroup为其指定的区域内绘制自己的形态
+
++ 通过代码和脚本管理外观
+    * 脚本: 创建效率高, 减少业务逻辑代码和外观代码的耦合
+    * 代码: 通过findViewById找到控件, 通过setXXX来设置相应属性
+
++ 资源管理
+    * 通过@索引资源
+    * 通过@+将控件增加到R.java的索引库
+
++ 几种布局的对齐方式
+    + LinearLayout(线性布局): 提供了控件水平(vertical)垂直(horizonta)排列的模型, 同时可以通过设置子控件的weight布局参数控制各个控件在布局中的相对大小
+    ```
+    fill-parent: 占满整个屏幕
+    wrap-content: 刚好适合控件内容的大小
+    对齐方式gravity取值：
+    top: 不改变大小, 位置置于容器的顶部
+    bottom: 不改变大小, 位置置于容器的底部
+    left: 不改变大小, 位置置于容器的左边
+    right: 不改变大小, 位置置于容器的右边
+    center_vertical: 不改变大小, 位置置于容器的纵向中央部分
+    center_horizontal: 不改变大小, 位置置于容器的横向中央部分
+    center: 不改变大小, 位置置于容器的横向和纵向的中央部分
+    fill_vertical: 可能的话, 纵向延伸可以填满容器
+    fiil_horizontal: 可能的话, 横向延伸可以填满容器
+    fiil: 可能的话, 纵向和横向延伸填满容器
+    ```
+    + AbsoluteLayout(坐标布局): 可以让子元素指定准确的x/y坐标值, 并显示在屏幕上, (0, 0)为左上角, 当向下或向右移动时, 坐标值将变大, AbsoluteLayout没有页边框, 允许元素之间互相重叠(尽管不推荐)
+    ```
+    android:layout_x="40px"
+    android:layout_y="56px"    //确定控件位置
+    ```
+    + RelativeLayout(相对布局): 允许子元素指定他们相对于其它元素或父元素的位置(通过ID指定), 因此, 可以左右对齐, 或上下, 或置于屏幕中央的形式来排列两个元素, 元素按顺序排列, 如果第一个元素在屏幕的中央, 那么相对于这个元素的其它元素将以屏幕中央的相对位置来排列。如果使用XML来指定这个layout, 定义它之前, 被关联的元素必须定义。
+    ```
+    android:layout_centerInparent, 将当前控件放置于起父控件的横向和纵向的中央部分
+    android:layout_centerHorizontal, 使当前控件置于父控件横向的中央部分  
+    android:layout_centerVertical, 使当前控件置于父控件纵向的中央部分
+    android:layout_alignParentBottom, 使当前控件的底端和父控件底端对齐
+    android:layout_alignParentLeft, 使当前控件的左端和父控件左端对齐
+    android:layout_alignParentRight, 使当前控件的右端和父控件右端对齐
+    android:layout_alignParentTop, 使当前控件的顶端和父控件顶端对齐
+    android:layout_alignParentBottom, 使当前控件的底端和父控件底端对齐
+    android:layout_above, 将该控件的底部至于给定ID的控件之上
+    android:layout_below, 将该控件的顶部至于给定ID的控件之下
+    android:layout_toLeftOf, 将该控件的右边缘和给定ID的控件的左边缘对齐
+    android:layout_toRightOf, 将该控件的左边缘和给定ID的控件的右边缘对齐
+    android:layout_alignBaseline, 该控件的baseline和给定ID的控件的baseline对齐
+    android:layout_alignBottom, 将该控件的底部边缘与给定ID控件的底部边缘
+    android:layout_alignLeft, 将该控件的左边缘与给定ID控件的左边缘对齐
+    android:layout_alignRight, 将该控件的右边缘与给定ID控件的右边缘对齐
+    android:layout_alignTop, 将给定控件的顶部边缘与给定ID控件的顶部对齐
+    Android:layout_marginBottom/layout_marginLeft/layout_marginRight/layout_marginTop=”n px”, 使当前控件底部/左边/右边/顶部空出相应像素空间
+    ```
+    + FrameLayout(单帧布局): 是最简单的一个布局对象, 它被定制为屏幕上的一个空白备用区域, 之后可以在其中填充一个单一对象, 所有的子元素将会固定在屏幕的左上角, 不能为FrameLayout中的一个子元素指定一个位置, 后一个子元素将会直接在前一个子元素之上进行覆盖填充, 把它们部份或全部挡住（除非后一个子元素是透明的）
+    ```
+    android:src=”@drawable/”, 属性指定所需图片的文件位置, 用ImageView显示图片时, 也应当用android:src指定要显示的图片
+    ```
+    + TableLayout(表格布局): 以行列的形式管理子控件, 每一行为一个TableRow的对象, TableRow也可以添加子控件
+    ```
+    android:collapseColumns=“n”, 隐藏TableLayout里面的TableRow的列n
+    android:stretchColumns=“n”, 设置列n为可延伸的列
+    android:shrinkColumns=“n”, 设置列n为可收缩的列
+    ```
+
+
+### 事件处理
++ 事件处理器(event handler)
+    * 很多控件本身就带有事件处理器, 例如Button.onTouchEvent()
+    * 需要重新定义一个控件继承现有控件, 再重写原有控件的事件处理器
+    * 一般很少使用, 除非要引用一种非标准行为的控件
+
++ 事件监听器(event listner)
+    * 创建一个类, 具有接收事件的功能
+    * 在类当中定义某种事件处理的方法
+    * 形式1:
+    ```
+    XXXListner implements OnClickListner{
+        OnClick(){
+            ....
+        } // 事件处理方法
+    }
+
+    MyActivity extends Activity{
+        OnCreate(){
+            Button b = XXX
+            b.setOnClickListner(new XXXListner) // 将指定的监听器和有事件
+                                                // 处理需求的控件关联起来
+        }
+    }
+    ```
+    * 形式2:
+    ```
+    MyActivity extends Activity implements OnClickListner{ // 某个程序的界面
+                                                           // 既是界面, 又是
+                                                           // 事件监听器
+        OnCreate(){
+            Button b = XXX
+            b.setOnClickListner(this) // 它自身就是一个监听器
+        }
+
+        OnClick(){
+            ....
+        } // 事件处理方法
+    }
+    ```
+    * 形式3:
+    ```
+    MyActivity extends Activity{
+        OnCreate(){
+            Button b = XXX
+            b.setOnClickListner(new OnClickListner(){
+                    OnClick(){
+                        ...
+                    }
+                }) // 使用匿名内部类进行监听器的定义
+        }
+    }
+    ```
+
+### Intents and Intent Filters
++ Intent
+    * Intent这个英语单词的本意是"目的, 意向,  意图", Android中提供了Intent机制来协助应用间的交互与通讯, 或者采用更准确的说法是, Intent不仅可用于应用程序之间, 也可用于应用程序内部的activity, service和broadcast receiver之间的交互
+    * Intent是一种运行时绑定(runtime binding)机制, 它能在程序运行的过程中连接两个不同的组件, 通过Intent, 程序可以向Android表达某种请求或者意愿, Android会根据意愿的内容选择适当的组件响应
+
++ Intent Filter
+    * 用于接收方
+    * 应用在Manifest文件中配置了Intent Filter, 告诉系统能够接收什么样的Intent
+
++ Intent应用
+    * 一个Activity请求另一个Activity: 使用startActivity()或startActiviForResult() (有返回)
+    * 启动一个Service: 使用startService() (异步启动一个Service)或bindService() (Activity和Service形成CS模式结构, Activity给Service发出请求, Service返回响应)
+    * 发出消息(Broadcast): 使用sendBroadcast()或sendOrderedBroadcast() (发送的Intent信息带有优先级)或sendStickyBroadcast() (所有定义了接收相关Intent接收者接收完后, 消息并不消失, 如果有新的接收者启动, 会立即收到消息)
+
++ Intent类型
+    * 显式(Explicit Intent): 在发出的Intent当中指明由哪个类处理
+    * 隐式(Implicit Intent): Intent当中仅包含想要什么, 由用户选择满足该Intent的应用

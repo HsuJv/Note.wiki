@@ -20,6 +20,9 @@
     - [PE头](#pe%E5%A4%B4)
     - [映像\(Image\)](#%E6%98%A0%E5%83%8Fimage)
     - [IAT](#iat)
+    - [EAT](#eat)
+- [运行时压缩](#%E8%BF%90%E8%A1%8C%E6%97%B6%E5%8E%8B%E7%BC%A9)
+    - [数据压缩](#%E6%95%B0%E6%8D%AE%E5%8E%8B%E7%BC%A9)
 
 <!-- /MarkdownTOC -->
 
@@ -110,9 +113,8 @@ str     6       'a''b''c''d''e'     'a''b''c''d''e'
     * 主要的函数调用约定如下: cdecl, stdcall, fastcall
 
 ##### cdecl
-* cdecl是主要用在C语言中的使用方式, 调用者负
+* cdecl是主要用在C语言中的使用方式, 调用者负责处理栈
 * 好处在于, 它可以像C语言的printf()函数一样, 向被调用函数传递长度可变的参数, 这种长度可变的参数在其他调用约定中很难实现
-* 责处理栈
 ```
 push    argn
 push    arg(n-1)
@@ -372,4 +374,104 @@ typedef struct _IMAGE_SECTION_HEADER {
 * 将加载到内存中的形态称为"映像"以示区别
 
 ##### IAT
-* 
+* DLL
+    - 16位DOS的时代并不存在DLL(Dynamic Linked Library)的概念, 只有"库(Library)"
+    - C语言在使用函数时编译器会先从C库中读取相应函数的二进制代码, 然后插入应用程序
+    - Windows OS支持多任务, 用包含库的方式会非常没有效率
+    - 于是有了DLL这一概念:
+        + 不把库包含到程序中, 单独组成DLL文件, 需要时调用即可
+        + 内存映射技术使加载后的DLL代码, 资源在多个进程中实现共享
+        + 更新库时只要替换相关DLL文件即可
+    - 加载DLL的方式有两种
+        + 显示链接(Explicit Linking): 程序使用DLL时加载, 使用完后释放
+        + 隐式链接(Implicit Linking): 程序开始时一同加载DLL, 终止时再释放
+    - IAT提供的机制即与隐式链接有关
+* IMAGE_IMPORT_DESCRIPTOR
+```
+typedef struct _IMAGE_IMPORT_DESCRIPTOR {
+    union {
+        DWORD   Characteristics;    // 0 for terminating null import descriptor
+        DWORD   OriginalFirstThunk; // INT(Import Name Table) address (RVA)
+    };
+    DWORD       TimeDateStamp;
+    DWORD       ForwarderChain;     // -1 if no forwarders
+    DWORD       Name;               // library name string address(RVA)
+    DWORD       FirstThunk;         // IAT address (RVA)
+} IMAGE_IMPORT_DESCRIPTOR;
+
+typedef struct _IMAGE_IMPORT_BY_NAME {
+    WORD        Hint;               // ordinal
+    BYTE        Name[1];            // function name string 
+                                    // In fact it is a variable string ending 
+                                    // with 0
+} IMAGE_IMPORT_BY_NAME, *PIMAGE_IMPORT_BY_NAME;
+```
+* IMAGE_IMPORT_DESCRIPTOR中的重要成员:
+    - OriginalFirstThunk: INT的地址(RVA)
+    - Name: 库名称字符串的地址(RVA)
+    - FirstThunk: IAT的地址(RVA)
+    - 执行一个程序需要导入多少库, 就存在多少个IMAGE_IMPORT_DESCRIPTOR结构体, 这些结构体形成了数组, 且数组最后以NULL结构体结束
+    - PE头中提到的Table即指数组
+    - INT与IAT是长整型数组, 以NULL结束
+    - INT中各元素值是IMAGE_IMPORT_BY_NAME结构体指针
+    - INT与IAT值应相同
+* IAT输入顺序:
+    - 读取IID(IMAGE_IMPORT_DESCRIPTOR)的Name成员, 获取库名称字符串
+    - 装载相应库(LoadLibrary("\*.dll"))
+    - 读取IID的OriginalFirstThunk成员, 获取INT地址
+    - 逐一读取INT中数组的值, 获取相应的IMAGE_IMPORT_BY_NAME地址(RVA)
+    - 使用IMAGE_IMPORT_BY_NAME的Hint(ordinal)或Name项, 获取相应函数的起始地址(GetProcAddress("\*"))
+    - 读取IID的FirstThunk(IAT)成员, 获得IAT地址
+    - 将上面获得的函数地址输入相应IAT数组值
+    - 重复以上步骤, 直到INT结束(遇到NULL时)
+* INT与IAT:
+    - OriginalFirstThunk指向的数组(INT)在PE加载到内存中时被保留了下来且永远不会被修改
+    - 但是Windows加载PE到内存后, 会重写FirstThunk所指向的数组元素(IAT)中的值
+    - 使得FirstThunk指向的数组元素不再表示带有函数描述的IMAGE_IMPORT_BY_NAME结构体
+    - 而是直接指向了函数地址
+    - [参考资料](https://www.cnblogs.com/night-ride-depart/p/5776107.html)
+
+##### EAT
++ EAT使不同的应用程序可以调用库文件中提供的函数
+    * 只有通过EAT才能准确求得从库函数中导出函数的起始地址
+    * 与IAT一样, PE文件内的IMAGE_EXPORT_DIRECTORY结构体保存着导出信息
+    * 且PE文件中仅有一个用来说明库EAT的IMAGE_EXPORT_DIRECTORY
+    * 一般PE文件此项值应为0, 代表不存在这个表项, 只有库文件, 才会含有这个表项。
++ IMAGE_EXPORT_DIRECTORY
+```
+typedef struct _IMAGE_EXPORT_DIRECTORY {
+    DWORD   Characteristics;        // 未使用, 总为0 
+
+    DWORD   TimeDateStamp;          // 文件创建时间戳
+    WORD    MajorVersion;           // 未使用, 总为0 
+
+    WORD    MinorVersion;           // 未使用, 总为0
+    DWORD   Name;                   // 指向一个代表此DLL名字的ASCII字符串的RVA
+    DWORD   Base;                   // 函数的起始序号
+    DWORD   NumberOfFunctions;      // 导出函数的总数
+    DWORD   NumberOfNames;          // 以名称方式导出的函数的总数
+    DWORD   AddressOfFunctions;     // 指向导出函数地址数组的RVA
+                                    // 有NumberOfFunctions个元素
+    DWORD   AddressOfNames;         // 指向导出函数名字数组的RVA
+                                    // 有NumberOfNames个元素
+    DWORD   AddressOfNameOrdinals;  // 指向导出函数序号数组的RVA
+                                    // 有NumberOfNames个元素
+} IMAGE_EXPORT_DIRECTORY, *PIMAGE_EXPORT_DIRECTORY;
+```
++ 从库中获得函数地址的API为GetProcAddress()函数, 该函数引用EAT来获取指定API的地址: 
+    * 利用AddressOfNames成员转到"函数名称数组"
+    * "函数名称数组"中存储着字符串地址, 通过字符串比较(strcmp), 查找指定的函数名称(此时数组的索引为name_index)
+    * 利用AddressOfNameOrdinals成员, 转到orinal数组
+    * 在ordinal数组中通过name_index查找相应的ordinal值
+    * 利用AddressOfFuntions成员转到"函数地址数组"(EAT)
+    * 在"函数地址数组"中将刚才的ordinal用作索引, 获得指定函数的起始地址
+
+### 运行时压缩
+
+##### 数据压缩
++ 无损压缩: 用来缩减文件(数据)的大小, 压缩后的文件更易保管, 移动
+    * 最具代表性的无损压缩算法有Run-Length, Lempel-Ziv, Huffman等
+    * 此外还有许多其他压缩算法都是在以上三种压缩算法的基础上改造而成的
++ 有损压缩: 允许压缩文件(数据)时损失一定信息, 以此换取高压缩率
+    * 
+ 
