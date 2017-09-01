@@ -23,6 +23,19 @@
     - [EAT](#eat)
 - [运行时压缩](#%E8%BF%90%E8%A1%8C%E6%97%B6%E5%8E%8B%E7%BC%A9)
     - [数据压缩](#%E6%95%B0%E6%8D%AE%E5%8E%8B%E7%BC%A9)
+    - [运行时压缩器](#%E8%BF%90%E8%A1%8C%E6%97%B6%E5%8E%8B%E7%BC%A9%E5%99%A8)
+    - [跟踪UPX文件](#%E8%B7%9F%E8%B8%AAupx%E6%96%87%E4%BB%B6)
+- [基址重定位表](#%E5%9F%BA%E5%9D%80%E9%87%8D%E5%AE%9A%E4%BD%8D%E8%A1%A8)
+    - [PE重定位](#pe%E9%87%8D%E5%AE%9A%E4%BD%8D)
+- [从可执行文件中删除.reloc节区](#%E4%BB%8E%E5%8F%AF%E6%89%A7%E8%A1%8C%E6%96%87%E4%BB%B6%E4%B8%AD%E5%88%A0%E9%99%A4reloc%E8%8A%82%E5%8C%BA)
+    - [.reloc节区](#reloc%E8%8A%82%E5%8C%BA)
+    - [删除.reloc节区的操作](#%E5%88%A0%E9%99%A4reloc%E8%8A%82%E5%8C%BA%E7%9A%84%E6%93%8D%E4%BD%9C)
+- [UPack PE文件头详细分析](#upack-pe%E6%96%87%E4%BB%B6%E5%A4%B4%E8%AF%A6%E7%BB%86%E5%88%86%E6%9E%90)
+    - [UPack](#upack)
+    - [分析UPack的PE文件头](#%E5%88%86%E6%9E%90upack%E7%9A%84pe%E6%96%87%E4%BB%B6%E5%A4%B4)
+- [内嵌补丁](#%E5%86%85%E5%B5%8C%E8%A1%A5%E4%B8%81)
+- [Windows消息钩取](#windows%E6%B6%88%E6%81%AF%E9%92%A9%E5%8F%96)
+    - [钩子](#%E9%92%A9%E5%AD%90)
 
 <!-- /MarkdownTOC -->
 
@@ -44,6 +57,10 @@
      *             显示当前eip(命令指针)位置
      -             显示上一个光标位置
      Enter         若光标处有call/jmp等指令, 则跟踪并显示相关地址
+     Ctrl+F7       反复执行Step Into(画面显示)
+     Ctrl+F8       反复执行Step Over(画面显示)
+     Ctrl+F11      反复执行Step Into(画面不显示)
+     Ctrl+F12      反复执行Step Over(画面不显示)
 ```
 
 ##### 入口点
@@ -473,5 +490,182 @@ typedef struct _IMAGE_EXPORT_DIRECTORY {
     * 最具代表性的无损压缩算法有Run-Length, Lempel-Ziv, Huffman等
     * 此外还有许多其他压缩算法都是在以上三种压缩算法的基础上改造而成的
 + 有损压缩: 允许压缩文件(数据)时损失一定信息, 以此换取高压缩率
-    * 
- 
+    * 压缩多媒体文件(jpg, mp3, mp4)时, 大部分都是有这种有损压缩方式
+    * 有损压缩的数据解压后不能完全恢复原始数据
+    * 以mp3为例, 其核心算法通过删除超越人类听觉范围(20~20000Hz)的波长区段来缩减数据大小
+
+##### 运行时压缩器
++ 针对可执行文件(PE文件)而言的
+    * 运行时压缩文件也是PE文件
+    * 内部含有原PE文件与解码程序
+    * 在EP代码中执行解码程序
+    * 普通压缩与运行时压缩的比较:
+    ```
+    项目           普通压缩                      运行时压缩
+    对象文件       所有文件                      PE文件(exe, dll, sys)
+    压缩结果       压缩文件(zip, rar)            PE文件(exe, dll, sys)
+    解压缩方式     使用专门解压缩程序            内部含有解码程序
+    文件是否可执行 本身不可执行                  本身可执行
+    优点           可以对所有文件以高压缩率压缩  无需专门解压缩程序便可直接运行
+    缺点           需要专门解压缩软件            每次运行调用解码程序, 耗时过长
+    ```
+    * 把普通PE文件创建成运行时压缩文件的程序称为"压缩器(Packer)"
+    * 经反逆项(Anti-Reversing)技术特别处理的压缩器称为保护器(Protector)
++ 压缩器
+    * PE压缩器是指可执行文件的压缩器, 它是PE文件的专用压缩器
+    * 使用目的: 
+        - 缩减PE文件的大小
+        - 隐藏PE文件内部代码与资源
+    * 使用现状: 现状的实用程序, "打补丁"文件, 普通程序等都广泛应用运行时压缩
+    * 压缩器种类: 大致分为两类--一类单纯用于压缩普通PE文件的压缩器(UPX, ASPack等); 一类对源文件进行较大变形, 严重破坏PE头, 意图稍显不纯(用于恶意程序)的压缩器(UPack, PESpin, NSAnti等)
++ 保护器
+    * PE保护器是一类保护PE文件免受代码逆向分析的应用程序, 它们应用了多种防止代码逆向分析的技术(反调试, 反模拟, 代码混乱, 多态代码, 垃圾代码, 调试器监视等), 这类保护器使压缩后的PE文件尺寸反而比源文件要大一些
+    * 使用目的:
+        - 防止破解
+        - 保护代码与资源
+    * 使用现状: 大量应用于对破解很敏感的安全程序; 另一方面, 恶性代码(Trojan, Worm)中也大量使用保护器来防止(或降低)杀毒软件的检测
+    * 保护器种类: 有公用程序(UltraProtect, Morphine等), 商业程序(ASProtect, Themida, SVKP等), 还有专门供恶意代码使用的保护器等
+
+##### 跟踪UPX文件
++ 对于普通的运行时压缩文件, 源文件代码, 数据, 资源解压缩之后, 先设置好IAT再跳转到OEP(源文件的EP: Original Entry Point)
++ 快速查找UPX OEP方法:
+    * 在POPAD指令后的JMP指令处设置断点
+        - UPX压缩器的特征之一是, 其EP代码被包含在PUSHAD/POPAD指令之间
+        - 跳转到OEP的JMP指令紧接着出现在POPAD指令之后
+    * 在栈中设置硬件断点 
+        + 该方法也利用UPX的PUSHAD/POPAD指令的特点
+        + EAX到EDI寄存器依次入栈后, 从Dump窗口追踪当前栈顶地址, 右键设置硬件断点
+        + 硬件断点是CPU支持的断点, 最多可以设置4个. 与普通断点不同的是, 设置断点的指令执行完成后才暂停调试. 程序在执行POPAD的瞬间访问设有硬件断点的地址, 然后暂停调试, 其下方即是跳转到OEP的JMP指令
+
+
+### 基址重定位表
+
+##### PE重定位
++ PE重定位是指PE文件无法加载到ImageBase所指的位置, 而是被加载到其他地址时发生的一系列处理行为
++ 使用SDK(Software Development Kit)或Visual C++创建PE文件时, exe默认的ImageBase为00400000, dll默认的ImageBase为10000000; 使用DDK(Driver Development Kit)创建的sys文件默认的ImageBase为10000
++ 创建好进程后, exe文件会首先加载到内存, 所以在exe中无须考虑重定位问题
++ Visata之后的版本引入了ASLR安全机制, 每次运行PE文件都会被加载到随机位置
++ 系统dll都有自身固有的ImageBase, 所以系统的dll实际不会发生重定位问题
++ PE重定位时执行的操作
+    * 生成(构建)exe文件时, 由于无法预测程序实际被加载到哪个地址, 所以记录硬编码地址时以ImageBase为基准
+    * 在运行瞬间, 经过PE重定位后, 这些地址全部以加载地址为基准变换
++ PE重定位操作原理
+    * 在应用程序中查找硬编码的地址位置
+    * 读取值后, 减去ImageBase(VA->RVA)
+    * 加上实际加载地址(RVA->VA)
+    * 其关键是查找硬编码地址的位置
+    * 查找过程中会用到PE内部的Relocation Table(重定位表), 它记录硬编码地址偏移, 在PE文件构建过程中被提供
++ 基址重定位表
+    * 基址重定位表的地址位于PE头的DataDirectory数组的第六个元素
+    ```
+    //
+    // Based relocation format.
+    //
+
+    typedef struct _IMAGE_BASE_RELOCATION {
+        DWORD   VirtualAddress;
+        DWORD   SizeOfBlock;
+    //  WORD    TypeOffset[];
+    } IMAGE_BASE_RELOCATION; 
+    typedef IMAGE_BASE_RELOCATION UNALIGNED * PIMAGE_BASE_RELOCATION;
+
+    //
+    // Based relocation types.
+    //
+
+    #define IMAGE_REL_BASED_ABSOLUTE        0
+    #define IMAGE_REL_BASED_HIGH            1
+    #define IMAGE_REL_BASED_LOW             2
+    #define IMAGE_REL_BASED_HIGHLOW         3   // 常见于PE文件
+    #define IMAGE_REL_BASED_HIGHDJ          4
+    #define IMAGE_REL_BASED_MIPS_JMPADDR    5
+    #define IMAGE_REL_BASED_MIPS_JMPADDR16  9
+    #define IMAGE_REL_BASED_IA64_IMM64      9
+    #define IMAGE_REL_BASED_DIR64           10  // 常见于PE+文件
+    ```
+    * IMAGE_BASE_RELOCATION结构体的第一个成员为VirtualAddress, 它是一个基准地址, 实际是RVA值
+    * 第二个成员为SizeOfBlock, 指重定位块的大小
+    * 最后一项以注释形式存在的TypeOffset表示该结构体之下会出现WORD型的数组, 并且该数组元素的值就是硬编码在程序中的地址偏移
+    * TypeOffset的值为16位, 由4位的Type与12位的Offset合成, 高4位用作Type, 低12位和VirtualAddress合成真正的RVA
+    * 恶意代码中正常修改文件代码后, 有时要修改指向相应区域的重定位表, 常常把Type的值改为0
+    * TypeOffset项中指向位移的12位最大拥有的地址值为1000, 为了表示更大的地址, 要添加1个与其对应的块, 由于这些块以数字形式罗列, 故称为重定位表
+    * 若TypeOffset的值为0, 则表明一个IMAGE_BASE_RELOCATION结构体结束
+    * 重定位表以NULL结构体结束(即IMAGE_BASE_RELOCATION结构体成员的值全为NULL)
+
+
+### 从可执行文件中删除.reloc节区
+
+##### .reloc节区
++ 一般的exe文件中, "基址重定位表"项对运行没什么影响(exe中无须考虑重定位问题)
++ VC++中生成的PE文件的重定位节区名为.reloc, 删除该节区后文件照常运行, 且大小将缩减.
++ .reloc节区一般位于所有节区的最后
+
+##### 删除.reloc节区的操作
++ 整理.reloc节区头
++ 删除.reloc节区
++ 修改IMAGE_FILE_HEADER
++ 修改IMAGE_OPTIONAL_HEADER
+
+
+### UPack PE文件头详细分析
+
+##### UPack
++ UPack(Ultimate PE压缩器)是一款PE文件的运行时压缩器, 其特点是用一种非常独特的方式对PE头进行变形
++ UPack对PE头的读条处理使大多数PE实用程序(调试器, PE View等)无法正常运行; 使用Stud_PE工具进行分析
+
+##### 分析UPack的PE文件头
++ 重叠文件头
+    * 重叠文件头也是其他压缩器常用的技法, 借助该方法可以把MZ(IMAGE_DOS_HEADERH)文件头与PE文件头(IMAGE_NT_HEADERS)巧妙的重叠
+    * 根据PE文件规范, IMAGE_NT_HEADERS的起始位置是可变的, 由e_lfanew的值决定, 一般在一个正常的程序中, e_lfanew拥有如下值: `e_lfanew = MZ文件头大小(40) + DOS存根大小(可变: VC++下为A0) = E0`
+    * UPack中, e_lfanew的值为10, 这样就把MZ文件头和PE文件头重叠在一起
++ IMAGE_FILE_HEADER.SizeOfOptionalHeader
+    * 修改IMAGE_FILE_HEADER.SizeOfOptionalHeader的值, 可以向文件头插入解码代码
+    * SizeOfOptionalHeader表示PE文件头中紧接在IMAGE_FILE_HEADER下的IMAGE_OPTIONAL_HEADER结构体的长度(0xe0), UPack将该值更改为148
+    * 设计SizeOfOptionalHeader的原因是IMAGE_OPTIONAL_HEADER的种类很多, 所以需要另外输入结构体的大小(比如, 64位的PE+文件中该值为0xf0), 通过该值, 能确定节区头的起始偏移
+    * 修改SizeOfOptionalHeader的值之后, 就在IMAGE_OPTIONAL_HEADER与IMAGE_SECTION_HEADER之间添加了额外空间, UPack就向这个区域添加解码代码
+    * 这段代码并不是PE文件头中的信息, 而是UPack中使用的代码, 若PE相关实用工具将其识别为PE文件头信息, 就会引发错误, 导致程序无法运行
++ IMAGE_OPTIONAL_HEADER.NumberOfRvaAndSizes
+    * NumberOfRvaAndSizes值用来指出紧接在后面的IMAGE_DATA_DIRECTORY结构体数组的元素个数
+    * 正常文件中IMAGE_DATA_DIRECTORY该值被确定为0x10, 但在UPack中将其修改为0x0a, 这样IMAGE_DATA_DIRECTORY结构体数组的后6个元素被忽略
+    * 修改后, UPakc就在这块被忽视的区域中覆写自己的代码
++ IMAGE_SECTION_HEADER
+    * IMAGE_SECTION_HEADER结构体中, UPack会把自身数据记录到程序运行不需要的项目
+    * 如节区头中的: PointToRelocations, PointerToLinenumbers, NumberOfRelocations, NumberOfLinenumbers成员都被覆写
++ 重叠节区
+    * UPack的主要特征之一就是随意重叠PE节区与文件头
+    * 以notepad.exe为例(详见教材18.5.5):
+        - UPack将文件的第一节区和第三节区的RawOffset设置为0x10, 且RawSize设置为0x1f0, 但是节区的内存起始RVA(VirtualOffset)与内存大小(VirtualSize)项彼此不同, 这样就将PE文件头, 第一节区, 第三节区进行重叠
+        - 根据节区头中定义的值, PE装载器会将文件偏移0-0x1ff的区域分别映射到3个不同的内存位置(文件头, 第一节区, 第三节区), 也就是说, 用相同的文件映像可以分别创建出不同位置的, 大小不同的内存映像
+        - 这里, 文件头(第一/三节区)区域的大小为200, 这是非常小的, 相反, 第二节区尺寸非常大, 原文件(notepad.exe)即压缩于此
+        - 内存中第一节区区域的尺寸为14000, 与原文件的SizeOfImage具有相同的值, 也就是说, 压缩在第二个节区中的文件映像会被原样解压缩到第一节区(notepad的内存映像), 另外, 原notepad.exe拥有3个节区, 它们被解压到一个节区
+        - 压缩的notepad在内存的第二节区, 解压缩的同时被记录到第一节区, 重要的是, notepad.exe的内存映像会被整体解压, 所以程序能正常运行(地址一致)
++ RVA to RAW (仍以notepad.exe为例, 教材18.5.6)
+    * 一般来说, 指向节区开始的文件偏移的PointerToRawData值应该是FileAlignment的整数倍
+    * UPack的FileAlignment为200
+    * PE装载器发现第一个节区的PointerToRawData(10)不是FileAlignment(200)的整数倍时, 会强制将其识别为整数倍(该情况下为0)
+    * 这是UPack文件能正常运行, 但许多PE相关实用程序会发生错误的原因, 这也是上面为什么映射0-0x1ff而不是0x10-0x1ff的原因
++ 导入表(IMAGE_IMPORT_DESCRIPTOR array)
+    * 根据PE规范, 导入表是由一系列IMAGE_IMPORT_DESCRIPTOR结构体组成的数组, 最后以一个内容为NULL的结构体结束
+    * UPack把最后一个IMAGE_IMPORT_DESCRIPTOR从中截断
+    * 前一部分和PE头重叠被映射到内存, 后一部分通过内存自动补全的NULL结尾
+    * 详见教材18.5.7
++ 导入地址表
+    * 详见教材18.5.8
+
+
+### 内嵌补丁
++ "内嵌补丁"是"内嵌代码补丁"(Inline Code Patch)的简称
+    * 常用于对象程序经过运行时压缩(或加密处理)而难以直接修改的情况
+    * 典型的运行时压缩代码结构: [EP] jmp→ [OEP]
+    * 在文件中另外设置被称为"洞穴代码"的"补丁代码"后: [EP] jmp→ [Patch] jmp→ [OEP]
+    * EP代码解密后通过修改jmp指令, 运行洞穴代码
++ 补丁代码设置位置:
+    * 设置到文件的空白区域
+    * 扩展最后节区后设置
+    * 添加新的节区后设置
+    * 补丁代码较少时, 使用第一种方法, 其他情况使用方法2或3
+
+### Windows消息钩取
+
+##### 钩子
++ 
