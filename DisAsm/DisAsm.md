@@ -35,7 +35,18 @@
     - [分析UPack的PE文件头](#%E5%88%86%E6%9E%90upack%E7%9A%84pe%E6%96%87%E4%BB%B6%E5%A4%B4)
 - [内嵌补丁](#%E5%86%85%E5%B5%8C%E8%A1%A5%E4%B8%81)
 - [Windows消息钩取](#windows%E6%B6%88%E6%81%AF%E9%92%A9%E5%8F%96)
-    - [钩子](#%E9%92%A9%E5%AD%90)
+    - [消息钩子](#%E6%B6%88%E6%81%AF%E9%92%A9%E5%AD%90)
+- [dll注入](#dll%E6%B3%A8%E5%85%A5)
+    - [dll注入](#dll%E6%B3%A8%E5%85%A5-1)
+    - [CreateRemoteThread\(\)](#createremotethread)
+    - [AppInit_DLLs](#appinitdlls)
+    - [SetWindowsHookEx\(\)](#setwindowshookex)
+- [dll卸载](#dll%E5%8D%B8%E8%BD%BD)
+    - [dll卸载](#dll%E5%8D%B8%E8%BD%BD-1)
+    - [dll卸载实例](#dll%E5%8D%B8%E8%BD%BD%E5%AE%9E%E4%BE%8B)
+- [通过修改PE加载dll](#%E9%80%9A%E8%BF%87%E4%BF%AE%E6%94%B9pe%E5%8A%A0%E8%BD%BDdll)
+    - [准备](#%E5%87%86%E5%A4%87)
+    - [修改](#%E4%BF%AE%E6%94%B9)
 
 <!-- /MarkdownTOC -->
 
@@ -225,7 +236,7 @@ typedef struct _IMAGE_NT_HEADERS {
 } IMAGE_NT_HEADERS32, *PIMAGE_NT_HEADERS32;
 ```
 * IMAGE_NT_HEADERS结构体为0xf8字节, 成员有:
-    - Signature 其值为0x00004550（"PE"00）
+    - Signature 其值为0x00004550("PE"00)
     - FileHeader 文件头:
     ```
     typedef struct _IMAGE_FILE_HEADER {
@@ -255,7 +266,7 @@ typedef struct _IMAGE_NT_HEADERS {
     //
     // Standard fields.
     //
-    +18h WORD    Magic; // 标志字, ROM 映像（0107h）,普通可执行文件（010Bh）
+    +18h WORD    Magic; // 标志字, ROM 映像(0107h),普通可执行文件(010Bh)
     +1Ah BYTE    MajorLinkerVersion; // 链接程序的主版本号
     +1Bh BYTE    MinorLinkerVersion; // 链接程序的次版本号
     +1Ch DWORD   SizeOfCode; // 所有含代码的节的总大小
@@ -276,19 +287,19 @@ typedef struct _IMAGE_NT_HEADERS {
     +46h WORD    MinorImageVersion; // 可运行于操作系统的次版本号
     +48h WORD    MajorSubsystemVersion; // 要求最低子系统版本的主版本号
     +4Ah WORD    MinorSubsystemVersion; // 要求最低子系统版本的次版本号
-    +4Ch DWORD   Win32VersionValue; // 莫须有字段，不被病毒利用的话一般为0
+    +4Ch DWORD   Win32VersionValue; // 莫须有字段, 不被病毒利用的话一般为0
     +50h DWORD   SizeOfImage; // 映像装入内存后的总尺寸
     +54h DWORD   SizeOfHeaders; // 所有头 + 区块表的尺寸大小
     +58h DWORD   CheckSum; // 映像的校检和
     +5Ch WORD    Subsystem; // 可执行文件期望的子系统
-    +5Eh WORD    DllCharacteristics; // DllMain()函数何时被调用，默认为 0
+    +5Eh WORD    DllCharacteristics; // DllMain()函数何时被调用, 默认为 0
     +60h DWORD   SizeOfStackReserve; // 初始化时的栈大小
     +64h DWORD   SizeOfStackCommit; // 初始化时实际提交的栈大小
     +68h DWORD   SizeOfHeapReserve; // 初始化时保留的堆大小
     +6Ch DWORD   SizeOfHeapCommit; // 初始化时实际提交的堆大小
-    +70h DWORD   LoaderFlags; // 与调试有关，默认为 0
+    +70h DWORD   LoaderFlags; // 与调试有关, 默认为 0
     +74h DWORD   NumberOfRvaAndSizes; 
-    // 下边数据目录的项数，这个字段自Windows NT 发布以来 
+    // 下边数据目录的项数, 这个字段自Windows NT 发布以来 
     // 一直是16
     +78h IMAGE_DATA_DIRECTORY DataDirectory[IMAGE_NUMBEROF_DIRECTORY_ENTRIES];
     // 数据目录表
@@ -349,7 +360,7 @@ typedef struct _IMAGE_SECTION_HEADER {
         DWORD   VirtualSize;
     } Misc;
     DWORD   VirtualAddress;
-    DWORD   SizeofRawData;
+    DWORD   SizeOfRawData;
     DWORD   PointerToRawData;
     DWORD   PointToRelocations;
     DWORD   PointerToLinenumbers;
@@ -406,10 +417,10 @@ typedef struct _IMAGE_SECTION_HEADER {
 * IMAGE_IMPORT_DESCRIPTOR
 ```
 typedef struct _IMAGE_IMPORT_DESCRIPTOR {
-    union {
+    __C89_NAMELESS union {
         DWORD   Characteristics;    // 0 for terminating null import descriptor
         DWORD   OriginalFirstThunk; // INT(Import Name Table) address (RVA)
-    };
+    } DUMMYUNIONNAME;
     DWORD       TimeDateStamp;
     DWORD       ForwarderChain;     // -1 if no forwarders
     DWORD       Name;               // library name string address(RVA)
@@ -478,8 +489,8 @@ typedef struct _IMAGE_EXPORT_DIRECTORY {
 + 从库中获得函数地址的API为GetProcAddress()函数, 该函数引用EAT来获取指定API的地址: 
     * 利用AddressOfNames成员转到"函数名称数组"
     * "函数名称数组"中存储着字符串地址, 通过字符串比较(strcmp), 查找指定的函数名称(此时数组的索引为name_index)
-    * 利用AddressOfNameOrdinals成员, 转到orinal数组
-    * 在ordinal数组中通过name_index查找相应的ordinal值
+    * 利用AddressOfNameOrdinals成员, 转到ordinal数组
+    * 在ordinal数组中通过name_index查找相应的ordinal(2 Bytes)值
     * 利用AddressOfFuntions成员转到"函数地址数组"(EAT)
     * 在"函数地址数组"中将刚才的ordinal用作索引, 获得指定函数的起始地址
 
@@ -660,12 +671,612 @@ typedef struct _IMAGE_EXPORT_DIRECTORY {
     * 在文件中另外设置被称为"洞穴代码"的"补丁代码"后: [EP] jmp→ [Patch] jmp→ [OEP]
     * EP代码解密后通过修改jmp指令, 运行洞穴代码
 + 补丁代码设置位置:
-    * 设置到文件的空白区域
+    1. 设置到文件的空白区域
     * 扩展最后节区后设置
     * 添加新的节区后设置
-    * 补丁代码较少时, 使用第一种方法, 其他情况使用方法2或3
+    * 补丁代码较少时, 使用第一种方法, 其他情况使用方法2或3, 补丁代码所在节区一定要有可写属性(节区头添加)
 
 ### Windows消息钩取
 
-##### 钩子
-+ 
+##### 消息钩子
++ 常规Windows消息流
+    * 发生事件时, 消息被添加到[OS message queue]
+    * OS判断哪个应用程序发生了事件, 然后从[OS message queue]取出消息, 添加到相应应用程序的[application message queue]中
+    * 应用程序监视自身的[application message queue], 发现新添加的消息后, 调用相应的事件处理程序处理
++ "钩链"(Hook Chain)
+    * OS消息队列与应用程序消息队列中存在一条"钩链"
+    * 设置好消息钩子后, 处于"钩链"中的消息钩子会比应用程序先看的相应消息
+    * 在消息钩子函数内部, 除了查看消息外, 还能修改, 拦截消息等
+    * 设置多个消息钩子, 按照设置顺序依次调用, 它们组成的链条即为"钩链"
+    * 像这样的消息钩子功能是Windows提供的基本功能, 其中最具代表性的是VS中提供的SPY++, 能够查看操作系统中的所有消息
++ 整个消息传递过程
+    * 当事件发生时, 应用程序可以在相应的钩子Hook上设置多个钩子子程序(Hook Procedures), 由其组成一个与钩子相关联的指向钩子函数的指针列表(钩链)
+    * 当钩子所监视的消息出现时, Windows首先将其送到调用链表中所指向的第一个钩子函数中
+    * 钩子函数将根据其各自的功能对消息进行处理, 之后把消息传递给下一钩子函数(当然, 也可以强制终止消息的传递, 即返回一个非0值)
+    * 直至到达钩链的末尾, 在钩子函数交出控制权后, 被拦截的消息最终仍将交还给窗口处理函数
++ SetWindowsHookEx()
+    * 使用SetWindowsHookEx()API可以轻松实现消息钩子
+    ```
+    HHOOK SetWindowsHookEx(
+        int         idHook,         // hook type
+        HOOKPROC    lpfn,           // hook procedure
+        HINSTANCE   hMod,           // hook procedure 所属的dll句柄
+        DWORD       dwThreadId,     // 想要挂钩的线程id
+    );
+    ```
+    * 钩子过程(hook procedure)是由操作系统调用的回调函数
+    * 若dwThreadId参数被设置为0, 则安装的钩子为"全局钩子", 它会影响到所有进程
+    * 使用SetWindowsHookEx()设置好钩子之后, 在某个进程中生成指定消息时, 操作系统会将相关的dll文件强制注入(injection)相应进程, 然后调用注册的钩子过程
+    * 使用样例:
+    ```
+    // KeyHook.cpp
+    #include    "windows.h"
+
+    #define     DEF_PROCESS_NAME    "notepad.exe"
+
+    HINSTANCE   g_hInstance = NULL;
+    HHOOK       g_hHook = NULL;
+    HWND        g_hWnd = NULL;
+
+    BOOL APIENTRY DllMain(HMODULE   hModule,
+        DWORD   ul_reason_for_call,
+        LPVOID  lpReserved
+    )
+    {
+        switch (ul_reason_for_call)
+        {
+        case DLL_PROCESS_ATTACH:
+            g_hInstance = hModule;
+            break;
+        case DLL_THREAD_ATTACH:
+        case DLL_THREAD_DETACH:
+        case DLL_PROCESS_DETACH:
+            break;
+        }
+        return TRUE;
+    }
+
+    LRESULT CALLBACK KeyboardProc(int nCode,
+        WPARAM wParam,
+        LPARAM lParam
+    )
+    {
+        char    szPath[MAX_PATH] = { 0, };
+        char    *p = NULL;
+
+        if (nCode == 0) {
+            // bit 31: 0 = key press, 1 = key release
+            if (!(lParam & 0x80000000)) { // key release
+                GetModuleFileNameA(NULL, szPath, MAX_PATH);
+                p = strrchr(szPath, '\\');
+
+                // 比较进程名称, 如果是目标进程, 则消息不会传递
+                if (!_stricmp(p + 1, DEF_PROCESS_NAME))
+                    return 1;
+            }
+        }
+
+        return CallNextHookEx(g_hHook, nCode, wParam, lParam);
+    }
+
+    #ifdef __cplusplus
+    extern "C" {
+    #endif // __cplusplus
+
+        __declspec(dllexport) void HookStart() {
+            g_hHook = SetWindowsHookEx(WH_KEYBOARD, KeyboardProc, g_hInstance, 0);
+        }
+
+    #ifdef __cplusplus
+    }
+    #endif // __cplusplus
+
+    #ifdef __cplusplus
+    extern "C" {
+    #endif // __cplusplus
+
+        __declspec(dllexport) void HookStop() {
+            UnhookWindowsHookEx(g_hHook);
+            g_hHook = NULL;
+        }
+
+    #ifdef __cplusplus
+    }
+    #endif // __cplusplus
+-------------------------------------------------------------------------------
+
+
+-------------------------------------------------------------------------------
+    // HookMain.cpp
+
+    #include    "stdio.h"
+    #include    "conio.h"
+    #include    "windows.h"
+
+    #define     DEF_DLL_NAME    "KeyHook.dll"
+    #define     DEF_HOOKSTART   "HookStart"
+    #define     DEF_HOOKSTOP    "HookStop"
+
+    typedef     void(*PFN_HOOKSTART)();
+    typedef     void(*PFN_HOOKSTOP)();
+
+    int main()
+    {
+        HMODULE       hDll = NULL;
+        PFN_HOOKSTART HookStart = NULL;
+        PFN_HOOKSTOP  HookStop = NULL;
+        char          ch = 0;
+        
+        // 加载KeyHook.dll
+        hDll = LoadLibraryA(DEF_DLL_NAME);
+
+        // 获取导出函数地址
+        HookStart = (PFN_HOOKSTART)GetProcAddress(hDll, DEF_HOOKSTART);
+        HookStop = (PFN_HOOKSTOP)GetProcAddress(hDll, DEF_HOOKSTOP);
+
+        // 开始钩取
+        HookStart();
+
+        // 等待直到用户输入"q"
+        printf("press 'q' to quit!\n");
+        while (_getch() != 'q');
+        
+        // 终止钩取
+        HookStop();
+
+        // 卸载KeyHook.dll
+        FreeLibrary(hDll);
+        return 0;
+    }
+    ```
+
+### dll注入
+
+##### dll注入
++ 实现方法:
+    * 创建远程线程(CreateRemoteThread() API)
+    * 使用注册表(AppInit_DLLs)值
+    * 消息钩取(SetWindowsHookEx() API)
+
+##### CreateRemoteThread() 
++ 示例代码:
+```
+//myhack.cpp
+
+#include    "windows.h"
+#include    "tchar.h"
+#include    "stdlib.h"
+#include    "Urlmon.h"
+
+#pragma     comment(lib, "Urlmon.lib")
+
+#define     DEF_URL         (L"http://www.baidu.com")
+#define     DEF_FILE_NAME   (L"baidu.html")
+
+HMODULE     g_hMod = NULL;
+
+DWORD __stdcall ThreadProc(LPVOID lParam) {
+    TCHAR   szPath[_MAX_PATH] = { 0, };
+    if (!GetModuleFileName(g_hMod, szPath, MAX_PATH))
+        return FALSE;
+
+    TCHAR   *p = _tcsrchr(szPath, '\\');
+    if (!p)
+        return FALSE;
+
+    _tcscpy_s(p + 1, _MAX_PATH, DEF_FILE_NAME);
+
+    URLDownloadToFile(NULL, DEF_URL, szPath, 0, NULL);
+
+    return 0;
+}
+
+BOOL __stdcall DllMain(HINSTANCE hinstDLL,
+    DWORD     fdwReason,
+    LPVOID    lpvReserved
+) {
+    HANDLE      hThread = NULL;
+
+    g_hMod = (HMODULE)hinstDLL;
+
+    switch (fdwReason) {
+    case DLL_PROCESS_ATTACH:
+        OutputDebugString(L"myhack.dll Injection!!!");
+        hThread = CreateThread(NULL, 0, ThreadProc, NULL, 0, NULL);
+        CloseHandle(hThread);
+        break;
+    }
+    return TRUE;
+}
+// Dll被加载(DLL_PROCESS_ATTACH)时, 先输出一个调试字符串
+// 然后创建线程调用函数(ThreadProc)
+// 在ThreadProc()函数中调用URLDownloadToFile() API来下载指定网站的html文件
+-----------------------------------------------------------------------------
+
+
+-----------------------------------------------------------------------------
+// InjectDll.cpp
+
+#include "windows.h"  
+#include "stdio.h"  
+  
+BOOL InjectDll(DWORD dwPID, PCHAR szDllPath)
+{  
+    HMODULE         hMod            = NULL;  
+    HANDLE          hProcess        = NULL;  
+    HANDLE          hThread         = NULL;  
+    LPVOID          pRemoteBuf      = 0;  
+    DWORD           dwSize          = 0;  
+    LPTHREAD_START_ROUTINE pThreadProc;
+ 
+  
+    // #1. 使用dwPID获取目标进程句柄
+    if ( !(hProcess = OpenProcess(PROCESS_ALL_ACCESS,   // dwDesiredAccess  
+                                  FALSE,                // bInheritHandle  
+                                  dwPID)) )             // dwProcessId  
+    {  
+        printf("OpenProcess() fail : err_code = %d\n", GetLastError());  
+        return FALSE;  
+    }  
+  
+    // #2. 在目标进程内存中分配szDllName大小的内存
+    dwSize = sizeof(char) * (strlen(szDllPath)+1);  
+    if( !(pRemoteBuf = VirtualAllocEx(hProcess,             // hProcess  
+                                      NULL,                 // lpAddress  
+                                      dwSize,               // dwSize  
+                                      MEM_COMMIT,           // flAllocationType  
+                                      PAGE_READWRITE)) )    // flProtect  
+    {  
+        printf("VirtualAllocEx() fail : err_code = %d\n", GetLastError());  
+        return FALSE;  
+    }  
+  
+    // #3. 将dll路径写入分配的内存
+    if( !WriteProcessMemory(hProcess,                       // hProcess  
+                            pRemoteBuf,                     // lpBaseAddress  
+                            (LPVOID)szDllPath,              // lpBuffer  
+                            dwSize,                         // nSize  
+                            NULL) )                         // [out] lpNumberOfBytesWritten  
+    {  
+        printf("WriteProcessMemory() fail : err_code = %d\n", GetLastError());  
+        return FALSE;  
+    }  
+  
+    // #4. 获取LoadLibraryA() API的地址
+    hMod = GetModuleHandleA("kernel32.dll");
+    pThreadProc = (LPTHREAD_START_ROUTINE)GetProcAddress(
+        hMod, "LoadLibraryA");
+
+    // #5. 在进程中运行线程
+    if( !(hThread = CreateRemoteThread(hProcess,            // hProcess  
+                                       NULL,                // lpThreadAttributes  
+                                       0,                   // dwStackSize  
+                                       pThreadProc,         // dwStackSize  
+                                       pRemoteBuf,          // lpParameter  
+                                       0,                   // dwCreationFlags  
+                                       NULL)) )             // lpThreadId  
+    {  
+        printf("CreateRemoteThread() fail : err_code = %d\n", GetLastError());  
+        return FALSE;  
+    }  
+  
+    WaitForSingleObject(hThread, INFINITE);   
+  
+    CloseHandle(hThread);  
+    CloseHandle(hProcess);  
+  
+    return TRUE;  
+}  
+  
+  
+int main(int argc, char *argv[]) {
+    if (argc != 3) {
+        printf("USAGE : %s pid dll_path\n", argv[0]);
+        return 1;
+    }
+
+    // inject dll
+    if (InjectDll((DWORD)atol(argv[1]), argv[2]))
+        printf("InjectDll(\"%s\") success!\n", argv[2]);
+    else
+        printf("InjectDll(\"%s\") failed!\n", argv[2]);
+    return 0;
+}
+
+// main()函数的主要功能是检测输入程序的参数, 
+// 然后调用InjectDll()函数
+// 
+// InjectDll()函数是用来实施dll注入的核心函数
+// 其功能是命令目标进程自行调用LoadLibrary("*.dll") API
+// 
+// hProcess = OpenProcess(PROCESS_ALL_ACCESS, FALSE, dwPID)):
+// 调用OpenProcess() API, 借助参数dwPID获取目标进程的句柄
+// (PROCESS_ALL_ACCESS权限), 之后, 就可以使用获取的句柄(hProcess)
+// 控制对应进程
+// 
+// pRemoteBuf = VirtualAllocEx(hProcess, NULL, dwSize, 
+//                      MEM_COMMIT, PAGE_READWRITE)):
+// 需要把即将加载的dll文件的路径(字符串)告知目标进程
+// 因为任何内存空间都无法进行写入操作, 所以先用VirtualAllocEx() API
+// 在目标进程的内存空间中分配一块缓冲区
+// 
+// WriteProcessMemory(hProcess, pRemoteBuf, 
+//                  (LPVOID)szDllPath, dwSize, NULL):
+// 使用WriteProcessMemory() API将dll路径字符串写入分配所得的缓冲区
+// (pRemoteBuf)地址, 这样, 要注入的dll文件的路径就被写入目标进程
+// 
+// hMod = GetModuleHandleA("kernel32.dll");
+// pThreadProc = (LPTHREAD_START_ROUTINE)GetProcAddress(
+//      hMod, "LoadLibraryA"):
+// 调用LoadLibrary() API前要先获取其地址
+// 该段代码获取的是InjectDll.exe进程中的kernel32.dll地址
+// 由于系统dll都有自身固有的ImageBase, 不会发生重定位问题
+// 所以进程InjectDll.exe中的kernel32.dll地址和目标进程中的地址是一样的
+// 
+// hThread = CreateRemoteThread(hProcess, NULL, 0, 
+//          pThreadProc, pRemoteBuf, 0, NULL):
+// 最后向目标进程发送命令, 让其调用LoadLibraryA() API来加载指定的dll文件
+// 然而Windows并未提供执行这样命令的API, 于是另辟蹊径用CreateRemoteThread() API
+// HANDLE WINAPI CreateRemoteThread(
+// __in  HANDLE                 hProcess,  // 目标进程句柄
+// __in  LPSECURITY_ATRIBUTES   lpThreadAttributes,
+// __in  SIZE_T                 dwStackSize,
+// __in  LPTHREAD_START_ROUTINE lpStartSize,// 线程函数地址
+// __in  LPVOID                 lpParameter,// 线程参数地址
+// __in  DWORD                  dwCreationFlags,
+// __out LPDWORD                lpThreadId
+// );
+// 因为线程函数ThreadProc()和LoadLibrary()函数都有一个4字节的参数, 一个4字节的返回
+// 所以用创建远程线程的API时, 将线程函数地址替换为LoadLibrary()地址
+// 将线程参数地址替换为dll文件路径字符串所在地址
+// 就可以驱使目标进程加载指定的dll文件
+```
+
+##### AppInit_DLLs
+* Windows操作系统的注册表中默认提供了AppInit_DLLs与LoadAppInit_DLLs两个项
+* 在注册表编辑器中, 将要注入的dll路径字符串写入AppInit_DLLs项, 然后把LoadAppInit_DLLs的项目值设置为1, 重启后, 指定的DLL会注入所有运行进程
+* 原理: User32.dll被加载到进程时, 会读取AppInit_DLLs注册表项, 若有值, 则调用LoadLibrary() API加载用户dll, 所以, 严格的说, 相应的dll只是加载至所有加载user32.dll的进程
+* 注: Windows XP会忽略LoadAppInit_DLLs注册表项
+* AppInit_DLLs注册表键几乎可以向所有进程注入dll文件, 若被注入的dll出现问题(bug), 则有可能导致Windows无法正常启动
+
+##### SetWindowsHookEx()
+* 详见[消息钩子](#%E6%B6%88%E6%81%AF%E9%92%A9%E5%AD%90)
+
+
+### dll卸载
+
+##### dll卸载
++ dll卸载是将强制插入进程的dll弹出的技术, 其基本工作原理与使用CreateRemoteThread() API进行dll注入类似
++ 原理:
+    * 将FreeLibrary() API的地址传递给CreateRemoteThread() API的lpStartAddress参数, 并把要卸载的dll的句柄传递给lpParameter参数
+    * 从而驱使目标进程调用FreeLibrary() API
++ 引用计数
+    * 每个Windows内核对象(Kernel Object)都拥有一个引用计数(Reference Count), 代表对象被引用的次数
+    * 每调用一次LoadLibrary(), 相应dll的引用计数会加1; 而每调用一次FreeLibrary(), 相应dll的引用计数会减1
+    * 因此, 卸载dll时要充分考虑引用计数因素
++ 使用FreeLibrary()卸载dll的方法仅适用于卸载自己强制注入的dll文件, PE文件直接导入的dll文件是无法再进程运行过程中卸载的
+
+##### dll卸载实例
+```
+// EjectDll.cpp :
+
+#include    "windows.h"
+#include    "tlhelp32.h"
+
+#define     DEF_PROC_NAME   (L"notepad.exe")
+#define     DEF_DLL_NAME    (L"myhacker.dll")
+
+DWORD FindProcID(LPCTSTR szProcessName) {
+    DWORD   dwPID = 0xffffffff;
+    HANDLE  hSnapShot = INVALID_HANDLE_VALUE;
+    PROCESSENTRY32 pe;
+
+    // 获取系统快照(SnapShot)
+    pe.dwSize = sizeof(PROCESSENTRY32);
+    hSnapShot = CreateToolhelp32Snapshot(TH32CS_SNAPALL, NULL);
+
+    // 查找进程
+    Process32First(hSnapShot, &pe);
+    do {
+        if (!_tcsicmp(szProcessName, (LPCTSTR)pe.szExeFile)) {
+            dwPID = pe.th32ProcessID;
+            break;
+        }
+    } while (Process32Next(hSnapShot, &pe));
+
+    CloseHandle(hSnapShot);
+
+    return dwPID;
+}
+
+BOOL SetPrivilege(LPCTSTR lpszPrivilege, BOOL bEnablePrivilege) {
+    TOKEN_PRIVILEGES tp;
+    HANDLE           hToken;
+    LUID             luid;
+    
+    if (!OpenProcessToken(GetCurrentProcess(),
+        TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY,
+        &hToken)) {
+        _tprintf(L"OpenProcessToke error: %u\n", GetLastError());
+        return FALSE;
+    }
+
+    if (!LookupPrivilegeValue(NULL, // lookup privilege on local system
+        lpszPrivilege,              // privilege to lookup
+        &luid                       // receives LUID of privilege
+    )) {
+        _tprintf(L"LookupPrivilegeValue error: %u\n", GetLastError());
+        return FALSE;
+    }
+
+    tp.PrivilegeCount = 1;
+    tp.Privileges[0].Luid = luid;
+    if (bEnablePrivilege)
+        tp.Privileges[0].Attributes = SE_PRIVILEGE_ENABLED;
+    else
+        tp.Privileges[0].Attributes = 0;
+
+    // Enable the privilege or disable all privileges.
+    if (!AdjustTokenPrivileges(hToken, FALSE,
+        &tp, sizeof(TOKEN_PRIVILEGES),
+        (PTOKEN_PRIVILEGES)NULL, (PDWORD)NULL)) {
+        _tprintf(L"AdjustTokenPrivileges error: %u\n", GetLastError());
+        return FALSE;
+    }
+
+    if (GetLastError() == ERROR_NOT_ALL_ASSIGNED) {
+        _tprintf(L"The token does not have the specified privilege. \n");
+        return FALSE;
+    }
+    return TRUE;
+}
+
+BOOL EjectDll(DWORD dwPID, LPCTSTR szDllName) {
+    BOOL    bMore = FALSE, bFound = FALSE;
+    HANDLE  hSnapshot, hProcess, hThread;
+    HMODULE hModule = NULL;
+    MODULEENTRY32 me = { sizeof(me) };
+    LPTHREAD_START_ROUTINE pThreadProc;
+
+    // dwPID = 目标进程PID
+    // 使用TH32CS_SNAPMODULE参数, 获取加载到目标进程的dll名称
+    hSnapshot = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE, dwPID);
+
+    bMore = Module32First(hSnapshot, &me);
+    for (; bMore; bMore = Module32Next(hSnapshot, &me)) {
+        if (!_tcsicmp((LPCTSTR)me.szModule, szDllName)
+            || !_tcsicmp((LPCTSTR)me.szExePath, szDllName)) {
+            bFound = TRUE;
+            break;
+        }
+    }
+
+    if (!bFound) {
+        CloseHandle(hSnapshot);
+        return FALSE;
+    }
+    
+    if (!(hProcess = OpenProcess(PROCESS_ALL_ACCESS,   // dwDesiredAccess  
+        FALSE,                // bInheritHandle  
+        dwPID)))             // dwProcessId  
+    {
+        _tprintf(L"OpenProcess() fail : err_code = %d\n", GetLastError());
+        return FALSE;
+    }
+
+    hModule = GetModuleHandleA("kernel32.dll");
+    pThreadProc = (LPTHREAD_START_ROUTINE)GetProcAddress(
+        hModule, "FreeLibrary");
+
+    if (!(hThread = CreateRemoteThread(hProcess,            // hProcess  
+        NULL,                // lpThreadAttributes  
+        0,                   // dwStackSize  
+        pThreadProc,         // dwStackSize  
+        me.modBaseAddr,      // lpParameter  
+        0,                   // dwCreationFlags  
+        NULL)))              // lpThreadId  
+    {
+        printf("CreateRemoteThread() fail : err_code = %d\n", GetLastError());
+        return FALSE;
+    }
+
+    WaitForSingleObject(hThread, INFINITE);
+
+    CloseHandle(hThread);
+    CloseHandle(hProcess);
+    CloseHandle(hSnapshot);
+
+    return TRUE;
+}
+
+int _tmain(int argc, TCHAR* argv[])
+{
+    DWORD   dwPID = 0xffffffff;
+
+    // 查找process
+    dwPID = FindProcID(DEF_PROC_NAME);
+    if (dwPID == 0xffffffff) {
+        _tprintf(L"There is no %s process!\n", DEF_PROC_NAME);
+        return 1;
+    }
+    _tprintf(L"PID of \"%s\" is %d\n", DEF_PROC_NAME, dwPID);
+
+    // 更改privilege
+    if (!SetPrivilege(SE_DEBUG_NAME, TRUE))
+        return 1;
+
+    // eject dll
+    if (EjectDll(dwPID, DEF_DLL_NAME))
+        _tprintf(L"EjectDll(%d \"%s\") success!\n", dwPID, DEF_DLL_NAME);
+    else
+        _tprintf(L"EjectDll(%d \"%s\") failed!\n", dwPID, DEF_DLL_NAME);
+    return 0;
+}
+```
++ 获取进程中加载的dll信息
+    * hSnapshot = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE, dwPID);
+    * 使用CreateToolhelp32Snapshot API可以获取加载到进程的dll信息
+    * 将获取的hSnapshot句柄传递给Module32First()/Module32Next()后
+    * 即可设置与MODULEENTRY32结构体相关的模块信息
+    ```
+    typedef struct tagMODULEENTRY32W
+    {
+        DWORD   dwSize;
+        DWORD   th32ModuleID;       // This module
+        DWORD   th32ProcessID;      // owning process
+        DWORD   GlblcntUsage;       // Global usage count on the module
+        DWORD   ProccntUsage;       // Module usage count in th32ProcessID's context
+        BYTE  * modBaseAddr;        // Base address of module in th32ProcessID's context
+        DWORD   modBaseSize;        // Size in bytes of module starting at modBaseAddr
+        HMODULE hModule;            // The hModule of this module in th32ProcessID's context
+        WCHAR   szModule[MAX_MODULE_NAME32 + 1];
+        WCHAR   szExePath[MAX_PATH];
+    } MODULEENTRY32W;
+    typedef MODULEENTRY32W *  PMODULEENTRY32W;
+    typedef MODULEENTRY32W *  LPMODULEENTRY32W;
+    ```
+    * szModule成员表示dll名称, modBaseAddr成员表示相应dll被加载的地址(进程虚拟内存)
+    * 在EjectDll()函数的for循环中比较szModule与希望卸载的dll文件名称, 找到相应的模块信息
++ 获取目标进程的句柄
+    * hProcess(PROCESS_ALL_ACCESS, FALSE, dwPID)
++ 获取FreeLibrary() API地址
+    * hModule = GetModuleHandleA("kernel32.dll");
+    * pThreadProc = (LPTHREAD_START_ROUTINE)GetProcAddress(
+        hModule, "FreeLibrary");
+    * 利用系统dll固定加载地址的原理, 找到EjectDll.exe进程中的FreeLibrary()地址即可
++ 在目标进程中运行线程
+    * hThread = CreateRemoteThread(hProcess, NULL, 0, pThreadProc, me.modBaseAddr, 0, NULL)
+    * pThreadProc参数是FreeLibrary() API地址, me.modBaseAddr参数是要卸载的dll的加载地址
+
+
+### 通过修改PE加载dll
+
+##### 准备
+1. 查看IDT是否拥有足够空间
+    + IDT由IID(IMAGE_IMPORT_DESCRIPTOR)组成的数组, 以NULL结束
+    + 每个导入的DLL文件都对应1个IID结构体(0x14字节)
+    + 正常情况下IDT后面会紧跟其他内容, 没有空余区域来添加新的dll结构体
+1. 移动IDT
+    + 要添加新的dll结构体, 得把整个IDT转移到其他更广阔的位置
+    + 确定移动的目标位置, 有以下三种方式
+        * 查找文件中的空白可用区域(Null-Padding)
+        * 增加文件最后一节区的大小
+        * 在文件末尾添加新的节区
+    + 选取Null-Padding区域时, 应注意, 并不是所有的区域都会被无条件加载到进程的虚拟内存, 只有节区头中明确记录的区域才会被加载
+
+##### 修改
+1. 修改导入表的RVA值, 并且Size在原基础上加0x14字节
+1. 删除绑定导入表(BOUND IMPORT TABLE)
+    + 绑定导入表是一种提高dll加载速度的技术
+    + 该项是可选项, 所以无需修改, 仅删除即可
+1. 创建新的IDT
+1. 设置Name, INT, IAT 
+    + Name指向一个字符串, 是dll的名字
+    + INT是一个RVA数组, 指向导入函数的Ordinal + Function Name String组成
+    + IAT可以拥有和INT一样的值, 在装载时会被替换成实际函数的地址
+1. 修改IAT节区的属性值
+    + 加载PE到内存时, PE装载器会修改IAT
+    + 所以相关节区一定要拥有WIRTE(可写)属性
+    + 原IAT一样位于没有可写属性的节区, 但是程序能正常运行, 因为在可选头中有指定IAT的RVA, 这样, 即使相应节区不具有可写属性也没关系
+
+
