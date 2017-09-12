@@ -49,7 +49,7 @@
 
 + 存储单元
     + 存储器被划分为多个存储单元, 从0开始编号
-    + 单位: <img src="http://latex.codecogs.com/svg.latex?GB=2^{10}MB=2^{20}KB=2^{30}B=2^{33}bits" alt="Img crashed">
+    + 单位: <img src="http://latex.codecogs.com/svg.latex?GB%20=%202^{10}%20MB%20=%202^{20}%20KB%20=%202^{30}%20B%20=%202^{33}%20bits" alt="Img crashed">
 
 + CPU对存储器的读和写
     + 通过 *地址总线(Data Bus)* 定位地址
