@@ -49,11 +49,11 @@
 
 + 存储单元
     + 存储器被划分为多个存储单元, 从0开始编号
-    + 单位: <img src="http://latex.codecogs.com/svg.latex?+GB = 2^{10} MB = 2^{20} KB = 2^{30} B = 2^{33} bits" alt="Crash">
+    + 单位: <img src="http://latex.codecogs.com/svg.latex?GB = 2^{10} MB = 2^{20} KB = 2^{30} B = 2^{33} bits" alt="Img crashed">
 
 + CPU对存储器的读和写
     + 通过 *地址总线(Data Bus)* 定位地址
-        * n根地址线传递n位地址, 最大寻址空间是 <img src="http://latex.codecogs.com/svg.latex?2^{n}" alt="Crash">
+        * n根地址线传递n位地址, 最大寻址空间是 <img src="http://latex.codecogs.com/svg.latex?2^{n}" alt="Img crashed">
     + 通过 *控制总线(Control Bus)* 得到指令
         * 有多少根控制总线, 就意味着CPU提供了多少种对外部器件的控制
     + 通过 *数据总线(Data Bus)* 传递数据
