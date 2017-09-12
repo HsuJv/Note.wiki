@@ -160,10 +160,10 @@
     + 由汇编编译器(MASM.exe)对源程序进行编译, 产生目标文件.obj
     + 再用连接程序(LINK.exe)对目标文件进行连接, 生成可执行文件
     ```
-    masm    +asm   ; 生成1.obj
-    link    +obj   ; 生成1.exe
+    masm    *.asm   ; 生成*.obj
+    link    *.obj   ; 生成*.exe
     ```
-    或直接 `ml     +asm` 也可以生成1.exe
+    或直接 `ml     *.asm` 也可以生成*.exe
 
 + 可执行文件
     + 可执行文件包含: 
@@ -299,7 +299,7 @@ end start
 
 + 以字符形式给出的数据
     + 用'....'表示字符串
-    + 例如: `db      unIX` , 相当于 `db      75h, 6eh, 49h, 58h` 
+    + 例如: `db      'unIX'` , 相当于 `db      75h, 6eh, 49h, 58h` 
 
 + 大小写转换
     + 大写字母恒比小写字母的ASCII码小20h
@@ -314,7 +314,7 @@ end start
     + [bx].idata形式中, idata可以表述为结构体内数据的offset
 
 + si和di
-    + *源变址寄存器si(source index)* , *目的变址寄存器di(destination index)*常用来进行复制功能, ds:si指向被复制内存, ds:di指向目的内存, 然后使用循环完成复制(或其它操作)
+    + *源变址寄存器si(source index)* , *目的变址寄存器di(destination index)* 常用来进行复制功能, ds:si指向被复制内存, ds:di指向目的内存, 然后使用循环完成复制(或其它操作)
     + 可以利用[bx(si/di)+idata]使程序更加简洁
 
 + [bx+si]和[bx+di]
@@ -421,7 +421,7 @@ table ends
     * 可以通过 `offset 标号end - 标号start` 计算某一段数据的长度
 
 + jmp
-    * 无条件转移指令 *jmp(jump)*
+    * 无条件转移指令 *jmp(jump)* 
     * 可以只修改ip, 也可以同时修改cs:ip
     * 需要给出转移的目的地址, 转移的距离(short(-128~127), near(-32769~32767), far(between segments))
     * 除远转移外, 其余转移通过计算相对当前ip的偏移量修改ip, 从而实现跳转
@@ -429,7 +429,7 @@ table ends
     * 当转移地址在内存中, 通过word ptr实现段内转移, dword ptr实现段间转移, 其中低地址存放ip, 高地址存放cs
 
 + jcxz
-    * *jcxz(jump if cx is zero)*是有条件转移指令
+    * *jcxz(jump if cx is zero)* 是有条件转移指令
     * 所有有条件转移指令都是短转移
     * 格式: `jcxz     标号`
 
