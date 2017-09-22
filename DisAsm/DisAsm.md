@@ -47,6 +47,10 @@
 - [通过修改PE加载dll](#%E9%80%9A%E8%BF%87%E4%BF%AE%E6%94%B9pe%E5%8A%A0%E8%BD%BDdll)
     - [准备](#%E5%87%86%E5%A4%87)
     - [修改](#%E4%BF%AE%E6%94%B9)
+- [代码注入](#%E4%BB%A3%E7%A0%81%E6%B3%A8%E5%85%A5)
+        - [代码注入](#%E4%BB%A3%E7%A0%81%E6%B3%A8%E5%85%A5-1)
+    - [dll注入与代码注入](#dll%E6%B3%A8%E5%85%A5%E4%B8%8E%E4%BB%A3%E7%A0%81%E6%B3%A8%E5%85%A5)
+        - [示例及分析\(CodeInjection.cpp\)](#%E7%A4%BA%E4%BE%8B%E5%8F%8A%E5%88%86%E6%9E%90codeinjectioncpp)
 
 <!-- /MarkdownTOC -->
 
@@ -1280,3 +1284,162 @@ int _tmain(int argc, TCHAR* argv[])
     + 原IAT一样位于没有可写属性的节区, 但是程序能正常运行, 因为在可选头中有指定IAT的RVA, 这样, 即使相应节区不具有可写属性也没关系
 
 
+### 代码注入
+
+###### 代码注入
++ 代码注入是一种向目标进程插入独立运行代码并使之运行的技术
++ 一般调用CreateRemoteThread() API以远程线程形式运行
++ 所以也称线程注入
+
+##### dll注入与代码注入
+
++ 采用dll注入技术时, 整个dll会被插入目标进程, 代码与数据共存于内存
++ 代码注入仅向目标进程注入必要的代码, 想要使注入的代码正常运行, 还必须将代码中使用的数据一同注入
++ 使用代码注入的原因
+    * 占用内存少
+        - 如果要注入的代码和数据较少
+        - 采用代码注入能获得与dll注入相同的效果
+        - 且占用的内存会更少
+    * 难以查找痕迹
+        - 采用dll注入方式会在目标进程的内存中留下相关痕迹
+        - 采用代码注入方式几乎不会留下任何痕迹
+    * 其他 
+        - 不需要另外的dll文件
+    * 总结:
+        - dll注入技术主要用在代码量大且复杂的时候
+        - 代码注入技术则适用于代码量小且简单的情况
+
+###### 示例及分析(CodeInjection.cpp)
++ main()
+```
+int main(int argc, char* argv[])
+{
+    DWORD dwPID = 0;
+    if (argc != 2) {
+        printf("\n USAGE : %s pid\n", argv[0]);
+        return 1;
+    }
+    // code injection
+    dwPID = (DWORD)atol(argv[1]);
+    InjectCode(dwPID);
+    return 0;
+}
+```
+    * main()函数用来调用InjectCode()函数
++ typedef部分
+```
+// Thread Parameter
+typedef struct _THREAD_PARAM {
+    FARPROC pFunc[2];       // LoadLibraryA(), GetProcAddress()
+    char    szBuf[4][128];  // "user32.dll", "MessageBoxA"
+                            // "www.reversecore.com", "ReverseCore"
+} THREAD_PARAM, *PTHREAD_PARAM;
+
+// LoadLibraryA()
+typedef HMODULE (WINAPI *PFLOADLIBRARY)(LPCSTR lpLibFileName);
+
+// GetProcAddress()
+typedef FARPROC (WINAPI *PFGETPROCADDRESS)(HMODULE hModule, LPCSTR lpProcName);
+
+// MessageBoxA()
+typedef int (WINAPI *PFMESSAGEBOXA)(HWND hwnd, LPCSTR lpText, LPCSTR lpCaption, UINT uType);
+```
+    + 定义了用于充当线程参数的结构体THREAD_PARAM
+    + 指向LoadLibraryA()起始地址的函数指针PFLOADLIBRARY
+    + 指向GetProcAddress()起始地址的函数指针PFGETPROCADDRESS
+    + 指向MessageBoxA()起始地址的PFMESSAGEBOXA
++ ThreadProc()函数
+```
+// Thread Procedure
+DWORD WINAPI ThreadProc(LPVOID lParam) {
+    PTHREAD_PARAM   pParam = (PTHREAD_PARAM)lParam;
+    HMODULE         hMod = NULL;
+    FARPROC         pFunc = NULL;
+    // LoadLibrary("user32.dll")
+    // pParam->pFunc[0] -> kernel32!LoadLibraryA()
+    // pParam->szBuf[0] -> "user32.dll"
+    hMod = ((PFLOADLIBRARY)pParam->pFunc[0])(pParam->szBuf[0]);
+
+    // GetProcAddress("MessageBoxA")
+    // pParam->pFunc[1] -> kernel32!GetProcAddress()
+    // pParam->szBuf[1] -> "MessageBoxA"
+    pFunc = (FARPROC)((PFGETPROCADDRESS)pParam->pFunc[1])(hMod, pParam->szBuf[1]);
+
+    // MessageBoxA(NULL, "www.reversecore.com", "ReverseCore", MB_OK)
+    // pParam->pFunc[2] -> "www.reversecore.com"
+    // pParam->szBuf[3] -> "ReverseCore"
+    ((PFMESSAGEBOXA)pFunc)(NULL, pParam->szBuf[2], pParam->szBuf[3], MB_OK);
+
+    return 0;
+}
+```
+    + 等价于
+    ```
+    hMod = LoadLibraryA("user32.dll");
+    pFunc = GetProcAddress(hMod, "MessageBoxA");
+    MessageBoxA(NULL, "www.reversecore.com", "ReverseCore", MB_OK);
+    ```
+    + 若直接将等价代码注入其他进程, 因为在CodeInjection进程中发生重定位, 以及目标进程中发生重定位的关系, 传递过去的代码(内存中实际上相关API以及参数, 字符串都是以地址的形式硬编码的)会因为地址不同而无法运行
+    + 所以在ThreadProc()函数中使用THREAD_PARAM结构体来接收2个API地址与4个字符串数据
+    + 其实可以不传递LoadLibraryA()与GetProcAddress()而直接传递MessageBoxA(), 但是原则上先传递LoadLibraryA()与GetProcAddress()来加载需要的dll, 再获取要用的函数地址, 这样的程序对于目标进程的适用性比较强
+    + 大部分用户模式进程都会加载kernel32.dll, 所以直接传递LoadLibraryA()与GetProcAddress()的地址不会出什么问题, 但是某些系统进程不会加载, 应事前确认
++ InjectCode()函数(核心)
+```
+BOOL InjectCode(DWORD dwPID) {
+    HMODULE         hMod = NULL;
+    THREAD_PARAM    param = { 0, };
+    HANDLE          hProcess = NULL;
+    HANDLE          hThread = NULL;
+    LPVOID          pRemoteBuf[2] = { 0, };
+    DWORD           dwSize = 0;
+
+    hMod = GetModuleHandleA("kernel32.dll");
+
+    // set THREAD_PARAM
+    param.pFunc[0] = GetProcAddress(hMod, "LoadLibraryA");
+    param.pFunc[1] = GetProcAddress(hMod, "GetProcAddress");
+    strcpy_s(param.szBuf[0], "user32.dll");
+    strcpy_s(param.szBuf[1], "MessageBoxA");
+    strcpy_s(param.szBuf[2], "www.reversecore.com");
+    strcpy_s(param.szBuf[3], "ReverseCore");
+
+    // Open Process
+    hProcess = OpenProcess(PROCESS_ALL_ACCESS, FALSE, dwPID);
+
+    // Allocation for THREAD_PARAM
+    dwSize = sizeof(THREAD_PARAM);
+    pRemoteBuf[0] = VirtualAllocEx(hProcess, NULL, dwSize, MEM_COMMIT, PAGE_READWRITE);
+    WriteProcessMemory(hProcess, pRemoteBuf[0], (LPVOID)&param, dwSize, NULL);
+
+    // Allocation for ThreadProc()
+    dwSize = (DWORD)InjectCode - (DWORD)ThreadProc;
+    pRemoteBuf[1] = VirtualAllocEx(hProcess, NULL, dwSize, MEM_COMMIT, PAGE_EXECUTE_READWRITE);
+    WriteProcessMemory(hProcess, pRemoteBuf[1], (LPVOID)ThreadProc, dwSize, NULL);
+
+
+    hThread = CreateRemoteThread(hProcess, NULL, 0, (LPTHREAD_START_ROUTINE)pRemoteBuf[1], pRemoteBuf[0], 0, NULL);
+    WaitForSingleObject(hThread, INFINITE);
+
+    CloseHandle(hThread);
+    CloseHandle(hProcess);
+
+    return TRUE;
+}
+```
+    + 与dll注入类似, InjectCode()函数把THREAD_PARAM结构体变量的地址以参数形式传递给ThreadProc()线程函数
+    + 函数ThreadProc()大小的计算方法: `dwSize = (DWORD)InjectCode - (DWORD)ThreadProc;` ; 因为在MS Visual C++中使用Release模式编译程序代码后, 源代码中按照顺序编写, 所以直接用函数指针相减即可
+    + 总体结构如下:
+    ```
+    OpenProcess();
+
+    // data: THREAD_PARAM
+    VirtualAllocEx();
+    WriteProcessMemory();
+
+    // code: ThreadProc
+    VirtualAllocEx();
+    WriteProcessMemory();
+
+    CreateRemoteThread();
+    ```
+    
