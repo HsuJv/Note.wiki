@@ -5,6 +5,10 @@
 - [Android的外观界面开发](#android%E7%9A%84%E5%A4%96%E8%A7%82%E7%95%8C%E9%9D%A2%E5%BC%80%E5%8F%91)
 - [事件处理](#%E4%BA%8B%E4%BB%B6%E5%A4%84%E7%90%86)
 - [Intents and Intent Filters](#intents-and-intent-filters)
+- [数据存取](#%E6%95%B0%E6%8D%AE%E5%AD%98%E5%8F%96)
+    - [安卓当中各种数据存取方式](#%E5%AE%89%E5%8D%93%E5%BD%93%E4%B8%AD%E5%90%84%E7%A7%8D%E6%95%B0%E6%8D%AE%E5%AD%98%E5%8F%96%E6%96%B9%E5%BC%8F)
+    - [SQLite I/O:](#sqlite-io)
+    - [Content Providers Using](#content-providers-using)
 
 <!-- /MarkdownTOC -->
 
@@ -176,3 +180,101 @@
 + Intent类型
     * 显式(Explicit Intent): 在发出的Intent当中指明由哪个类处理
     * 隐式(Implicit Intent): Intent当中仅包含想要什么, 由用户选择满足该Intent的应用
+
+
+### 数据存取
+
+##### 安卓当中各种数据存取方式
++ SQLite DB
+    * means a Lite SQL, 体积小
+    * 开源, 兼容Standard SQL Language
+    * Single tier: 应用程序直接访问数据库, 无中间层
+    * No Server: 自包含, 数据仅存储在存储器上, 没有服务器端
+    * Loose Type: 每一行每一列的数据类型可以不同
+    * App Process: 访问数据库的代码就在应用程序的进程当中, 开销小
++ Internal Storage 
+    * 手机系统存储器的存储
+    * 一般, 安卓系统会在ROM中划分一部分专门存储系统文件以及app相关文件
+    * 另一部分称为external storage(包括sd存储卡, 如果安装)
+    * internal storage里的内容, 若非有root权限, 仅被创建它的app访问, 而external storage无限制
++ External Storage
+    * 可以被任何应用程序访问
++ Shared Preferences
+    * 保存一些程序偏好
+    * 存储的key-value中的value只能是java的8种原始类型(byte, int, short, long, boolean, char, float, double)
++ Remote Storage
+    * net I/O
+
+##### SQLite I/O:
++ Using SQLite Database for data storage
+    * 数据库位于 `/data/data/<package-name>/databases` 
+    * 默认情况下为private
+    * Notice:
+        - While storing big files, a URL of it should be stored in the database instead of the bin file itself
+        - Appropriate design should be done for the database
+        - There should be a main key ordered 1, 2, 3....
++ Creating a database
+    * Code
+        - android.database.sqlite.SQLiteDatabase
+            + directly use in your code
+            + eg:
+            ```
+            SQLiteDatabase sqlDB = openOrCreateDatabase("test.db", SQLiteDatabase.CREATE_IF_NECESSARY, null);
+            if (sqlDB != null){
+                tv.setText(getString(R.string.activity_main_db_created));
+            }
+            sqlDB.execSQL("create table tb(id integer primary key, name text, phone long);");
+            sqlDB.close();
+            ```
+        - android.database.sqlite.SQLiteOpenHelper
+            + 通过一个组件(自定义类)间接访问, 解耦
+            + eg:
+            ```
+            public class DataHelper {
+                SQLiteDatabase sqlDb;
+                OpenHelper     oh;
+
+                public DataHelper(Context context){
+                    oh = new OpenHelper(context);
+                    sqlDb = oh.getWritableDatabase();
+                }
+
+                public boolean insert (){
+                    sqlDb.execSQL("insert into tb (id, name, phone) values (2,'Hsu','135')");
+                    return true;
+                }
+
+                private static class OpenHelper extends SQLiteOpenHelper{
+                    private OpenHelper(Context context){
+                        super(context, "test2.db", null, 1, null);
+                    }
+
+                    @Override
+                    public void onCreate(SQLiteDatabase db){
+                        db.execSQL("create table tb(id integer primary key, name text, phone long);");
+                        db.close();
+                    }
+
+                    @Override
+                    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+                        db.execSQL("drop table if exist tb");
+                        onCreate(db);
+                    }
+                }
+            }
+            调用: DataHelper dh = new DataHelper(MainActivity.this);
+            ```
+    * Linux Shell
+        - 使用adb
+        - e.g.
+        ```
+        > adb shell
+        # cd /data/data/<package-name>/databases
+        # sqlite3 test3.db
+        > create table tb(id integer primary key, name text, phone long);
+        > .quit
+        # exit
+        ```
++ Storing / Retrieving
+
+##### Content Providers Using
