@@ -55,6 +55,10 @@
     - [钩取](#%E9%92%A9%E5%8F%96)
     - [API](#api)
     - [API钩取](#api%E9%92%A9%E5%8F%96-1)
+- [记事本WriteFile\(\) API钩取](#%E8%AE%B0%E4%BA%8B%E6%9C%ACwritefile-api%E9%92%A9%E5%8F%96)
+    - [关于调试器的说明](#%E5%85%B3%E4%BA%8E%E8%B0%83%E8%AF%95%E5%99%A8%E7%9A%84%E8%AF%B4%E6%98%8E)
+    - [调试技术流程](#%E8%B0%83%E8%AF%95%E6%8A%80%E6%9C%AF%E6%B5%81%E7%A8%8B)
+    - [示例代码](#%E7%A4%BA%E4%BE%8B%E4%BB%A3%E7%A0%81)
 
 <!-- /MarkdownTOC -->
 
@@ -1502,3 +1506,224 @@ BOOL InjectCode(DWORD dwPID) {
             - [dll注入](#dll%E6%B3%A8%E5%85%A5)
             - [代码注入](#%E4%BB%A3%E7%A0%81%E6%B3%A8%E5%85%A5)
     + API: 图表最后一列给出各技术具体实现过程中要用的API
+
+
+### 记事本WriteFile() API钩取
+
+##### 关于调试器的说明
++ 功能:
+    * 确认被调试者是否正确运行
+    * 发现程序错误
+    * 逐一执行被调试者的指令
+    * 拥有对寄存器与内存的所有访问权限
++ 工作原理: 
+    * 调试进程经过注册后, 每当被调试者发生调试事件(Debug Event)时, OS就会暂停其运行, 并向调试器报告. 调试器处理后, 被调试者继续运行
+    * 一般异常(Exception)也属于调试事件
+    * 若相应进程处于非调试, 调试事件会在其自身的异常处理或OS的异常处理机制中被处理
+    * 调试器无法处理或不关心的调试事件最终由OS处理
++ 调试事件
+    + EXCEPTION_DEBUG_EVENT
+    + CREATE_THREAD_DEBUG_EVENT
+    + CREATE_PROCESS_DEBUG_EVENT
+    + EXIT_THREAD_DEBUG_EVENT
+    + EXIT_PROCESS_DEBUG_EVENT
+    + LOAD_DLL_DEBUG_EVENT
+    + UNLOAD_DLL_DEBUG_EVENT
+    + OUTPUT_DEBUG_STRING_EVENT
+    + RIP_EVENT
++ 上面列出的调试事件中, 与调试器相关的事件为EXCEPTION_DEBUG_EVENT, 与其相关的异常列表如下:
+    * EXCEPTION_ACCESS_VIOLATION
+    * EXCEPTION_ARRAY_BOUNDS_EXCEEDED
+    * EXCEPTION_BREAKPOINT
+    * EXCEPTION_DATATYPE_MISALIGNMENT
+    * EXCEPTION_FLT_DENORMAL_OPERAND
+    * EXCEPTION_FLT_DIVIDE_BY_ZERO
+    * EXCEPTION_FLT_INEXACT_RESULT
+    * EXCEPTION_FLT_INVALID_OPERATION
+    * EXCEPTION_FLT_OVERFLOW
+    * EXCEPTION_FLT_UNDERFLOW
+    * EXCEPTION_ILLEGAL_INSTRUCTION
+    * EXCEPTION_IN_PAGE_ERROR
+    * EXCEPTION_INT_DIVIDE_BY_ZERO
+    * EXCEPTION_INT_OVERFLOW
+    * EXCEPTION_INVALID_DISPOSITION
+    * EXCEPTION_NONCONTINUABLE_EXCEPTION
+    * EXCEPTION_PRIV_INSTRUCTION
+    * EXCEPTION_SINGLE_STEP
+    * EXCEPTION_STACK_OVERFLOW
++ 调试器必须处理EXCEPTION_BREAKPOINT异常. 其对于汇编为 `INT    3`, IA-32指令为0xcc
++ 调试器实现断点的方法十分简单, 找到要设置断点的代码内存的起始地址处, 把1个字节修改为0xcc, 继续调试时, 恢复原值; 调试法钩取API就是用了这个特性
+
+##### 调试技术流程
+1. 对想钩取的进程进行附加操作, 使之成为被调试者
+1. "钩子": 将API起始地址的第一字节修改为0xcc
+1. 调用相应API时, 控制权移到调试器
+1. 执行需要的操作(参数, 返回等)
+1. 脱钩: 将0xcc恢复原值以正常运行API
+1. 运行API
+1. 控制权返还被调试者
+
+##### 示例代码
+```
+// hookdbg.cpp
+#include <stdio.h>
+#include <Windows.h>
+
+LPVOID  g_pWriteFile = NULL;
+CREATE_PROCESS_DEBUG_INFO g_cpdi;
+BYTE    g_chINT3 = 0xcc, g_chOrgByte = 0;
+
+void DebugLoop();
+bool OnCreateProcessDebugEvent(LPDEBUG_EVENT);
+bool OnExceptionDebugEvent(LPDEBUG_EVENT);
+
+
+int main(int argc, char* argv[])
+{
+    DWORD   dwPID;
+    if (argc != 2) {
+        printf("\nUsage: hookdbg.exe pid\n");
+        return 1;
+    }
+
+    // Attach Process
+    dwPID = atoi(argv[1]);
+    if (!DebugActiveProcess(dwPID)) {
+        printf("DebugActiveProcess(%d) failed!!\nError Code = %d\n", dwPID, GetLastError());
+        return 1;
+    }
+
+    // 调试器循环
+    DebugLoop();
+
+    return 0;
+}
+
+
+// TODO: 类似于窗口过程函数(WndProc)
+// 从被调试者处接收事件并处理, 然后使被调试者继续运行
+void DebugLoop() {
+    DEBUG_EVENT  de;
+    DWORD        dwContinueStatus;
+
+    // 等待被调试者发生事件
+    // API: WaitForDebugEvent
+    // BOOL APIENTRY WaitForDebugEvent(
+    //      _Out_ LPDEBUG_EVENT lpDebugEvent,
+    //      _In_ DWORD dwMilliseconds
+    //  );
+    // 由DEBUG_EVENT结构体de接收被调试进程的所有调试事件
+    while (WaitForDebugEvent(&de, INFINITE))
+    {
+        dwContinueStatus = DBG_CONTINUE;
+        // 被调试进程生成或者附加事件
+        if (CREATE_PROCESS_DEBUG_EVENT == de.dwDebugEventCode) {
+            OnCreateProcessDebugEvent(&de);
+        }
+        // 异常事件
+        else if (EXCEPTION_DEBUG_EVENT == de.dwDebugEventCode) {
+            if (OnExceptionDebugEvent(&de))
+                continue;
+        }
+        // 被调试进程终止事件
+        else if (EXIT_PROCESS_DEBUG_EVENT == de.dwDebugEventCode) {
+            // 调试器终止
+            break;
+        }
+        // 再次运行被调试者
+        // API: ContinueDebugEvent
+        // BOOL APIENTRY ContinueDebugEvent(
+        // _In_ DWORD dwProcessId,
+        // _In_ DWORD dwThreadId,
+        // _In_ DWORD dwContinueStatus
+        // );
+        // TODO: 使被调试者继续运行, 
+        // 如果调试事件处理正常, 则dwContinueStatus应为DBG_CONTINUE
+        // 若无法处理, 希望在应用程序的SEH中处理, 则dwContinueStatus应为DBG_EXCEPTION_NOT_HANDLED
+        ContinueDebugEvent(de.dwProcessId, de.dwThreadId, dwContinueStatus);
+    }
+}
+
+// TODO: 首先获取WriteFile() API的起始地址(调试者和被调试者具有相同的RVA)
+// 然后获取被调试进程句柄, 并设置断点
+bool OnCreateProcessDebugEvent(LPDEBUG_EVENT pde) {
+    // 获取WriteFile() API地址
+    g_pWriteFile = GetProcAddress(GetModuleHandleA("kernel32.dll"), "WriteFile");
+
+    // 通过CREATE_PROCESS_DEBUG_INFO结构体的hProcess成员获取被调试进程句柄
+    memcpy(&g_cpdi, &pde->u.CreateProcessInfo, sizeof(CREATE_PROCESS_DEBUG_INFO));
+
+    // API "钩子" - WriteFile()
+    // 设置断点, 保存原始字节值(调试器拥有被调试者的调试权限)
+    ReadProcessMemory(g_cpdi.hProcess, g_pWriteFile, &g_chOrgByte, sizeof(BYTE), NULL);
+    WriteProcessMemory(g_cpdi.hProcess, g_pWriteFile, &g_chINT3, sizeof(BYTE), NULL);
+
+    return true;
+}
+
+bool OnExceptionDebugEvent(LPDEBUG_EVENT pde) {
+    CONTEXT     ctx;
+    PBYTE       lpBuffer = NULL;
+    DWORD       dwNumOfBytesToWrite, dwAddrOfBuffer, i;
+    PEXCEPTION_RECORD per = &pde->u.Exception.ExceptionRecord;
+
+    // 是断点异常(INT 3)时
+    if (EXCEPTION_BREAKPOINT == per->ExceptionCode) {
+        // 断点地址为WriteFile() API地址时
+        if (g_pWriteFile == per->ExceptionAddress) {
+            // 1. Unhook
+            // 将0xcc恢复
+            WriteProcessMemory(g_cpdi.hProcess, g_pWriteFile, &g_chOrgByte, sizeof(BYTE), NULL);
+
+            // 2. 获取线程上下文
+            ctx.ContextFlags = CONTEXT_CONTROL;
+            GetThreadContext(g_cpdi.hThread, &ctx);
+
+            // 3. 获取WriteFile()的第2, 3个参数
+            // param 2 : ESP + 0x8
+            // param 3 : ESP + 0xc
+            ReadProcessMemory(g_cpdi.hProcess, (LPVOID)(ctx.Esp + 0x8), &dwAddrOfBuffer, sizeof(DWORD), NULL);
+            ReadProcessMemory(g_cpdi.hProcess, (LPVOID)(ctx.Esp + 0xc), &dwNumOfBytesToWrite, sizeof(DWORD), NULL);
+
+            // 4. 分配临时缓冲区
+            lpBuffer = (PBYTE)malloc(dwNumOfBytesToWrite + 1);
+            memset(lpBuffer, 0, dwNumOfBytesToWrite + 1);
+
+            // 5. 复制WriteFile()缓冲区到临时缓冲区
+            ReadProcessMemory(g_cpdi.hProcess, (LPVOID)dwAddrOfBuffer, lpBuffer, dwNumOfBytesToWrite, NULL);
+            printf("\n### original string: %s\n", lpBuffer);
+
+            // 6. 大小写互换
+            for (i = 0; i < dwNumOfBytesToWrite; i++) {
+                if (isalpha(lpBuffer[i]))
+                    lpBuffer[i] ^= 0x20;
+            }
+            printf("\n### converted string: %s\n", lpBuffer);
+
+            // 7. 将变换后的缓冲区复制到WriteFile()缓冲区
+            WriteProcessMemory(g_cpdi.hProcess, (LPVOID)dwAddrOfBuffer, lpBuffer, dwNumOfBytesToWrite, NULL);
+
+            // 8. 释放临时缓冲区
+            free(lpBuffer);
+
+            // 9. 将上下文的EIP更改为WriteFile()首地址
+            // 由于执行完INT 3, 当前EIP比首地址大1
+            ctx.Eip = (DWORD)g_pWriteFile;
+            SetThreadContext(g_cpdi.hThread, &ctx);
+
+            // 10. 运行被调试进程
+            ContinueDebugEvent(pde->dwProcessId, pde->dwThreadId, DBG_CONTINUE);
+            Sleep(0);
+
+            // 11. API"钩子"
+            WriteProcessMemory(g_cpdi.hProcess, g_pWriteFile, &g_chINT3, sizeof(BYTE), NULL);
+
+            return true;
+        }
+    }
+    return false;
+}
+```
++ 注: 虽然有DebugSetProcessKillOnExit() API可以不销毁被调试进程就退出(detach)调试器, 但是必须在终止调试器前"脱钩", 否则, 当进程调用相关API时会引发断点异常, 但又因为没有调试器而终止
++ 调用Sleep(0)函数可以释放当前线程剩余时间片, CPU会立即执行其他线程. 被调试进程的主线程处于运行态时, 会正常调用WriteFile() API; 然后经过一定时间, 控制权再次转移给hookdbg.exe, Sleep(0)后面的"钩子"代码会被调用
++ 如果没有Sleep(0), 在notepad.exe调用WriteFile() API的过程中, hookdbg.exe会尝试设置钩子, 可能导致内存访问异常
