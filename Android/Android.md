@@ -2,13 +2,27 @@
 
 - [安卓开发者网站](#%E5%AE%89%E5%8D%93%E5%BC%80%E5%8F%91%E8%80%85%E7%BD%91%E7%AB%99)
 - [Android应用项目的各个文件\(夹\)](#android%E5%BA%94%E7%94%A8%E9%A1%B9%E7%9B%AE%E7%9A%84%E5%90%84%E4%B8%AA%E6%96%87%E4%BB%B6%E5%A4%B9)
+- [Android Activity生命周期](#android-activity%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F)
 - [Android的外观界面开发](#android%E7%9A%84%E5%A4%96%E8%A7%82%E7%95%8C%E9%9D%A2%E5%BC%80%E5%8F%91)
 - [事件处理](#%E4%BA%8B%E4%BB%B6%E5%A4%84%E7%90%86)
 - [Intents and Intent Filters](#intents-and-intent-filters)
 - [数据存取](#%E6%95%B0%E6%8D%AE%E5%AD%98%E5%8F%96)
     - [安卓当中各种数据存取方式](#%E5%AE%89%E5%8D%93%E5%BD%93%E4%B8%AD%E5%90%84%E7%A7%8D%E6%95%B0%E6%8D%AE%E5%AD%98%E5%8F%96%E6%96%B9%E5%BC%8F)
     - [SQLite I/O:](#sqlite-io)
-    - [Content Providers Using](#content-providers-using)
+    - [Using Content Providers for Data access](#using-content-providers-for-data-access)
+- [数据存取II](#%E6%95%B0%E6%8D%AE%E5%AD%98%E5%8F%96ii)
+    - [Internal](#internal)
+    - [External](#external)
+    - [Shared Preference](#shared-preference)
+    - [Remote Location](#remote-location)
+- [服务\(Services\)和消息\(Broadcast\)](#%E6%9C%8D%E5%8A%A1services%E5%92%8C%E6%B6%88%E6%81%AFbroadcast)
+    - [服务\(Services\)](#%E6%9C%8D%E5%8A%A1services)
+    - [消息\(Broadcast\)](#%E6%B6%88%E6%81%AFbroadcast)
+- [Enhancing the UI](#enhancing-the-ui)
+    - [Create menus](#create-menus)
+    - [Create tabs](#create-tabs)
+    - [Implement styles and themes](#implement-styles-and-themes)
+    - [Customize views](#customize-views)
 
 <!-- /MarkdownTOC -->
 
@@ -39,6 +53,9 @@
 10. local.properties: 这个文件用于指定本机中的Android SDK路径
 
 11. setting.gradle: 这个文件用于指定项目中所有引入的模块, 通常情况下模块的引入都是自动完成
+
+### Android Activity生命周期
++ [See more](https://www.cnblogs.com/fansen/p/5667450.html)
 
 ### Android的外观界面开发
 + ViewGroup和View: 
@@ -149,7 +166,7 @@
         } // 事件处理方法
     }
     ```
-    * 形式3:
+    * 形式3(常用):
     ```
     MyActivity extends Activity{
         OnCreate(){
@@ -233,36 +250,55 @@
             public class DataHelper {
                 SQLiteDatabase sqlDb;
                 OpenHelper     oh;
+                String         DBNAME;
+                int            primary_key_id;
 
-                public DataHelper(Context context){
-                    oh = new OpenHelper(context);
+                public DataHelper(Context context, String DBNAME){
+                    this.DBNAME = DBNAME + ".db";
+                    oh = new OpenHelper(context, DBNAME);
                     sqlDb = oh.getWritableDatabase();
+                    Cursor cursor = sqlDb.rawQuery("select count(id) from tb;", new String[0]);
+                    if (cursor.moveToFirst()){
+                        primary_key_id = cursor.getInt(0);
+                    }
+                    else
+                        primary_key_id = 0;
                 }
 
-                public boolean insert (){
-                    sqlDb.execSQL("insert into tb (id, name, phone) values (2,'Hsu','135')");
+                public boolean insert (String name, String phone){
+                    primary_key_id += 1;
+                    sqlDb.execSQL("insert into tb (id,name,phone) values (" + Integer.toString(primary_key_id) + ", '"+ name + "', '"+ phone + "');");
+                    return true;
+                }
+
+                public boolean delete(int primary_key_id){
+                    sqlDb.execSQL("delete from tb where id = " + Integer.toString(primary_key_id) + ";");
+                    return true;
+                }
+
+                public boolean update (int id, String name, String phone){
+                    sqlDb.execSQL("update tb set name = '" + name + "', phone = '" + phone + "' where id = " + Integer.toString(id) + ";");
                     return true;
                 }
 
                 private static class OpenHelper extends SQLiteOpenHelper{
-                    private OpenHelper(Context context){
-                        super(context, "test2.db", null, 1, null);
+                    private OpenHelper(Context context, String DBNAME){
+                        super(context, DBNAME, null, 1, null);
                     }
 
                     @Override
                     public void onCreate(SQLiteDatabase db){
                         db.execSQL("create table tb(id integer primary key, name text, phone long);");
-                        db.close();
                     }
 
                     @Override
                     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-                        db.execSQL("drop table if exist tb");
+                        db.execSQL("drop table if exists tb;");
                         onCreate(db);
                     }
                 }
             }
-            调用: DataHelper dh = new DataHelper(MainActivity.this);
+            调用: DataHelper dh = new DataHelper(MainActivity.this, "test2");
             ```
     * Linux Shell
         - 使用adb
@@ -276,5 +312,402 @@
         # exit
         ```
 + Storing / Retrieving
+    * Insert, Delete, Update
+        - 直接用数据库对象的execSQL方法执行相应的sql语句
+    * ContentValue
+        - 安卓提供个一个特殊的key-value数据结构(value只为8个基本类型)
+        - 常用于数据库记录的添加
+        - e.g.
+        ```
+        ContentValues cv = new ContentValues();
+        cv.put(col, value);
+        ......
+        sqlDB.insert(table, null, cv); // SQLiteDatabase sqlDB = openOrCreateDatabase("test.db", SQLiteDatabase.CREATE_IF_NECESSARY, null);
+        ```
+    * Retrieve records from a table
+        - 主要通过query方法
+        - 返回一个访问指针(Cursor)
 
-##### Content Providers Using
+##### Using Content Providers for Data access
++ Created to enable sharing of the app's data with other apps. To make other apps can access the database of this app.
++ Custom Content Provider
+    * Content Provider(提供者)
+        - Create a custom content provider(a class extends ContentProvider)
+        - Specify the URI of a content provider
+        - Implement query handling methods(e.g. insert)
+        - Register a custom content provider: Manifest.xml(label `<provider>` )
+    * Customer(使用方)
+        - Declare an instance of ContentResolver class
+        - `uri = Uri.parse("content://<provider.authorities>/<table name>")` 
+        - Call ContentResolver.query() (wiht a cursor returned)
+        - Traversal with the returned cursor(Similar to SQLite)
++ Native Content Provider
+    * All native content providers can be used wherever required
+    * the uri like `content://contacts/people/20` , means to get the 20th people in the contacts (specially, this app must have the READ_CONTACTS permission)
+
+
+### 数据存取II
+
+##### Internal
++ 使用了java.IO类
++ 一般位于 `/data/data/<app-package>/files` 
++ 属于APP所有, 其他应用一般无法访问
++ 关键类或方法: 
+    * 写:
+    ```
+    openFileOutput(fileName, flag)
+    FileOutputStream.write(buffer)
+    ```
+    * 读:
+    ```
+    openFileInput(fileName)
+    FileInputStream.read(buffer)
+    ```
++ 静态资源文件
+    * 一般是一旦创建就不再修改的文件
+    * 此类文件一般在 `res/raw` 下
+    * 一般作为资源文件, 读取利用:
+    ```
+    Resources obj = getResources()
+    FileInputStream fis = obj.openRawResource(R.raw.fileName)
+    ```
+    * 优点: 将APP外观, 文字等存入资源文件, 高效实现国际化
+
+##### External
++ 指在系统及应用程序之外的存储空间, Internal空间有限, 所以External一般用于存放大文件
++ SD Card 属于External Data Storage, 一般挂载到 `/mnt/sdcard` 下
++ External下的文件一般是公共的, 任何人可以读取
++ 使用External存储之前, 需要用Environment类确认外存是否存在, 并返回外存挂载的路径
+```
+if (Environment.getExternalStorageState() == Environment.MEDIA_MOUNTED){
+    PrintWriter pw = new PrintWriter(new FileOutputStream(Environment.getExternalStorageDirectory() + "//" + filename));
+    pw.println(....);
+}
+```
++ 一个APP如果要写数据到外存中, 需要在Manifest文件中声明 `<uses-permission` 权限
++ 外存文件读取用FileInputStream和FileOutputStream
+
+##### Shared Preference
++ 适合存储key-value对, 一般用于保存APP设置
++ 有两种类型: 
+    + Activity-level preference(一个activity一个)
+    + Application-level preference(可以存在多个)
++ 只存放boolean, float, int, long, String
++ 读取:
+    * Activity-level: `SharedPreferences pref = getPreferences(MODE_PRIVATE) // 'Cause it is unique for one activity` 
+    * Application-level: `SharedPreferences pref = getPreferences(file_name, MODE_WORLD_READABLE)` 
++ 存储位置一般在 `/data/data/<app-package>/shared_prefs` 
++ pref文件格式形如:
+```
+<map>
+    <string name="pref1">test1</string>
+    <string name="pref2">test2</string>
+</map>
+```
++ 修改:
+```
+SharedPreferences obj = getPreferences(...)
+SharedPreferences.Editor eObj = obj.edit()
+eObj.putValueType("name", value)
+eObj.commit()
+```
++ 读取:
+```
+SharedPreferences obj = getPreferences(...)
+obj.getValueType("name", defaultValue)
+```
+
+##### Remote Location
++ APP想要联网, 需在 Manifest 中申请权限: `<uses-permission android:name="android.permission.INTERNET"></uses-permission>` 
++ 访问核心代码: 
+```
+URL obj = new URL("...")
+URLConnection objConn = obj.openConnection()
+InputStream in = objConn.getInputStream()
+BufferedInputStream bis = new BufferedInputStream(in)
+char[] ch = new char[1]
+while(bis.read(ch) != -1){...}
+```
+
+
+### 服务(Services)和消息(Broadcast)
+
+##### 服务(Services)
++ Services是没有界面的运行体, 类似后台进程, 但一般Services存在于调用他的APP的进程中, 本事非进程或线程, 可以类比动态链接库
++ Forms of Services
+    * Started: APP想让某些工作在后台做, 通过Context.startService()启动
+    * Bound: APP想让自己的功能给其他APP使用, 通过Context.bindService()启动
++ [Lifecycle of a Service](https://developer.android.com/guide/components/services.html)
+![ServiceLifecycle](https://github.com/HsuJv/Note/blob/master/Pic/Android/service_lifecycle.png)
++ demo
+```
+// MyService.class
+public class MyService extends Service {
+    @Nullable
+    @Override
+    public IBinder onBind(Intent intent) {
+        return null;
+    }
+    boolean pause = false;
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        Toast.makeText(this, "I'm a toast", Toast.LENGTH_LONG).show();
+        pause = false;
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                for (int i = 0; i < 10; i++){
+                    if (!pause)
+                        fun();
+                    try{
+                        Thread.sleep(2000);
+                    }
+                    catch (Exception e){
+                        ;
+                    }
+                }
+            }
+        }).start();
+    }
+
+    public void fun(){
+        Log.e("Thread", new SimpleDateFormat("yyyy-MM-dd hh:mm:ss").format(new Date()));}
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+        Toast.makeText(this, "Destroy", Toast.LENGTH_LONG).show();
+        pause = true;
+    }
+}
+
+
+// MainActivity.class
+Button btn1 = findViewById(R.id.button);
+Button btn2 = findViewById(R.id.button2);
+
+btn1.setOnClickListener(new View.OnClickListener() {
+    @Override
+    public void onClick(View v) {
+        startService(new Intent(MainActivity.this, MyService.class));
+    }
+});
+
+btn2.setOnClickListener(new View.OnClickListener() {
+    @Override
+    public void onClick(View v) {
+        stopService(new Intent(MainActivity.this, MyService.class));
+    }
+});
+
+
+// Manifest.xml
+<service android:name=".MyService"></service>
+```
+
+##### 消息(Broadcast)
++ 来源:
+    * System
+    * Application
++ 类型: (Intent即消息)
+    * Normal: 使用Context.sendBroadcast(Intent, rcvPermission)来发送
+    * Ordered(接收者按序接收): 使用Context.sendOrderedBroadcast(Intent, rcvPermission)来发送
++ Create a Broadcast Receiver
+    * Implement a class extends BroadcastReceiver
+    * register in manifest
++ Notice: 
+> On Android O, code like this no longer works the way that you expect:
+>
+> sendBroadcast(new Intent("this.is.an.implicit.broadcast"));
+> 
+> Normally, this broadcast would be received by all receivers that are registered for that custom action string. Even on O, two sets of receivers will still receive the broadcast:
+>
+>    Those whose apps have targetSdkVersion of 25 or lower
+>
+>    Those that were registered via registerReceiver() of some already-running process
+>
+> However, manifest-registered receivers of apps with a higher targetSdkVersion will not receive the broadcast. Instead, a message like this one will appear in LogCat:
+>
+> 04-11 14:12:36.340 753-763/? W/BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:com.commonsware.cwac.cam2.demo flg=0x4000010 (has extras) } to com.commonsware.android.sysevents.pkg/.OnPackageChangeReceiver
++ Solution: As is shown in demo
++ demo
+```
+// Sender.class
+public class MainActivity extends AppCompatActivity {
+
+    final private String MY_ACT = "com.njupt.hsu.action.MY_ACT";
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        Button btn1 = findViewById(R.id.button);
+
+        btn1.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent i = new Intent(MY_ACT);
+                i.putExtra("count", 3);
+                sendImplicitBroadcast(MainActivity.this, i);
+            }
+        });
+    }
+    
+    // Solution for Android O and newer
+    private static void sendImplicitBroadcast(Context ctxt, Intent i) {
+        PackageManager pm=ctxt.getPackageManager();
+        List<ResolveInfo> matches=pm.queryBroadcastReceivers(i, 0);
+
+        for (ResolveInfo resolveInfo : matches) {
+            Intent explicit=new Intent(i);
+            ComponentName cn=
+                    new ComponentName(resolveInfo.activityInfo.applicationInfo.packageName,
+                            resolveInfo.activityInfo.name);
+
+            explicit.setComponent(cn);
+            ctxt.sendBroadcast(explicit);
+        }
+    }
+}
+
+
+
+// Receiver
+
+// Receiver.class
+public class MyReceiver extends BroadcastReceiver {
+    @Override
+    public void onReceive(Context context, Intent intent) {
+        int i  = intent.getExtras().getInt("count");
+        Log.e("Broadcast", i + "");
+    }
+}
+
+// Manifest.xml
+<receiver android:name=".MyReceiver"  android:exported="true">
+    <intent-filter>
+        <action android:name="com.njupt.hsu.action.MY_ACT"/>
+        <category android:name="android.intent.category.APP_MESSAGING"/>
+    </intent-filter>
+</receiver>
+```
+
+
+### Enhancing the UI
+
+##### Create menus
++ Options menu
+    * 点按手机实体menu键后出现的6个menu, 如果超过6个, 则一层只显示5个, 加一个"more", 点more后出现的菜单叫Expanded menu
+    * 在项目 `res/menu` 文件夹下可以创建menu的外观脚本
+    * Inflating a menu(将外观脚本填充成对象, 便可以在界面中出现)
++ Context menu
+    * 与PC右键类似, 任何控件(View)都可以有Context menu
++ Sub menu
+    * 菜单的一下项中有三角形的右箭头, 点击后弹出的菜单叫子菜单
+
+##### Create tabs
++ [More Info](https://developer.android.com/reference/android/app/TabActivity.html)
+
+##### Implement styles and themes
++ Defining Styles
++ Inheritance
++ Style Properties
++ Applying Style and Themes to the UI 
++ Apply a theme to an activity or application
++ Select a theme based on platform version
++ Applying build-in themes(Using platform styles and themes)
++ [More Info](https://developer.android.com/guide/topics/ui/look-and-feel/themes.html)
+
+##### Customize views
++ Creating Compound Views
+    + Android 中有些控件本身就是用这种技术创建的, 例如Spinner, AutoCompleteTextView
+    + Step1: 定义外观
+    ```
+    <?xml version="1.0" encoding="utf-8"?>
+    <LinearLayout
+        xmlns:android="http://schemas.android.com/apk/res/android"
+        ...
+        <EditText
+            android:id="@+id/editText1"
+            ...
+        />
+        <Button ... >
+            ...
+        </Button>
+    </LinearLayout>
+    ```
+    + Step2: 定义代码并充气(将对象与资源关联) // 此控件包含一个 button, 当按下时, 可以将文本框中字符串两边加上 www. 和 .com
+    ```
+    public class MyCompoundView extends LinearLayout{
+        EditText eT;
+        Button Btn;
+        String str;
+        public MyCompoundView(Context context, AttributeSet Attr) {
+            super(context, Attr);
+            
+            String service = Context.LAYOUT_INFLATER_SERVICE;
+            LayoutInflater li = (LayoutInflater)getContext().getSystemService(service);
+            li.inflate(R.layout.main1, this, true);
+            eT = (EditText)findViewById(R.id. editText1);
+            Btn = (Button)findViewById(R.id. add);
+            AddUrl();
+        }
+        private void AddUrl() {
+            Btn.setOnClickListener(new Button.OnClickListener() {
+                public void onClick(View v) {
+                    str= eT.getText().toString();
+                    str="http://www."+str+".com";
+                    eT.setText(str);
+                }
+            });
+        }
+    }
+    ```
+    + Step3: 声明新控件的存在:
+    ```
+    // <merge> 见 http://developer.android.com/guide/topics/resources/layout-resource.html#merge-element
+    <?xml version="1.0" encoding="utf-8"?>
+    <merge xmlns:android="http://schemas.android.com/apk/res/android">
+        <com.CompoundView.niit.MyCompoundView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+        />
+    </merge>   
+    ```
++ Creating Custom Views            
+    + step1: 定义控件:
+    ```
+    public class MycustomButton extends View{
+        public MycustomButton(Context context){
+            super(context);                 
+        }
+        @Override
+        protected void onDraw(Canvas canvas)
+        {
+            canvas.drawXXXX();
+        }
+        @Override
+        protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec){
+            测量控件的大小（控件默认大小取所在容器大小），调用 setMeasuredDimension(int, int) 进行设置
+        }
+        @Override
+        public boolean onKeyUp(int keyCode, KeyEvent keyEvent){
+            ... // 让控件具有交互性
+        }
+    }
+    ```
+    + step2: 使用控件:
+    ```
+    <view
+         class="com.android.Custom.OutterClass$MyCustomView "   // 若 MyCustomView 是以内部类定义的, 则须写出 外部类名字, 并用 $ 符号分隔
+         id="@+id/note"
+         android:layout_width="fill_parent"
+         android:layout_height="fill_parent"
+         android:background="@android:drawable/empty"
+         android:padding="10dip"
+         android:scrollbars="vertical"
+    android:fadingEdge="vertical" />
+    ```

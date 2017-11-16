@@ -55,10 +55,14 @@
     - [钩取](#%E9%92%A9%E5%8F%96)
     - [API](#api)
     - [API钩取](#api%E9%92%A9%E5%8F%96-1)
-- [记事本WriteFile\(\) API钩取](#%E8%AE%B0%E4%BA%8B%E6%9C%ACwritefile-api%E9%92%A9%E5%8F%96)
+- [调试法: 记事本WriteFile\(\) API钩取](#%E8%B0%83%E8%AF%95%E6%B3%95-%E8%AE%B0%E4%BA%8B%E6%9C%ACwritefile-api%E9%92%A9%E5%8F%96)
     - [关于调试器的说明](#%E5%85%B3%E4%BA%8E%E8%B0%83%E8%AF%95%E5%99%A8%E7%9A%84%E8%AF%B4%E6%98%8E)
     - [调试技术流程](#%E8%B0%83%E8%AF%95%E6%8A%80%E6%9C%AF%E6%B5%81%E7%A8%8B)
     - [示例代码](#%E7%A4%BA%E4%BE%8B%E4%BB%A3%E7%A0%81)
+- [IAT钩取: 计算器显示中文数字](#iat%E9%92%A9%E5%8F%96-%E8%AE%A1%E7%AE%97%E5%99%A8%E6%98%BE%E7%A4%BA%E4%B8%AD%E6%96%87%E6%95%B0%E5%AD%97)
+- [API代码修改](#api%E4%BB%A3%E7%A0%81%E4%BF%AE%E6%94%B9)
+    - [原理](#%E5%8E%9F%E7%90%86)
+    - [进程隐藏](#%E8%BF%9B%E7%A8%8B%E9%9A%90%E8%97%8F)
 
 <!-- /MarkdownTOC -->
 
@@ -1508,7 +1512,7 @@ BOOL InjectCode(DWORD dwPID) {
     + API: 图表最后一列给出各技术具体实现过程中要用的API
 
 
-### 记事本WriteFile() API钩取
+### 调试法: 记事本WriteFile() API钩取
 
 ##### 关于调试器的说明
 + 功能:
@@ -1727,3 +1731,156 @@ bool OnExceptionDebugEvent(LPDEBUG_EVENT pde) {
 + 注: 虽然有DebugSetProcessKillOnExit() API可以不销毁被调试进程就退出(detach)调试器, 但是必须在终止调试器前"脱钩", 否则, 当进程调用相关API时会引发断点异常, 但又因为没有调试器而终止
 + 调用Sleep(0)函数可以释放当前线程剩余时间片, CPU会立即执行其他线程. 被调试进程的主线程处于运行态时, 会正常调用WriteFile() API; 然后经过一定时间, 控制权再次转移给hookdbg.exe, Sleep(0)后面的"钩子"代码会被调用
 + 如果没有Sleep(0), 在notepad.exe调用WriteFile() API的过程中, hookdbg.exe会尝试设置钩子, 可能导致内存访问异常
+
+
+### IAT钩取: 计算器显示中文数字
+```
+// SetWindowTextWHooking.dll
+#include <windows.h>
+#include <stdlib.h>
+
+FARPROC g_pOrgFun;
+typedef bool(*PFSETWINDOWTEXTW)(HWND, LPWSTR);
+
+bool __stdcall hook_iat(LPCSTR, PROC, PROC);
+bool __stdcall MySetWindowTextW(HWND, LPWSTR);
+
+BOOL APIENTRY DllMain( HMODULE hModule,
+                       DWORD  ul_reason_for_call,
+                       LPVOID lpReserved
+                     )
+{
+    switch (ul_reason_for_call)
+    {
+    case DLL_PROCESS_ATTACH:
+    case DLL_THREAD_ATTACH:
+        // 保存原始api地址, 为脱钩用
+        g_pOrgFun = GetProcAddress(GetModuleHandle(L"user32.dll"), "SetWindowTextW");
+
+        // hook
+        hook_iat("user32.dll", g_pOrgFun, (PROC)MySetWindowTextW);
+        break;
+    case DLL_THREAD_DETACH:
+    case DLL_PROCESS_DETACH:
+        // unhook
+        hook_iat("user32.dll", (PROC)MySetWindowTextW, g_pOrgFun);
+        break;
+    }
+    return TRUE;
+}
+
+bool __stdcall MySetWindowTextW(HWND hWnd, LPWSTR lpString) {
+    wchar_t* pNum = L"零一二三四五六七八九";
+    wchar_t temp[2] = { 0, };
+    int i = 0, nLen = 0, nIndex = 0;
+    
+    nLen = wcslen(lpString);
+    for (i = 0; i < nLen; i++) {
+        if (L'0' <= lpString[i] && lpString[i] <= L'9') {
+            temp[0] = lpString[i];
+            nIndex = _wtoi(temp);
+            lpString[i] = pNum[nIndex];
+        }
+    }
+    return ((PFSETWINDOWTEXTW)g_pOrgFun)(hWnd, lpString);
+}
+
+bool __stdcall hook_iat(LPCSTR szDllName, PROC src, PROC dest) {
+    HMODULE hMod;
+    LPCSTR szLibName;
+    PIMAGE_IMPORT_DESCRIPTOR pImportDesc;
+    PIMAGE_THUNK_DATA pThunk;
+    DWORD dwOldProtect, dwRVA;
+    PBYTE pAddr;
+
+    // hMod, pAddr = ImageBase of calc.exe
+    //               VA to MZ signature(IMAGE_DOS_HEADER)
+    hMod = GetModuleHandle(NULL);
+    pAddr = (PBYTE)hMod;
+
+    // pAddr = VA to PE signature (IMAGE_NT_HEADRERS)
+    pAddr += *((DWORD*)&pAddr[0x3C]);
+
+    // dwRVA = RVA to IMAGE_IMPORT_DESCRIPTOR
+    dwRVA = *((DWORD*)&pAddr[0x80]);
+
+    // pImportDesc = VA to IMAGE_IMPORT_DESCRIPTOR Table
+    pImportDesc = (PIMAGE_IMPORT_DESCRIPTOR)((DWORD)hMod + dwRVA);
+
+    for (; pImportDesc->Name; pImportDesc++) {
+        // szLibName = VA to IMAGE_IMPORT_DESCRIPTOR.Name
+        szLibName = (LPCSTR)((DWORD)hMod + pImportDesc->Name);
+
+        if (!_stricmp(szLibName, szDllName)) {
+            // pThunk = IMAGE_IMPORT_DESCRIPTOR.FirstThunk
+            //        = VA to IAT
+            pThunk = (PIMAGE_THUNK_DATA)((DWORD)hMod + pImportDesc->FirstThunk);
+
+            // pThunk->u1.Function = VA to API
+            for (; pThunk->u1.Function; pThunk++) {
+                if (pThunk->u1.Function == (DWORD)src) {
+                    // 更改内存属性为E/R/W
+                    VirtualProtect((LPVOID)&pThunk->u1.Function, 4, PAGE_EXECUTE_READWRITE, &dwOldProtect);
+
+                    // 修改IAT
+                    pThunk->u1.Function = (DWORD)dest;
+
+                    // 恢复内存属性
+                    VirtualProtect((LPVOID)&pThunk->u1.Function, 4, dwOldProtect, &dwOldProtect);
+                    
+                    return TRUE;
+                }
+            }
+        }
+    }
+
+    return FALSE;
+}
+```
+
+
+### API代码修改
++ 当要钩取的API不在进程的IAT中(即动态加载dll时), IAT技术会失效
++ 而API代码修改技术没有这一限制
+
+##### 原理
++ IAT钩取通过操作进程的特定IAT值来实现API钩取
++ 而API代码修改技术则将API代码的前5个字节修改为JMP XXXXXXXX指令来钩取API
++ 调用执行被钩取的API时, 会跳转到指定的hooking函数
++ 以向Process Explorer进程(procexp.exe)注入stealth.dll后钩取ntdll.ZwQuerySystemInformation() API为例
+    * 钩取之前
+        - procexp.exe的00422cf7地址处的 `call dword ptr ds:[48c69c]` 指令调用ntdll.ZwQuerySystemInformation() API
+        - 相应API执行完毕后, 返回到调用代码的下一条指令的地址处
+    * 钩取之后
+        - ![Example](https://github.com/HsuJv/Note/blob/master/Pic/DisAsm/API_Modify.bmp)
+        - 在422cf7地址处调用ntdll.ZwQuerySystemInformation() API(7c93d92e)
+        - 位于7c93d92e地址处的(修改后的) `jmp 10001120` 指令将执行流转到10001120地址处(hooking函数). 1000116a地址处的 `call unhook()` 指令用来将ntdll.ZwQuerySystemInformation() API的起始5个字节恢复
+        - 位于1000119b地址处的 `call eax(7c93d92e)` 指令将调用原来的函数
+        - ntdll.ZwQuerySystemInformation() 执行完毕后, 由7c93d93a地址处的 `retn 10` 指令返回到stealth.dll代码区域. 然后, 10001212地址处的 `call hook()` 指令再次钩取ntdll.ZwQuerySystemInformation()
+        - stealth.MyZwQuerySystemInformation()函数执行完毕后, 由10001233地址处的 `retn 10` 命令返回到procexp.exe进程代码区域, 继续执行
+
+##### 进程隐藏
++ 由于进程是内核对象, 所以(用户模式下的程序)只要通过相关API就能检测到它们. 用户模式下检测进程的相关API通常分为如下2类
+    * CreateToolhelp32Snapshot() & EnumProcess()
+    ```
+    HANDLE WINAPI CreateToolhelp32Snapshot(
+        DWORD dwFlgs,
+        DWORD th32ProcessID
+    );
+    BOOL EnumProcess(
+        DWORD* pProcessIds,
+        DWORD  cb,
+        DWORD* pBytesReturned
+    );
+    ```
+    上面2个API均在其内部调用了ntdll.ZwQuerySystemInformation() API
+    * ZwQuerySystemInformation()
+    ```
+    NTSTATUS ZwQuerySystemInformation(
+        SYSTEM_INFOMATION_CLASS SystemInformationClass,
+        PVOID                   SystemInformation,
+        ULONG                   SystemInformationLength,
+        PULONG                  ReturnLength
+    );
+    ```
+    借助ZwQuerySystemInformation() API可以获取运行中的所有进程信息(结构体), 形成一个链表, 操作该链表(从链表中删除)即可隐藏相关进程
