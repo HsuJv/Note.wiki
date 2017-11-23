@@ -35,6 +35,10 @@
         * Environment: windows 7 32-bits basic home; OllyDbg v1.1; IDAPro 6.6
         * [The core principle of reverse engineering](The-core-principle-of-reverse-engineering)
 
+    + Computer Science
+        * Environment: 
+        * [Computer Systems A Programmer's perspective 2nd](CSAPP)
+
 
 
 [Asm#Basic]: Asm#%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86
