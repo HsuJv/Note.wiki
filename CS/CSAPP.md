@@ -25,13 +25,14 @@
 
 ##### Programs Are translated by Other Programs into Different Forms
 + On a Unix System, the translation from *C source file* to *object file* is performed by a compiler driver: 
-     <table>
+
+    <table>
         <caption>The compilation system</caption>
         <thead>
             <tr>
                 <th>Input</th>
                 <th>Processor</th>
-                <<th>Output</th>
+                <th>Output</th>
             </tr>
         </thead>
         <tbody>
@@ -40,7 +41,7 @@
                 <td>Preprocessor (cpp)</td>
                 <td>Modified source program (*.i/text)</td>
             </tr>
-            <tr>
+                <tr>
                 <td>Modified source program (*.i/text)</td>
                 <td>Compiler (ccl)</td>
                 <td>Assembly program (*.s/text)</td>
@@ -54,12 +55,13 @@
                 <td>Relocatable object programs (*.o/binary)</td>
                 <td>Linker (ld)</td>
                 <td>Executable object program (*/binary)</td>
-            </tr>
+           </tr>
         </tbody>
     </table>
+
     + Preprocessor phase: The preprocessor modifies the original C program according to directives that begin with "#". The result is another C program, typically with the .i suffix.
-    + Compilation phase: The compiler translates the text *.i into the text file *.s, which contains an assembly-language program. Assembly language  provides a common output language for different compilers for different high-level languages.
-    + Assembly phase: The assembler translates *.s into machine-language instructions packages them in a form known as a relocatable object program, and stores the result in the object file *.o
+    + Compilation phase: The compiler translates the text \*.i into the text file \*.s, which contains an assembly-language program. Assembly language  provides a common output language for different compilers for different high-level languages.
+    + Assembly phase: The assembler translates \*.s into machine-language instructions packages them in a form known as a relocatable object program, and stores the result in the object file \*.o
     + Linking phase: The linker handles the merge between the standard C library and source file. The result is an executable object file that is ready to be loaded into memory and executed by the system.
 
 ##### Processors Read and Interpret Instructions Stored in Memory
