@@ -36,7 +36,7 @@
         * [The core principle of reverse engineering](The-core-principle-of-reverse-engineering)
 
     + Computer Science
-        * Environment: 
+        * Environment: Ubuntu 15.10
         * [Computer Systems A Programmer's perspective 2nd](CSAPP)
 
 

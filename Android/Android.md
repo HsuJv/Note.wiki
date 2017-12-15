@@ -23,6 +23,14 @@
     - [Create tabs](#create-tabs)
     - [Implement styles and themes](#implement-styles-and-themes)
     - [Customize views](#customize-views)
+- [Notifying the User](#notifying-the-user)
+    - [Use notifications](#use-notifications)
+    - [Use alarms](#use-alarms)
+- [Using Location-based Services](#using-location-based-services)
+    - [Identify location-based service](#identify-location-based-service)
+    - [Select a location provider](#select-a-location-provider)
+    - [Access location-based services in an emulator](#access-location-based-services-in-an-emulator)
+    - [Create map-based application](#create-map-based-application)
 
 <!-- /MarkdownTOC -->
 
@@ -711,3 +719,253 @@ public class MyReceiver extends BroadcastReceiver {
          android:scrollbars="vertical"
     android:fadingEdge="vertical" />
     ```
+
+
+### Notifying the User
+
+##### Use notifications
++ Toast
+    * Standard toast
+        - step 1: android.widget.Toast.makeToast(context, text, duration)
+        - step 2: Toast.makeToast(...).show
+        - step 3: Change the position (default is the bottom)
+            + toast.setGravity(Gravity.BOTTOM|Gravity.LEFT, 0, 0);
+    * Custom toast
+        - step 1: Create the view
+        ```
+        <LinearLayout
+            ...
+            <TextView android:id="@+id/textView1" android:text=".."
+                    android:layout_width="wrap_content">
+            </TextView>
+            <EditText android:text="" android:layout_height="wrap_content"
+                ..>
+            </EditText>
+        <LinearLayout>
+        ```
+        - step 2: Inflating
+        ```
+        LayoutInflater inflater = getLayoutInflater();
+        View toastView = inflater.inflate(R.layout.ctoast, (ViewGroup)findViewById(R.id.cToast));
+        ```
+        - step 3: Use the toast
+        ```
+        Toast toast = new Toast(getApplicationContext());
+        // 设置文字、duration等
+        toast.setView(toastView);
+        toast.show()
+        ```
++ Notification area and drawer
+    * Note: the code has changed after several versions change. To get the newest api guide, [go and see](https://developer.android.com/guide/topics/ui/notifiers/notifications.html).
+    * 'cause service do not have UI interface, notification drawer is a applicable way for it to notify user.
+    * Two classes:
+        - Notification: the object which is show in notification drawer
+        - NotificationManager: call notify(int id, Notification-object) to display the notification. Note: if there are two notifications share the same id, the later one will cover the earlier one.
+    * step 1: Obtain the NotificationManager service
+    ```
+    NotificationManager nm = (NotificationManager)getSystemService(Context.NOTIFICATION_SERVICE);
+    ```
+    * step 2: Create the instance of Notification
+    ```
+    //The message to be shown on the notification drawer
+    String msg = "Notification msg"; // Text
+    long when = System.currentTimeMillis(); // When to display
+    int icon = R.drawable.icon; // Icon
+    Notification notification = new Notification(icon, ticker, when);
+    ```
+    * step 3: Set the context which is to be show when drop down the bar
+    ```
+    setLatestEventInfo(Context con, CharSequence title, CharSequence text, 
+                                    PendingIntent i); // 对notification window 中的项, 点击的话要做什么
+    ```
+    * step 4: Sound
+    ```
+    notification.defaults |= Notification.DEFAULT_SOUND;
+    notification.sound = Uri.parse("file:///sdcard/alarm.mp3");
+    ```
+    * step 5: Vibration
+    ```
+    notification.defaults|= Notification.DEFAULT_VIBRATE;
+    long[] vibrate = {0,100,200,300}; // {震动前等待，1st震动时长，第一次震动后等待时长，2nd震动时长} ， 单位ms
+    notification.vibrate = vibrate;
+    ```
+    * step 6: Flash Lights
+    ```
+    notification.defaults |= Notification.DEFAULT_LIGHTS;
+    notification.ledARGB = 0xffff0000;  // 颜色
+    notification.ledOnMS = 250;         // 亮灯时长 ms
+    notification.ledOffMS = 500;        // 闭灯时长
+    notification.flags |= Notification.FLAG_SHOW_LIGHTS;
+    ```
++ Dialog box
+    * [References](https://developer.android.com/reference/android/app/Dialog.html)
+    * [Create](https://developer.android.com/guide/topics/ui/dialogs.html)
+
+##### Use alarms
++ When alarm triggered -> Android send an Intent -> Automatically start corresponding broadcast
++ Alarms will be deleted when the machine is shutdown.
++ Alarm can wake the system up or just keep it sleeping when the system is sleeping.
++ AlarmManager will hold a cpu lock which ensures the system sleep after handling this alarm.
++ The essence of the alarm is: Independent services that can be used to fire intents at predetermined times.
++ Use:
+    * step 1: Obtain AlarmManager
+        - [References](https://developer.android.com/reference/android/app/AlarmManager.html)
+        - `AlarmManager alarms = (AlarmManager)getSystemService(Context. ALARM_SERVICE);`
+    * step 2.1: Create one-time alarms
+    ```
+    int Type = AlarmManager.ELAPSED_REALTIME_WAKEUP;
+    long timeOfWait = 10000;    // 单位ms
+    String ALARM_ACTION = "ALARM_ACTION"; // Name
+    Intent intentToFire = new Intent(ALARM_ACTION);
+    PendingIntent pendingIntent = PendingIntent.getBroadcast(this, 0, intentToFire, 0);
+    alarms.set(Type, timeOfWait, pendingIntent)
+    ```
+    * step 2.2: Create repeating alarms
+    ```
+    alarms.setRepeating(AlarmManager.RTC_WAKEUP,
+                    System.currentTimeMillis() + (5 * 1000),        // triggerAtMillis
+                    10 * 1000,      //intervalMillis
+                    pendingIntent);
+    ```
+    * step 3: Cease
+    ```
+    alarms.cancel(pendingIntent);
+    ```
+
+### Using Location-based Services
+
+##### Identify location-based service
++ Three LBS technique: Global Positioning System (GPS); Cell tower triangulation; Public Wireless Fidelity (Wi-Fi) hotspots
++ GPS: 
+    * Trilateration 2D/3D, computes the distance to each satellite using the speed of light
+    * A-GPS (Assisted GPS): An expansion of GPS, using internet to accelerate the speed.
++ Cell Tower Triangulation
+    * computing its location by identifying neighboring cells and their signal strengths.
++ Public Wi-Fi Hotspots
+    * This technique asks the provider to refresh the change of Wi-Fi hotspots
++ Working with Location-based Service
+    * Two significant classes: LocationManager, LocationProvider
++ Accessing Location-based Services
+    * In order to prevent power consumption, privacy leaks, applications need to apply for permission to use LBS
+    * step 1: apply for permission
+    ```
+    // for precise location
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    // for roughly location
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    ```
+    * step 2: Get Location Manager
+    ```
+    String serviceString = Context.LOCATION_SERVICE;
+    LocationManager lm = (LocationManager)getSystemService(serviceString);
+    ```
+    * step 3: select a LocationProvider (see [Select a location provider](#select-a-location-provider))
+
+##### Select a location provider
++ see [Access location-based services in an emulator](#access-location-based-services-in-an-emulator)
+
+##### Access location-based services in an emulator
++ demo:
+```
+requestPermissions(new String[] {
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION }, 1
+        );
+
+final LocationManager lm = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+boolean gpsIsOk = lm.isProviderEnabled(LocationManager.GPS_PROVIDER);
+if(gpsIsOk){
+    try{
+        lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000, 5, new LocationListener() {
+            @Override
+            public void onLocationChanged(Location location) {
+                Toast.makeText(MainActivity.this,"location updated", Toast
+                        .LENGTH_SHORT).show();
+            }
+
+            @Override
+            public void onStatusChanged(String provider, int status, Bundle extras) {
+
+            }
+
+            @Override
+            public void onProviderEnabled(String provider) {
+
+            }
+
+            @Override
+            public void onProviderDisabled(String provider) {
+
+            }
+        });
+    }
+    catch (SecurityException e){
+        Log.e("Location:", e.toString());
+    }
+}
+
+Button bt = findViewById(R.id.button);
+bt.setOnClickListener(new View.OnClickListener() {
+    @Override
+    public void onClick(View v) {
+        try{
+            Location loc = lm.getLastKnownLocation(LocationManager.GPS_PROVIDER);
+            String locInfo = Double.toString(loc.getLongitude()) + " " + Double.toString
+                    (loc.getLatitude()) +
+                    " " + Double.toString(loc.getAltitude());
+            Toast.makeText(MainActivity.this, locInfo, Toast.LENGTH_LONG).show();
+        }
+        catch (SecurityException e){
+            Log.e("location: ", e.toString());
+        }
+    }
+});
+```
+
+##### Create map-based application
++ To ways to use Google map: web, Google Map API
++ Using the MapView Class
+    * MapView offers a wealth of map features such as zoom, marker position, etc., supports a number of view types (route, satellite, traffic flow, etc.)
+    * step 1: declaration ('cause it isn't in the standard library)
+    ```
+    <uses-library android:name="com.google.android.maps" />
+    ```
+    * step 2: Use MapView as simple widget
+    ```
+    MapView mapView;
+    mapView = (MapView)findViewById(R.id.map_view);
+    mapView.setSatellite(true);
+    mapView.setTraffic(true);
+    ```
+    * step 3: Apply for a Google Map agreement with Google by a unique developer sign; and then obtain a Maps API key (Google will know who is using the Map service)
+    ```
+    <com.google.android.maps.MapView
+        xmlns:android="http://schemas.android.com/apk/res/android"
+        android:id="@+id/mapview"
+        ...
+        android:layout_height="fill_parent"
+        android:clickable="true"
+        android:apiKey="<generated key>"
+    />
+    ```
+    * step 4: Use MapController to handle zoom.
++ demo:
+```
+public void onCreate(Bundle bundle) {
+    super.onCreate(bundle);
+    setContentView(R.layout. main);
+    mapView = (MapView) findViewById(R.id. mapView);
+    mapView.setBuiltInZoomControls(true);
+    mapView.setStreetView(true);
+    mapController = mapView.getController();
+    mapController.setZoom(14); // Zoom 1 is world view
+    locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+    String coordinates[] = {"1.352566007", "103.78921587"};
+    double lat = Double.parseDouble(coordinates[0]);
+    double lng = Double.parseDouble(coordinates[1]);                
+    GeoPoint gp = new GeoPoint((int) (lat * 1E6), (int) (lng * 1E6));
+    mapController.animateTo(gp);
+}
+```
++ Using Overlays
+    * [Reference](http://developer.android.com/reference/com/google/android/gms/maps/package-summary.html)
