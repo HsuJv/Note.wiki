@@ -39,6 +39,8 @@
         * Environment: Ubuntu 15.10
         * [Computer Systems A Programmer's perspective 2nd](CSAPP)
 
+    + Software Testing
+        * [Concepts](SoftwareTesting.md)
 
 
 [Asm#Basic]: Asm#%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86

@@ -12,7 +12,9 @@
 - [Representing and Manipulating Information](#representing-and-manipulating-information)
 - [Machine-Level Representation of Programs](#machine-level-representation-of-programs)
     - [Program Encodings](#program-encodings)
-        - [Accessing Information](#accessing-information)
+    - [Accessing Information](#accessing-information)
+    - [Arithmetic and Logical Operations](#arithmetic-and-logical-operations)
+    - [Control](#control)
 
 <!-- /MarkdownTOC -->
 
@@ -282,8 +284,123 @@
         - The addresses listed along the left -- the linker has shifted the location
         - The `add %eax, 0x8049124` instruction -- the address of accum has been determined.
 
-###### Accessing Information
+##### Accessing Information
 + An IA32 CPU contains a set of eight registers storing 32-bit values.
     * ![IA32Registers](https://github.com/HsuJv/Note/blob/master/Pic/CSAPP2nd/IA32Registers.bmp)
     * For the most part, the first six registers can be considered general-purpose registers with no restrictions placed on their use.
     * The final two registers contain pointers to important places in the program stack.
++ Operand Specifiers
+    * ![OperandForms](https://github.com/HsuJv/Note/blob/master/Pic/CSAPP2nd/OperandForms.bmp)
++ Data Movement Instructions
+    * The AT&T Assembly-code Grammar is similar to the Intel Assembly-code Grammar,  but the position of the former's destination operands and source operands are exactly the opposite of the latter.
+    * ![DataMovementInstructions](https://github.com/HsuJv/Note/blob/master/Pic/CSAPP2nd/DataMovementInstructions.bmp)
+
+##### Arithmetic and Logical Operations
++ ![IntegerArithmeticOperations](https://github.com/HsuJv/Note/blob/master/Pic/CSAPP2nd/IntegerArithmeticOperations.bmp)
++ Load Effective Address
+    * The *load effective address* (leal) instruction is a variant of the movl.
+    * Instead of reading from the designated location, the instruction copies the effective address to the destination.
++ Shift Operations
+    * The shift amount is encoded as a single byte
+    * Only the low-order 5 bits of the shift amount are considered
++ Special Arithmetic Operations
+    * ![SpecialArithmeticOperations](https://github.com/HsuJv/Note/blob/master/Pic/CSAPP2nd/SpecialArithmeticOperations.bmp)
+
+##### Control
++ Condition Codes
+    * A set of single-bit condition code registers is used to be tested to perform conditional branches
+    * The most useful are:
+        - CF: Carry Flag
+        - ZF: Zero Flag
+        - SF: Sign Flag
+        - OF: Overflow Flag
++ Accessing the Condition Codes
+    * There are three common ways of using the condition codes:
+        1. Set a single byte to 0 or 1 depending on some combination of the condition codes
+        1. Conditionally jump to some other part of the program 
+        1. Conditionally transfer data 
+    * <table>
+        <caption>The set instructions (case a)</caption>
+        <thead>
+            <tr>
+                <th>Instruction</th>
+                <th>Synonym</th>
+                <th>Effect</th>
+                <th>Set condition</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>sete   D</td>
+                <td>setz</td>
+                <td>D ¡û ZF</td>
+                <td>Equal/zero</td>
+            <tr>
+                <td>setne   D</td>
+                <td>setnz</td>
+                <td>D ¡û ~ZF</td>
+                <td>Not equal/not zero</td>
+            </tr>
+            <tr>
+                <td>sets   D</td>
+                <td></td>
+                <td>D ¡û SF</td>
+                <td>Negative</td>
+            </tr>
+            <tr>
+                <td>setns   D</td>
+                <td></td>
+                <td>D ¡û ~SF</td>
+                <td>Nonnegative</td>
+            </tr>
+            <tr>
+                <td>setg   D</td>
+                <td>setnle</td>
+                <td>D ¡û ~(SF ^ OF) & ~ZF</td>
+                <td>Greater(signed >)</td>
+            </tr>
+            <tr>
+                <td>setge   D</td>
+                <td>setnl</td>
+                <td>D ¡û ~(SF ^ OF)</td>
+                <td>Greater or equal (signed >=)</td>
+            </tr>
+            <tr>
+                <td>setl   D</td>
+                <td>setnge</td>
+                <td>D ¡û SF ^ OF</td>
+                <td>Less(signed <)</td>
+            </tr>
+            <tr>
+                <td>setle   D</td>
+                <td>setng</td>
+                <td>D ¡û (SF ^ OF) | ZF</td>
+                <td>Less or equal(signed <=)</td>
+            </tr>
+            <tr>
+                <td>seta   D</td>
+                <td>setnbe</td>
+                <td>D ¡û ~CF & ~ZF</td>
+                <td>Above(unsigned >)</td>
+            </tr>
+            <tr>
+                <td>setae   D</td>
+                <td>setnb</td>
+                <td>D ¡û ~CF</td>
+                <td>Above or equal(unsigned >=)</td>
+            </tr>
+            <tr>
+                <td>setb   D</td>
+                <td>setnae</td>
+                <td>D ¡û CF</td>
+                <td>Below(unsigned <)</td>
+            </tr>
+            <tr>
+                <td>setbe   D</td>
+                <td>setna</td>
+                <td>D ¡û CF | ZF</td>
+                <td>Below or equal(signed <=)</td>
+            </tr>
+        </tbody>
+    </table>
+    
