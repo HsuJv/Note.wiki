@@ -37,7 +37,8 @@
 
     + Computer Science
         * Environment: Ubuntu 15.10
-        * [Computer Systems A Programmer's perspective 2nd](CSAPP)
+        * [Computer Systems A Programmer's perspective 3ed](CSAPP)
+        * [Computer communication and network 2ed](Network)
 
     + Software Testing
         * [Concepts](SoftwareTesting.md)
