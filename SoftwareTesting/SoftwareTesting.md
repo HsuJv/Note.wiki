@@ -1,22 +1,23 @@
 <!-- MarkdownTOC -->
 
-- PIE model
-    - Types of Bugs
-    - PIE
-- White-Box Testing
-    - Graphs in Testing
-    - Graph Coverage Criteria
-    - Structural Coverage
-    - Control Flow Graph
-    - Data Flow Coverage
-- Black-Box Testing
-    - Random Testing
-    - Equivalence Partition
-    - Combinatorial Testing
-- Functional Testing
-    - Brief
+- [PIE model](#pie-model)
+    - [Types of Bugs](#types-of-bugs)
+    - [PIE](#pie)
+- [White-Box Testing](#white-box-testing)
+    - [Graphs in Testing](#graphs-in-testing)
+    - [Graph Coverage Criteria](#graph-coverage-criteria)
+    - [Structural Coverage](#structural-coverage)
+    - [Control Flow Graph](#control-flow-graph)
+    - [Data Flow Coverage](#data-flow-coverage)
+- [Black-Box Testing](#black-box-testing)
+    - [Random Testing](#random-testing)
+    - [Equivalence Partition](#equivalence-partition)
+    - [Combinatorial Testing](#combinatorial-testing)
+- [Functional Testing](#functional-testing)
+    - [Brief](#brief)
 
 <!-- /MarkdownTOC -->
+
 
 ### PIE model
 
