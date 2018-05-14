@@ -8,6 +8,7 @@
 
     + Android
         * Environment: Android Studio 2.1.2, SDK 26, 
+        * Developing Android Applications with Java (Niit courses)
 
     + Python
 
@@ -41,7 +42,7 @@
         * [Computer communication and network 2ed](Network)
 
     + Software Testing
-        * [Concepts](SoftwareTesting.md)
+        * [Concepts](SoftwareTesting)
 
 
 [Asm#Basic]: Asm#%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86
