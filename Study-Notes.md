@@ -8,7 +8,7 @@
 
     + Android
         * Environment: Android Studio 2.1.2, SDK 26, 
-        * [Developing Android Applications with Java (Niit courses)][Androidd]
+        * [Developing Android Applications with Java (Niit courses)](Android)
 
     + Python
 
