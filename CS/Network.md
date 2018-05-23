@@ -217,6 +217,59 @@
     * "0"比特插入删除法
         - HDLC中, 连续6个1被用作标志字段, 用来标识一个帧的开头和结尾
         - 发送时数据信息里每连续5个1出现, 则在后面添加一个0; 接收时每连续5个1出现, 则在后面删除一个0
+    * HDLC的三种帧类型
+    <table>
+        <caption>控制字段与帧类型</caption>
+        <tr>
+          <th rowspan="2">帧类型</th>
+          <th colspan="8" align="center">控制字段C</th>
+        </tr>
+        <tr style="font-weight: bold;">
+          <td>b<sub>7</sub></td>
+          <td>b<sub>6</sub></td>
+          <td>b<sub>5</sub></td>
+          <td>b<sub>4</sub></td>
+          <td>b<sub>3</sub></td>
+          <td>b<sub>2</sub></td>
+          <td>b<sub>1</sub></td>
+          <td>b<sub>0</sub></td>
+        </tr>
+        <tr>
+          <td style="font-weight: bold;">信息帧I</td>
+          <td colspan="3" align="center">N(R)</td>
+          <td>P/F</td>
+          <td colspan="3" align="center">N(S)</td>
+          <td>0</td>
+        </tr>
+        <tr>
+          <td style="font-weight: bold;">监控帧S</td>
+          <td colspan="3" align="center">N(R)</td>
+          <td>P/F</td>
+          <td>S</td>
+          <td>S</td>
+          <td>0</td>
+          <td>1</td>
+        </tr>
+        <tr>
+          <td style="font-weight: bold;">无编号帧U</td>
+          <td>M</td>
+          <td>M</td>
+          <td>M</td>
+          <td>P/F</td>
+          <td>M</td>
+          <td>M</td>
+          <td>1</td>
+          <td>1</td>
+        </tr>
+    </table>
+        + 信息帧I: N(S)为发送序号, 表示当前正在发送的帧序号; N(R)为接收序号, 表示N(R)以前的各帧已正确接收, 期望接收第N(R)帧.
+        + 监督帧S: 其控制字段b<sup>1</sup>b<sup>0</sup>表示监督帧. 监督帧只作应答使用, 所以只有N(R); 根据其b<sup>3</sup>b<sup>2</sup>的值, S帧共四种
+            * 接收准备好(RR): b<sup>3</sup>b<sup>2</sup> = 00
+            * 接收未准备好(RNR): b<sup>3</sup>b<sup>2</sup> = 01
+            * 拒绝(REJ, 用于连续ARQ): b<sup>3</sup>b<sup>2</sup> = 10
+            * 选择拒绝(SREJ, 用于选择ARQ): b<sup>3</sup>b<sup>2</sup> = 11
+            * RR, RNR都是应答帧; REJ要求重发N(R)及以后的帧, SREJ要求重发N(R)帧
+        + 无编号帧U: 用于主站发送除信息帧外的各种命令, 包括设置工作方式, 询问, 复位, 以及拆除连接等等, 它在传播中是优先的.
 + PPP  
     * 面向字符
     * 同步通信时, 才用"0"比特插入删除法
@@ -497,7 +550,55 @@
           <td>回送地址</td>
         </tr>
     </table>
-
++ 因特网地址到物理地址的映射
+    * 地址统一(使用IP地址)的代价是需要建立IP地址和物理地址之间的映射.
+    * TCP/IP采用两种地址解析技术: 
+        - 直接映射: 适用于短地址
+        - 动态绑定: 用于固定长度的长地址, 采用ARP协议
+    + ARP协议: 
+        * 当A主机需要解析本网络内B主机的物理地址时, 先广播一个特殊的报文(内含自己的物理地址), 请求IP地址为I<sub>B</sub>的B主机将其物理地址告诉它. 网内所有主机都接收到这个请求, 但只有主机B发现是在问自己, 所以向A单播一个含有自己物理地址的报文作为响应.
+        * 使用ARP的计算机各自维护着一张ARP表, ARP表在高速缓存中
++ 逆地址解析协议
+    * RARP用于将物理地址映射为IP地址
+    * 曾是无盘工作站自引导系统所使用的重要协议
++ IP数据报
+    * ![IPv4数据报格式](https://github.com/HsuJv/Note/blob/master/Pic/Network/IPDatagram.png)
+    * 版本: 4bits, IPv4的版本号是4 (0100)
+    * 首部长度: 4bits, 单位4Bytes, 最大长度为15x4字节, 常见值为5(即首部长20字节)
+    * 服务类型TOS: 8bits, 指明应当如何处理数据报, 前3位指明优先级, 第4位指为短延迟位(D), 第5位是高吞吐量位(T), 第6位是高可靠位(R), 后两位保留. 目前大多数情况下不对TOS进行处理.
+    * 总长度: 16bits, 单位1Byte, 指明整个数据报的长度. IP数据报理论总长度可达65535字节, 即2 \*\* 16 - 1, 但实际长度受MTU限制. 数据报在源站网络上进行最大长度的封装, 在经过MTU小于数据报长度的网络时, 把数据报分片, TCP/IP规定所有的分片重装在目的站进行.
+    * 标识: 16bits, 是源主机赋予数据报的唯一标识符, 数据报分片不改变标识字段
+    * 标识: 3bits, 只有低两位有效, 中间一位为DF位(Don't Fragment), 置位时表示不允许分片; 最低位为MF位(More Fragments), 置位时表示不是最后一个分片
+    * 片偏移量: 13bits, 单位8Bytes, 指出本数据报相对于初始数据报中数据的偏移量, 供重装使用
+    * 生存时间TTL: 8bits, 现用来指示数据报在网络中运行的"最大跳数"
+    * 协议: 8bits, 指名数据报数据区的格式, 即该数据报封装了哪个协议的PDU
+        - <table align="center">
+            <caption>指定的网际协议编号</caption>
+            <tr>
+              <td>协议字段值(Decimal)</td>
+              <td>1</td>
+              <td>2</td>
+              <td>3</td>
+              <td>4</td>
+              <td>6</td>
+              <td>8</td>
+              <td>17</td>
+              <td>88</td>
+              <td>89<br></td>
+            </tr>
+            <tr>
+              <td>协议名</td>
+              <td>ICMP</td>
+              <td>IGMP</td>
+              <td>GGP</td>
+              <td>IP</td>
+              <td>TCP</td>
+              <td>EGP</td>
+              <td>UDP</td>
+              <td>IGRP</td>
+              <td>OSPF</td>
+            </tr>
+        </table>
 
 ### 传输层
 
