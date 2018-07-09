@@ -1,6 +1,7 @@
 + Table of Contents
 
     + C/Cpp
+        + [C++ Primer Plus (5th Edition)](C++-primer-plus)
 
     + C#
 
