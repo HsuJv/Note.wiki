@@ -32,7 +32,7 @@
 
 ### 第三章: 处理数据
 
-###### 简单变量
+##### 简单变量
 + 变量名
     + 同C
     + 以两个下划线, 下划线和大写字母打头, 一个下划线开头的名称被保留
@@ -85,9 +85,12 @@
     ```
 + 通用字符名:
     + \\u + 8个十六进制位, 或者\\U + 16个十六进制位, 表示Unicode编码
-+ 宽字符wchar_t
++ 宽字符wchar_t (2 Bytes)
     + 使用wcout, wcin进行输出输入
     + 使用前缀L, 如 `L"123"` 或 `L'1'`
+    + c++11新类型: 
+        + char16_t, 16bits, `u'c', u"123"`
+        + char32_t, 32bits, `U'c', U"123"` 
 + bool类型
     + 非零值被解释为true, 零解释为false
     + 任意数值或指针都可以被隐式转换为bool
@@ -103,6 +106,9 @@
     + float >= 32 bits
     + double >= 48 bits && double >= float
     + long double >= 64 bits && long double >= float
++ 浮点常量
+    + 如果可以, 则存储为double
+    + 后缀F表示float, 后缀L表示long double
 
 
 ### 第四章: 复合类型
@@ -117,6 +123,11 @@
     + 可以将string对象赋值给另一个string对象(深拷贝)
     + 可以直接使用 `+, +=`, 符号进行string的拼接
     + 相比较而言, 使用strcpy以及strcat等函数容易造成越界访问
++ C++11初始化
+    + `char demo1[] = {"demo1"};`
+    + `char demo2[] {"demo2"};`
+    + `string demo3[] = {"demo3"};`
+    + `string demo4 {"demo4"}`
 
 ##### 结构简介
 + C++允许在声明结构变量时省略关键字struct (作用域内必须不包含与该结构体名同名的结构体变量)
@@ -142,7 +153,78 @@
     + 对空指针使用delete是安全的
 
 
+### 第五章: 循环和关系表达式
+
+##### Range-Based for Loop
++ `int a[5] = {1, 2, 3, 4, 5};`
++ 使用 `for (int x: a)` 可以循环遍历a数组中所有元素
++ 使用 `for (int &x: a)` 可以通过x修改a数组中元素
++ 同样的, `for (int x: {1, 2, 3, 4, 5})` 也是合法语句
+
+##### 循环和文本输入
++ cin
+    + cin在读取char值时, 与读取其他基本类型一样, 会忽略空白符号
+    + 发送给cin的输入会被缓冲直至遇到回车
++ cin.get()
+    + 约等于getchar()
+    + `__istream_type& cin.get(char*, int)`
+    + `__istream_type& cin.get(char&)`
++ EOF
+    + cin.fail()
+    + cin.eof()
++ 接受输入的变量类型和实际输入不匹配
+    + `int n; cin >> n; // actually "abc" is typed`
+    + n的值保持不变
+    + 不匹配的输入将被留在输入队列中
+    + cin对象中的一个错误标记被置位
+    + 对cin方法的调用将返回false(或者0)
+    + 解决: 
+        + 重置cin ( `cin.clear()` )
+        + 删除错误输入( `while(cin.get() 1= '\n')` )
+        + 再次输入
+
+##### 文件输入输出
++ 文件输出
+    + 包含头文件fstream
+    + 创建一个ofstream对象
+    + 将该对象与一个文件关联 (`ofstream.open()`)
+    + 判断是否打开成功 (`ofstream.is_open()`)
+    + 像使用cout那样使用ofstream对象
+    + 关闭文件 (`ofstream.close()`)
++ 文件输入
+    + 同输出, ofstream -> ifstream
+
+
+### 第七, 八章: 函数
+
+##### 指针与const
++ 如果数据类型本身不是指针, 则可以将const数据或非const数据的地址赋值给指向const的指针
++ 非const指针只能指向非const数据
++ 使用const使得函数能够处理const和非const实参
+
+##### 内联函数
++ 满足以下措施之一的函数, 是内联函数
+    + 在函数声明前加上关键字inline
+    + 在函数定义前加上关键字inline
++ 编译器将使用相应的函数代码替换内联函数的调用
+    + 节省了函数调用开销
+    + 占用更多内存
+
+##### 引用
+
+
 ### 注释
 
 ##### 面向过程与面向对象
 + 面向对象编程与传统的过程性编程的区别在于, OOP强调在运行阶段进行决策, 而不是编译阶段
+
+##### 引用和取址
++ 当 `&` 符号在赋值左边时, 为引用, 否则为取地址
++ 和类型连在一起为引用, 和变量在一起是取地址
+
+##### return this和return *this
++ return *this返回的数据随返回类型而变化
+    + 如果返回类型是引用, 则返回当期对象
+    + 如果返回类型是当前对象的类型, 则返回一个当前对象的克隆
++ return this返回指向当前对象的指针
+
