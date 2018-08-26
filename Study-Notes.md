@@ -1,6 +1,7 @@
 + Table of Contents
 
     + C/Cpp
+        * [C Traps and Pitfalls](C-Traps-and-Pitfalls)
         * [C语言深度剖析](Deep-analysis-in-C)
         + [C++ Primer Plus (5th Edition)](C++-primer-plus)
 
