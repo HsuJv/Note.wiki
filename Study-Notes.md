@@ -1,8 +1,8 @@
 + Table of Contents
 
     + C/Cpp
-        * [C Traps and Pitfalls](C-Traps-and-Pitfalls)
-        * [C语言深度剖析](Deep-analysis-in-C)
+        + [C Traps and Pitfalls](C-Traps-and-Pitfalls)
+        + [C语言深度剖析](Deep-analysis-in-C)
         + [C++ Primer Plus (5th Edition)](C++-primer-plus)
 
     + C#
@@ -10,8 +10,8 @@
     + Java
 
     + Android
-        * Environment: Android Studio 2.1.2, SDK 26, 
-        * [Developing Android Applications with Java (Niit courses)](Android)
+        + Environment: Android Studio 2.1.2, SDK 26, 
+        + [Developing Android Applications with Java (Niit courses)](Android)
 
     + Python
 
@@ -36,16 +36,16 @@
         + [Direct Locating][Asm#DirectLoc]
 
     + DisAsm
-        * Environment: windows 7 32-bits basic home; OllyDbg v1.1; IDAPro 6.6
-        * [The core principle of reverse engineering](The-core-principle-of-reverse-engineering)
+        + Environment: windows 7 32-bits basic home; OllyDbg v1.1; IDAPro 6.6
+        + [The core principle of reverse engineering](The-core-principle-of-reverse-engineering)
 
     + Computer Science
-        * Environment: Ubuntu 15.10
-        * [Computer Systems A Programmer's perspective 3ed](CSAPP)
-        * [Computer communication and network 2ed](Network)
+        + Environment: Ubuntu 15.10
+        + [Computer Systems A Programmer's perspective 3ed](CSAPP)
+        + [Computer communication and network 2ed](Network)
 
     + Software Testing
-        * [Concepts](SoftwareTesting)
+        + [Concepts](SoftwareTesting)
 
 
 [Asm#Basic]: Asm#%E5%9F%BA%E7%A1%80%E7%9F%A5%E8%AF%86
