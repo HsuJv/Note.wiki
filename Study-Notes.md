@@ -4,6 +4,7 @@
         + [C Traps and Pitfalls](C-Traps-and-Pitfalls)
         + [C语言深度剖析](Deep-analysis-in-C)
         + [C++ Primer Plus (5th Edition)](C++-primer-plus)
+        + [内联汇编](Gcc-Inline-Asm)
 
     + C#
 
@@ -65,5 +66,3 @@
 [Asm#Port]: Asm#%E7%AB%AF%E5%8F%A3
 [Asm#Ex_Interrupt]: Asm#%E5%A4%96%E4%B8%AD%E6%96%AD
 [Asm#DirectLoc]: Asm#%E7%9B%B4%E6%8E%A5%E5%AE%9A%E5%9D%80%E8%A1%A8
-
-
