@@ -16,6 +16,9 @@
 
     + Python
 
+    + Rust
+        + [The Rust Programming Language](The-Rust-Programming-Language)
+
     + Asm
         + Environment: 80x86CPU, MASM 5.6
         + [Basic][Asm#Basic]
