@@ -61,6 +61,58 @@
       - [String Slice](#string-slice)
       - [String Literals Are Slices](#string-literals-are-slices)
       - [String Slices as Parameters](#string-slices-as-parameters)
+      - [Summary](#summary)
+  - [Using Structs to STructure Related Date](#using-structs-to-structure-related-date)
+    - [Defining and Instantiating Struct](#defining-and-instantiating-struct)
+      - [Using the Field Init Shorthand when Variables and Fields Have the Same Name](#using-the-field-init-shorthand-when-variables-and-fields-have-the-same-name)
+      - [Create Instances From Other Instances](#create-instances-from-other-instances)
+      - [Using Tuple Structs without Named Fields](#using-tuple-structs-without-named-fields)
+      - [Unit-LIke Structs Without Any Fields](#unit-like-structs-without-any-fields)
+      - [Ownership of Struct Data](#ownership-of-struct-data)
+    - [Method Syntax](#method-syntax)
+      - [Defining Methods](#defining-methods)
+      - [`->` Operator](#-operator)
+      - [Associated Functions](#associated-functions)
+  - [Enums and Pattern Matching](#enums-and-pattern-matching)
+    - [Defining an Enum](#defining-an-enum)
+      - [Enum Values](#enum-values)
+      - [The `Option` Enum and Its Advantages Over Null Values](#the-option-enum-and-its-advantages-over-null-values)
+    - [The `match` Control Flow Operator](#the-match-control-flow-operator)
+      - [Patterns that Bind to Values](#patterns-that-bind-to-values)
+      - [Matching with `Option<T>`](#matching-with-optiont)
+      - [THe `_` Placeholder](#the-_-placeholder)
+    - [Concise Control Flow with `if let`](#concise-control-flow-with-if-let)
+  - [Managing Growing Projects with Packages, Crates, and Modules](#managing-growing-projects-with-packages-crates-and-modules)
+    - [Packages and Crates](#packages-and-crates)
+    - [Defining Modules to Control Scope and Privacy](#defining-modules-to-control-scope-and-privacy)
+    - [Paths for Referring to an Item in the Module Tree](#paths-for-referring-to-an-item-in-the-module-tree)
+      - [Starting Relative Paths with `super`](#starting-relative-paths-with-super)
+      - [Making Structs and Enums Public](#making-structs-and-enums-public)
+    - [Bringing Paths into Scope with the `use` Keyword](#bringing-paths-into-scope-with-the-use-keyword)
+      - [Providing New Names with the `as` Keyword](#providing-new-names-with-the-as-keyword)
+      - [Re-exporting Names with `pub use`](#re-exporting-names-with-pub-use)
+      - [Using Nested Paths to Clean Up Large `use` Lists](#using-nested-paths-to-clean-up-large-use-lists)
+      - [The Glob Operator](#the-glob-operator)
+  - [Common Collections](#common-collections)
+    - [Vectors](#vectors)
+    - [String](#string)
+  - [Error Handling](#error-handling)
+  - [Generic Types, Traits, and Lifetimes](#generic-types-traits-and-lifetimes)
+  - [Writing Automated Tests](#writing-automated-tests)
+  - [An I/O Project: Building a Command Line Program](#an-io-project-building-a-command-line-program)
+  - [Functional Language Features: Iterators and Closures](#functional-language-features-iterators-and-closures)
+  - [More about Cargo and Crates.io](#more-about-cargo-and-cratesio)
+  - [Smart Pointers](#smart-pointers)
+  - [Fearless Concurrency](#fearless-concurrency)
+  - [OOP](#oop)
+  - [Patterns and Matching](#patterns-and-matching)
+  - [Advanced](#advanced)
+  - [Final Project: Building a Multithreaded Web Server](#final-project-building-a-multithreaded-web-server)
+  - [Appendix](#appendix)
+    - [A-Keywords](#a-keywords)
+    - [B-Operators and Symbols](#b-operators-and-symbols)
+    - [C-Derivable Traits](#c-derivable-traits)
+    - [D-Useful Development Tools](#d-useful-development-tools)
 
 <!-- /code_chunk_output -->
 
@@ -286,7 +338,7 @@ fn main() {
 
 ### Differeces Between Variables and Constants
 
-- Being unable to change the value of a variable is similiar to another concept that known as *constants*. But there are a few differences between constants and variables.
+- Being unable to change the value of a variable is similar to another concept that known as *constants*. But there are a few differences between constants and variables.
 - First, a constant cannot be annotated with `mnt`, it is always immutable.
 - A constant is declared with keyword `const` instead of `let`, and the type of the value **must** be annotated.
 - Constants can be declared in any scope, including the global scope.
@@ -935,3 +987,611 @@ error[E0502]: cannot borrow `s` as mutable because it is also borrowed as immuta
 - The type of string literals are [`&str`](#string-slice). It also explains why the string literals cannot be modified
 
 #### String Slices as Parameters
+
+- `fn first_word(s: &String) -> &str {` is better to be written as `fn first_word(s: &str) -> &str {`
+
+- If we have a string slice, we can pass it directly. If we have a `String`, we can pass a slice of the entire `String`. This will make our API more general and useful.
+
+#### Summary
+
+- The concepts of ownership, borrowing, and slices ensure memory safety in Rust programs at compile time.
+
+## Using Structs to STructure Related Date
+
+### Defining and Instantiating Struct
+
+```Rust
+struct User {
+ username: String,
+ email: String,
+ sign_in_count: u64,
+ active: bool,
+}
+
+fn main() {
+    let mut user1 = User {
+        email: String::from("someone@example.com"),
+        username: String::from("someusername123"),
+        active: true,
+        sign_in_count: 1,
+        };
+    user1.email = String::from("anotheremail@example.com");
+}
+```
+
+- Note that the entire instance **must** be mutable -- Rust doesn't allow us to mark only sertain fields as mutable.
+
+#### Using the Field Init Shorthand when Variables and Fields Have the Same Name
+
+```Rust
+fn build_user(email: String, username: String) -> User {
+    User {
+        email,
+        username,
+        active: true,
+        sign_in_count: 1,
+    }
+}
+```
+
+#### Create Instances From Other Instances
+
+```Rust
+let user2 = User {
+    email: String::from("another@example.com"),
+    username: String::from("anotherusername567"),
+    ..user1
+};
+```
+
+#### Using Tuple Structs without Named Fields
+
+```Rust
+struct Color(i32, i32, i32);
+struct Point(i32, i32, i32);
+
+let black = Color(0, 0, 0);
+let origin = Point(0, 0, 0);
+```
+
+#### Unit-LIke Structs Without Any Fields
+
+- You can also define structs that don’t have any fields! These are called *unit-like* structs because they behave similarly to `()`, the unit type.
+
+- Unit-like structs can be useful in situations in which you need to implement a trait on some type but don’t have any data that you want to store in the type itself.
+
+#### Ownership of Struct Data
+
+- In the `User` struct definition, we used the owned String type rather than the `&str` string slice type. This is a deliberate choice because we want instances of this struct to own all of its data and for that data to be valid for as long as the entire struct is valid.
+
+- In [Generic Types, Traits, and Lifetimes](#generic-types-traits-and-lifetimes) we will fix these errors with the *lifetime* feature.
+
+### Method Syntax
+
+- *Method*s are similar to functions, but methods are always defined within the context of a struct(or [enum](#enums-and-pattern-matchin), [tarit object](#oop)), and the first of their parameter is always `self`
+
+#### Defining Methods
+
+```Rust
+struct Rectangle {
+    width: u32,
+    height: u32,
+}
+
+impl Rectangle {
+    fn area(&self) -> u32 {
+        self.width * self.height
+    }
+}
+```
+
+#### `->` Operator
+
+- In C and C++, two different operators are used for calling methods: you use `.` if you’re calling a method on the object directly and `->` if you’re calling the method on a pointer to the object and need to dereference the pointer first. In other words, if `object` is a pointer, `object->something()` is similar to `(*object).something()`.
+
+- Rust has a feature called *automatic referencing and dereferencing* instead of `->` operator
+
+- when you call a method with object.something() , Rust automatically adds in `&` , `&mut` , or `*` so object matches the signature of the method, so the following codes are the same: `p1.distance(&p2); (&p1).distance(&p2);
+
+- The fact that Rust makes borrowing implicit for method receivers is a big part of making ownership ergonomic in practice.
+
+#### Associated Functions
+
+- We're allowed to define functions within `impl` blocks that *don't* take `self` as a parameter
+
+- That is called *associated function*s (aka, static functions). `::` is used to call them.
+
+## Enums and Pattern Matching
+
+- Rust's enums are most similar to *algebraic* data types in functional languages
+
+### Defining an Enum
+
+#### Enum Values
+
+```Rust
+enum IpAddrKind {
+    v4,
+    v6,
+}
+
+struct IpAddr {
+    IpAddrKind,
+    address: String,
+}
+
+fn main() {
+    let home = IpAddr {
+        kind: IpAddrKind::V4,
+        address: String::from("127.0.0.1"),
+    }
+}
+```
+
+```Rust
+enum IpAddr {
+    v4(u8, u8, u8, u8),
+    v6(String),
+}
+
+impl IpAddr {
+    fn disp(&self) {
+        println!("Called here");
+    }
+}
+
+fn main() {
+    let home = IpAddr::v4(127, 0, 0, 1);
+    let loopback: IpAddr = IpAddr::v6(String::from("::1"));
+    home.disp();
+}
+
+```
+
+#### The `Option` Enum and Its Advantages Over Null Values
+
+- The `Option` type is used in many places because it encodes the very common scenario in which a value could be something or it could be nothing.
+
+- In languages with null, variables can always be in one of two states: null or not-null. But Rust doesn't have athe null feature.
+
+- Rust uses `Option`s instead.
+
+```Rust
+enum Option<T> {
+    Some(T),
+    None,
+}
+```
+
+```Rust
+#![allow(unused_variables)]
+fn main() {
+let some_number = Some(5);
+let some_string = Some("a string");
+
+let absent_number: Option<i32> = None;
+}
+```
+
+- The `Option<T>` enum is so useful that it’s even included in the prelude; you don’t need to bring it into scope explicitly. In addition, so are its variants: you can use `Some` and `None` directly without the Option:: prefix. The `Option<T>` enum is still just a regular enum, and `Some(T)` and `None` are still variants of type `Option<T>`.
+
+### The `match` Control Flow Operator
+
+- Rust has an extremely powerful control flow oeprator called `match` that allows you to comare a value against a series of patterns and then execute code based on matches.
+
+- Patterns can be made up of literal values, variable names, wildcards, and many other thins, see [Patterns and Matching](#patterns-and-matching)
+
+#### Patterns that Bind to Values
+
+```Rust
+#[derive(Debug)] // so we can inspect the state in a minute
+enum UsState {
+    Alabama,
+    Alaska,
+    // --snip--
+}
+
+enum Coin {
+    Penny,
+    Nickel,
+    Dime,
+    Quarter(UsState),
+}
+
+fn value_in_cents(coin: Coin) -> u8 {
+    match coin {
+        Coin::Penny => 1,
+        Coin::Nickel => 5,
+        Coin::Dime => 10,
+        Coin::Quarter(state) => {
+            println!("State quarter from {:?}!", state);
+            25
+        },
+    }
+}
+```
+
+#### Matching with `Option<T>`
+
+```Rust
+fn plus_one(x: Option<i32>) -> Option<i32> {
+    match x {
+        None => None,
+        Some(i) => Some(i + 1),
+    }
+}
+
+let five = Some(5);
+let six = plus_one(five);
+let none = plus_one(None);
+```
+
+#### THe `_` Placeholder
+
+```Rust
+let some_u8_value = 0u8;
+match some_u8_value {
+    1 => println!("one"),
+    3 => println!("three"),
+    5 => println!("five"),
+    7 => println!("seven"),
+    _ => (),
+}
+```
+
+### Concise Control Flow with `if let`
+
+- The `if let `syntax lets you combine `if` and `let` into a less verbose way to handle values that match one pattern while ignoring the rest.
+
+```Rust
+let some_u8_value = Some(0u8);
+match some_u8_value {
+    Some(3) => println!("three"),
+    _ => (),
+}
+
+
+if let Some(3) = some_u8_value {
+    println!("three");
+}
+```
+
+```Rust
+
+let mut count = 0;
+match coin {
+    Coin::Quarter(state) => println!("State quarter from {:?}!", state),
+    _ => count += 1,
+}
+
+let mut count = 0;
+if let Coin::Quarter(state) = coin {
+    println!("State quarter from {:?}!", state);
+} else {
+    count += 1;
+}
+```
+
+## Managing Growing Projects with Packages, Crates, and Modules
+
+-**Packages**: A Cargo feature that lets you build, test, and share crates
+-**Crates**: A tree of modules that produces a library or executable
+-**Modules** and **use**: Let you control the organization, scope, and privacy of paths
+-**Paths**: A way of naming an item, such as a struct, function, or module
+
+### Packages and Crates
+
+- A crate is a binary of library.
+- The *crate root* is a source file that the Rust compiler starts from and makes up the root module of this crate section
+- A package is one or more crates that provide a set of functionality.
+- A package contains a Cargo.toml file that describe s how to build those crates
+- Cargo follows a convention that `src/main.rs` is the crate root of a binary crate with the same name as the package.
+- Likewise, Cargo knows that if the package directory contains `src/lib.rs`, the package contains a library crate with the same name as the package, and `src/lib.rs` is its crate root.
+
+### Defining Modules to Control Scope and Privacy
+
+- *Modules* let us organize code within a crate into groupes.
+- Modules also control the *privacy* of items, which is whether an item can be used by outside code(*public*) or is an internal implementation detail and not available for outside use(*private*)
+
+```Rust
+mod front_of_house {
+    mod hosting {
+        fn add_to_waitlist() {}
+
+        fn seat_at_table() {}
+    }
+
+    mod serving {
+        fn take_order() {}
+
+        fn serve_order() {}
+
+        fn take_payment() {}
+    }
+}
+
+
+The module tree:
+crate
+ └── front_of_house
+     ├── hosting
+     │   ├── add_to_waitlist
+     │   └── seat_at_table
+     └── serving
+         ├── take_order
+         ├── serve_order
+         └── take_payment
+```
+
+### Paths for Referring to an Item in the Module Tree
+
+- A path can take two forms:
+    - An *absolute path* starts from a crate root by using a crate name or a literal `crate`
+    - A *relative path* starts from the current module and uses `self`, `super` or an identifier in the current module.
+- Both of them are followed by one or more identifiers separated by `::`
+- Our preference is to specify absolute paths because it’s more likely to move code definitions and item calls independently of each other.
+
+```Rust
+mod front_of_house {
+    pub mod hosting {
+        pub fn add_to_waitlist() {}
+    }
+}
+
+pub fn eat_at_restaurant() {
+    // Absolute path
+    crate::front_of_house::hosting::add_to_waitlist();
+
+    // Relative path
+    front_of_house::hosting::add_to_waitlist();
+}
+```
+
+#### Starting Relative Paths with `super`
+
+``` Rust
+fn serve_order() {}
+
+mod back_of_house {
+    fn fix_incorrect_order() {
+        cook_order();
+        super::serve_order();
+    }
+
+    fn cook_order() {}
+}
+```
+
+#### Making Structs and Enums Public
+
+- Structs
+
+```Rust
+mod back_of_house {
+    pub struct Breakfast {
+        pub toast: String,
+        seasonal_fruit: String,
+    }
+
+    impl Breakfast {
+        pub fn summer(toast: &str) -> Breakfast {
+            Breakfast {
+                toast: String::from(toast),
+                seasonal_fruit: String::from("peaches"),
+            }
+        }
+    }
+}
+
+pub fn eat_at_restaurant() {
+    // Order a breakfast in the summer with Rye toast
+    let mut meal = back_of_house::Breakfast::summer("Rye");
+    // Change our mind about what bread we'd like
+    meal.toast = String::from("Wheat");
+    println!("I'd like {} toast please", meal.toast);
+
+    // The next line won't compile if we uncomment it; we're not allowed
+    // to see or modify the seasonal fruit that comes with the meal
+    // meal.seasonal_fruit = String::from("blueberries");
+}
+```
+
+- Enum
+
+```Rust
+mod back_of_house {
+    pub enum Appetizer {
+        Soup,
+        Salad,
+    }
+}
+
+pub fn eat_at_restaurant() {
+    let order1 = back_of_house::Appetizer::Soup;
+    let order2 = back_of_house::Appetizer::Salad;
+}
+```
+
+### Bringing Paths into Scope with the `use` Keyword
+
+```Rust
+mod front_of_house {
+    pub mod hosting {
+        pub fn add_to_waitlist() {}
+    }
+}
+
+use front_of_house::hosting;
+
+pub fn eat_at_restaurant() {
+    hosting::add_to_waitlist();
+    hosting::add_to_waitlist();
+    hosting::add_to_waitlist();
+}
+
+use front_of_house::hosting;
+
+pub fn eat_at_restaurant() {
+    hosting::add_to_waitlist();
+    hosting::add_to_waitlist();
+    hosting::add_to_waitlist();
+}
+```
+
+#### Providing New Names with the `as` Keyword
+
+```Rust
+use std::fmt::Result;
+use std::io::Result as IoResult;
+
+fn function1() -> Result {
+    // --snip--
+}
+
+fn function2() -> IoResult<()> {
+    // --snip--
+}
+```
+
+#### Re-exporting Names with `pub use`
+
+- When we bring a name into scope with the `use` keyword, the name available in the new scope is private. To enable the code that calls our code to refer to that name as if it had been defined in that code’s scope, we can combine `pub` and `use`. This technique is called *re-exporting* because we’re bringing an item into scope but also making that item available for others to bring into their scope.
+
+#### Using Nested Paths to Clean Up Large `use` Lists
+
+```Rust
+use std::{cmp::Ordering, io};
+use std::io::{self, Write};
+```
+
+#### The Glob Operator
+
+```Rust
+use std::collections::*;
+```
+
+## Common Collections
+
+- Unlike the built-in array and tuple types, the data collections point to is stored on the heap.
+
+### Vectors
+
+```Rust
+let mut v: Vec<i32> = Vec::new();
+let mut v = vec![1, 2, 3];
+v.push(4);
+v.push(5);
+let third: &i32 = &v[2];
+match v.get(2) {
+    Some(third) => println!("The third elements is {}", third),
+    None => println!("There is no third element."),
+}
+
+for i in &v {
+    println!("{}", i);
+}
+for i in &mut v{
+    *i += 50; // To change the value that the mutable reference refers to, we have to use the dereference operator (*)
+}
+
+enum SpreadsheetCell {
+    Int(i32),
+    Float(f64),
+    Text(String),
+}
+
+let row = vec![
+    SpreadsheetCell::Int(3),
+    SpreadsheetCell::Text(String::from("blue")),
+    SpreadsheetCell::Float(10.12),
+];
+```
+
+- When the program has a valid reference, the borrow checker enforces the ownership and borrowing rules to ensure this reference and any other references to the contents of the vector remain valid. Recall the rule that states you can't have mutable and immutable references in the same scope.
+
+```Rust
+let mut v = vec![1, 2, 3, 4, 5];
+
+let first = &v[0];
+
+v.push(6);
+
+
+error[E0502]: cannot borrow `v` as mutable because it is also borrowed as immutable
+ --> src/main.rs:6:5
+  |
+4 |     let first = &v[0];
+  |                  - immutable borrow occurs here
+5 |
+6 |     v.push(6);
+  |     ^^^^^^^^^ mutable borrow occurs here
+7 |
+8 |     println!("The first element is: {}", first);
+  |                                          ----- immutable borrow later used here
+
+```
+
+### String
+
+```Rust
+let hello = String::from("السلام عليكم");
+let hello = String::from("Dobrý den");
+let hello = String::from("Hello");
+let hello = String::from("שָׁלוֹם");
+let hello = String::from("नमस्ते");
+let hello = String::from("こんにちは");
+let hello = String::from("안녕하세요");
+let hello = String::from("你好");
+let hello = String::from("Olá");
+let hello = String::from("Здравствуйте");
+let hello = String::from("Hola");
+
+
+let mut s = String::from("foo");
+s.push_str("bar");
+
+let s1 = String::from("Hello, ");
+let s2 = String::from("world!");
+let s3 = s1 + &s2; // note s1 has been moved here and can no longer be used
+
+
+let s1 = String::from("tic");
+let s2 = String::from("tac");
+let s3 = String::from("toe");
+
+let s = format!("{}-{}-{}", s1, s2, s3);
+```
+
+## Error Handling
+
+## Generic Types, Traits, and Lifetimes
+
+## Writing Automated Tests
+
+## An I/O Project: Building a Command Line Program
+
+## Functional Language Features: Iterators and Closures
+
+## More about Cargo and Crates.io
+
+## Smart Pointers
+
+## Fearless Concurrency
+
+## OOP
+
+## Patterns and Matching
+
+## Advanced
+
+## Final Project: Building a Multithreaded Web Server
+
+## Appendix
+
+### A-Keywords
+
+### B-Operators and Symbols
+
+### C-Derivable Traits
+
+### D-Useful Development Tools
