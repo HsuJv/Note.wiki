@@ -96,7 +96,14 @@
   - [Common Collections](#common-collections)
     - [Vectors](#vectors)
     - [String](#string)
+    - [Hash Maps](#hash-maps)
+      - [Create](#create)
+      - [Hash Maps and Ownership](#hash-maps-and-ownership)
+      - [Accessing Values in a Hash Map](#accessing-values-in-a-hash-map)
+      - [Update Hash Map](#update-hash-map)
   - [Error Handling](#error-handling)
+    - [Unrecoverable Errors with `panic!`](#unrecoverable-errors-with-panic)
+    - [Recoverable Errors with `Result`](#recoverable-errors-with-result)
   - [Generic Types, Traits, and Lifetimes](#generic-types-traits-and-lifetimes)
   - [Writing Automated Tests](#writing-automated-tests)
   - [An I/O Project: Building a Command Line Program](#an-io-project-building-a-command-line-program)
@@ -1562,7 +1569,111 @@ let s3 = String::from("toe");
 let s = format!("{}-{}-{}", s1, s2, s3);
 ```
 
+### Hash Maps
+
+#### Create
+
+```Rust
+use std::collections::HashMap;
+
+let mut scores = HashMap::new();
+
+scores.insert(String::from("Blue"), 10);
+scores.insert(String::from("Yellow"), 50);
+
+use std::collections::HashMap;
+
+let teams  = vec![String::from("Blue"), String::from("Yellow")];
+let initial_scores = vec![10, 50];
+
+let scores: HashMap<_, _> = teams.iter().zip(initial_scores.iter()).collect();
+```
+
+#### Hash Maps and Ownership
+
+```Rust
+use std::collections::HashMap;
+
+let field_name = String::from("Favorite color");
+let field_value = String::from("Blue");
+
+let mut map = HashMap::new();
+map.insert(field_name, field_value);
+// field_name and field_value are invalid at this point
+```
+
+#### Accessing Values in a Hash Map
+
+```Rust
+use std::collections::HashMap;
+
+let mut scores = HashMap::new();
+
+scores.insert(String::from("Blue"), 10);
+scores.insert(String::from("Yellow"), 50);
+
+let team_name = String::from("Blue");
+let score = scores.get(&team_name);
+
+for (key, value) in &scores {
+    println!("{}: {}", key, value);
+}
+```
+
+
+#### Update Hash Map
+
+```Rust
+
+use std::collections::HashMap;
+
+let mut scores = HashMap::new();
+
+scores.insert(String::from("Blue"), 10);
+// Overwriting
+scores.insert(String::from("Blue"), 25);
+
+// insert if key has no value
+scores.entry(String::from("Yellow")).or_insert(50);
+scores.entry(String::from("Blue")).or_insert(50); // do nothing
+
+// based on the old
+let text = "hello world wonderful world";
+
+let mut map = HashMap::new();
+
+for word in text.split_whitespace() {
+    let count = map.entry(word).or_insert(0);
+    *count += 1;
+}
+```
+
 ## Error Handling
+
+- Errors are grouped into two major categories: *recoverable* and *unrecoverable*
+
+- Rust has the type `Result<T, E>` for recoverable errors and the `panic!` macro that stops execution when the program encounters an unrecoverable error.
+
+### Unrecoverable Errors with `panic!`
+
+```Rust
+fn main() {
+    panic!("crash and burn");
+}
+```
+
+- To switch from unwinding the stack to just aborting, add `[profile.release] \n panic = 'abort' to Cargo.toml
+
+### Recoverable Errors with `Result`
+
+- Prototype:
+
+```Rust
+enum Result<T, E> {
+    Ok(T),
+    Err(E),
+}
+```
 
 ## Generic Types, Traits, and Lifetimes
 
