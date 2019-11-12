@@ -131,7 +131,12 @@
       - [Generic Type Parameters, Trait Bounds, and Lifetimes Together](#generic-type-parameters-trait-bounds-and-lifetimes-together)
   - [Writing Automated Tests](#writing-automated-tests)
     - [How to Write Tests](#how-to-write-tests)
-  - [An I/O Project: Building a Command Line Program](#an-io-project-building-a-command-line-program)
+    - [Controlling How Tests Are Run](#controlling-how-tests-are-run)
+      - [Running test in Parallel or Consecutively](#running-test-in-parallel-or-consecutively)
+      - [Showing Function Output](#showing-function-output)
+      - [Running a Subtest by name](#running-a-subtest-by-name)
+      - [Ignoring Some Tests Unless Specifically Requested](#ignoring-some-tests-unless-specifically-requested)
+      - [Integration Tests](#integration-tests)
   - [Functional Language Features: Iterators and Closures](#functional-language-features-iterators-and-closures)
   - [More about Cargo and Crates.io](#more-about-cargo-and-cratesio)
   - [Smart Pointers](#smart-pointers)
@@ -2163,7 +2168,206 @@ test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
 error: test failed
 ```
 
-## An I/O Project: Building a Command Line Program
+- Checking for Panics with `should_panic`
+
+```Rust
+pub struct Guess {
+    value: i32,
+}
+
+impl Guess {
+    pub fn new(value: i32) -> Guess {
+        if value < 1 || value > 100 {
+            panic!("Guess value must be between 1 and 100, got {}.", value);
+        }
+
+        Guess {
+            value
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    #[should_panic]
+    fn greater_than_100() {
+        Guess::new(200);
+    }
+}
+
+
+// -----cargo test
+running 1 test
+test tests::greater_than_100 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+```
+
+- Using `Result<T, E>` in Tests
+
+```Rust
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn it_works() -> Result<(), String> {
+        if 2 + 2 == 4 {
+            Ok(())
+        } else {
+            Err(String::from("two plus two does not equal four"))
+        }
+    }
+}
+
+// ----- cargo test
+running 1 test
+test tests::greater_than_100 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+```
+
+- The attribute `cfg` stands for configuration and tells Rust that the following item should only be included given a certain configuration option. In this case, the configuration option is `test`, which is provided by Rust for compiling and running tests.
+
+### Controlling How Tests Are Run
+
+#### Running test in Parallel or Consecutively
+
+```bash
+$cargo test -- --test-threads=1
+```
+
+#### Showing Function Output
+
+```Rust
+fn prints_and_returns_10(a: i32) -> i32 {
+    println!("I got the value {}", a);
+    10
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn this_test_will_pass() {
+        let value = prints_and_returns_10(4);
+        assert_eq!(10, value);
+    }
+
+    #[test]
+    fn this_test_will_fail() {
+        let value = prints_and_returns_10(8);
+        assert_eq!(5, value);
+    }
+}
+
+
+// ------- cargo test
+cargo test
+running 2 tests
+test tests::this_test_will_pass ... ok
+test tests::this_test_will_fail ... FAILED
+
+failures:
+
+---- tests::this_test_will_fail stdout ----
+I got the value 8
+thread 'tests::this_test_will_fail' panicked at 'assertion failed: `(left == right)`
+  left: `5`,
+ right: `10`', src/lib.rs:19:9
+note: Run with `RUST_BACKTRACE=1` for a backtrace.
+
+failures:
+    tests::this_test_will_fail
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+
+// -------- cargo test -- --nocapture
+cargo test -- --nocapture --test-threads=1
+running 2 tests
+test tests::this_test_will_fail ... I got the value 8
+thread 'main' panicked at 'assertion failed: `(left == right)`
+  left: `5`,
+ right: `10`', src/lib.rs:19:9
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace.
+FAILED
+test tests::this_test_will_pass ... I got the value 4
+ok
+
+failures:
+
+failures:
+    tests::this_test_will_fail
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+```
+
+#### Running a Subtest by name
+
+```Rust
+pub fn add_two(a: i32) -> i32 {
+    a + 2
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn add_two_and_two() {
+        assert_eq!(4, add_two(2));
+    }
+
+    #[test]
+    fn add_three_and_two() {
+        assert_eq!(5, add_two(3));
+    }
+
+    #[test]
+    fn one_hundred() {
+        assert_eq!(102, add_two(100));
+    }
+}
+
+// ------- cargo test one_hundred
+running 1 test
+test tests::one_hundred ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out
+
+
+// ------ cargo test add
+running 2 tests
+test tests::add_two_and_two ... ok
+test tests::add_three_and_two ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out
+```
+
+#### Ignoring Some Tests Unless Specifically Requested
+
+```Rust
+#[test]
+fn it_works() {
+    assert_eq!(2 + 2, 4);
+}
+
+#[test]
+#[ignore]
+fn expensive_test() {
+    // code that takes an hour to run
+}
+```
+
+#### Integration Tests
+
+- Integration tests are entirely external to your library
+- Integration tests use your library in the same way any other code would, which means they can only call functions that are part of your library’s public API.
+- The `tests` directory at the top level tells Cargo that it contains integration tests.
+- Each file in the `tests` directory is compiled as its own separate crate.
+- Files in subdirectories of the `tests` directory don’t get compiled as separate crates or have sections in the test output.
 
 ## Functional Language Features: Iterators and Closures
 
