@@ -104,8 +104,33 @@
   - [Error Handling](#error-handling)
     - [Unrecoverable Errors with `panic!`](#unrecoverable-errors-with-panic)
     - [Recoverable Errors with `Result`](#recoverable-errors-with-result)
+      - [Prototype](#prototype)
+      - [Usage](#usage)
+      - [Shortcuts for Pacnic on Error](#shortcuts-for-pacnic-on-error)
+      - [Propagating Errors](#propagating-errors)
+    - [To `panic!` or Not to `panci!`](#to-panic-or-not-to-panci)
+      - [Guidelines for Error Handling](#guidelines-for-error-handling)
   - [Generic Types, Traits, and Lifetimes](#generic-types-traits-and-lifetimes)
+    - [Generic](#generic)
+      - [In Struct Definitions](#in-struct-definitions)
+      - [In Enum Definitions](#in-enum-definitions)
+      - [In Method Definitions](#in-method-definitions)
+    - [Traits](#traits)
+      - [Define a Trait](#define-a-trait)
+      - [Traits as Parameters](#traits-as-parameters)
+      - [Traits as Returns](#traits-as-returns)
+      - [Using Trait Bounds to Conditionally Implement Functions](#using-trait-bounds-to-conditionally-implement-functions)
+    - [Validating References with lifetimes](#validating-references-with-lifetimes)
+      - [The Borrow Checker](#the-borrow-checker)
+      - [Lifetime Annotation Syntax](#lifetime-annotation-syntax)
+      - [Lifetime Annotations in Function Signatures](#lifetime-annotations-in-function-signatures)
+      - [Lifetime Annotations in Struct Definitions](#lifetime-annotations-in-struct-definitions)
+      - [Lifetime Annotations in Method Definitions](#lifetime-annotations-in-method-definitions)
+      - [Lifetime Elision](#lifetime-elision)
+      - [The Static Lifetime](#the-static-lifetime)
+      - [Generic Type Parameters, Trait Bounds, and Lifetimes Together](#generic-type-parameters-trait-bounds-and-lifetimes-together)
   - [Writing Automated Tests](#writing-automated-tests)
+    - [How to Write Tests](#how-to-write-tests)
   - [An I/O Project: Building a Command Line Program](#an-io-project-building-a-command-line-program)
   - [Functional Language Features: Iterators and Closures](#functional-language-features-iterators-and-closures)
   - [More about Cargo and Crates.io](#more-about-cargo-and-cratesio)
@@ -1666,7 +1691,7 @@ fn main() {
 
 ### Recoverable Errors with `Result`
 
-- Prototype:
+#### Prototype
 
 ```Rust
 enum Result<T, E> {
@@ -1675,9 +1700,468 @@ enum Result<T, E> {
 }
 ```
 
+#### Usage
+
+```Rust
+use std::fs::File;
+use std::io::ErrorKind;
+
+fn main() {
+    let f = File::open("hello.txt");
+
+    let f = match f {
+        Ok(file) => file,
+        Err(error) => match error.kind() {
+            ErrorKind::NotFound => match File::create("hello.txt") {
+                Ok(fc) => fc,
+                Err(e) => panic!("Problem creating the file: {:?}", e),
+            },
+            other_error => panic!("Problem opening the file: {:?}", other_error),
+        },
+    };
+}
+```
+
+- There's a more clear writting using [`closure`](#functional-language-features-iterators-and-closures)
+
+#### Shortcuts for Pacnic on Error
+
+- `unwrap` is a shortcut method:
+
+```Rust
+use std::fs::File;
+
+fn main() {
+    let f = File::open("hello.txt").unwrap();
+}
+
+// ---------- the same as ----------
+use std::fs::File;
+
+fn main() {
+    let f = File::open("hello.txt");
+
+    let f = match f {
+        Ok(file) => file,
+        Err(error) => {
+            panic!(error)
+        },
+    };
+}
+```
+
+- `except` used in the same way as `unwarp`, but we can pass arguments to the `except` to pass to `panic!`.
+
+#### Propagating Errors
+
+- It's better to return an error in a function rather than just handle it, since we don't have enough information on what the calling code is actually trying to do.
+
+- Use `?` operator as a shortcut for propagating errors.
+
+```Rust
+use std::io;
+use std::io::Read;
+use std::fs::File;
+
+fn read_username_from_file() -> Result<String, io::Error> {
+    let mut s = String::new();
+
+    File::open("hello.txt")?.read_to_string(&mut s)?;
+
+    Ok(s)
+}
+
+// ------- Use API
+
+use std::io;
+use std::fs;
+
+fn read_username_from_file() -> Result<String, io::Error> {
+    fs::read_to_string("hello.txt")
+}
+
+```
+
+- **NOTE**, the `?` operator can only be used in functions that return `Result`
+
+### To `panic!` or Not to `panci!`
+
+- It's appropriate to panic in examples, prototype code, and tests
+
+- Cases in which you have more information than the compiler: It would also be appropriate to call `unwrap` when you have some other logic that ensures the Result will have an `Ok` value, but the logic isn’t something the compiler understands.
+
+#### Guidelines for Error Handling
+
+- It’s advisable to have your code panic when it’s possible that your code could end up in a bad state. In this context, a bad state is when some assumption, guarantee, contract, or invariant has been broken, such as when invalid values, contradictory values, or missing values are passed to your code—plus one or more of the following:
+    - The bad state is not something that’s expected to happen occasionally.
+    - Your code after this point needs to rely on not being in this bad state.
+    - There’s not a good way to encode this information in the types you use.
+
+- If someone calls your code and passes in values that don’t make sense, the best choice might be to call `panic!` and alert the person using your library to the bug in their code so they can fix it during development. Similarly, `panic!` is often appropriate if you're calling external code that is out of your control and it returns an invalid state that you have no way of fixing.
+
+- However, when failure is expected, it's more appropriate to return a `Result` than to make a `panic!` call.
+
+- When your code performs operations on values, your code should verify the values are valid first and panic if the values aren’t valid. This is mostly for safety reasons: attempting to operate on invalid data can expose your code to vulnerabilities.
+
 ## Generic Types, Traits, and Lifetimes
 
+### Generic
+
+#### In Struct Definitions
+
+```Rust
+struct Point<T> {
+    x: T,
+    y: T,
+}
+
+fn main() {
+    let integer = Point { x: 5, y: 10 };
+    let float = Point { x: 1.0, y: 4.0 };
+}
+
+
+// -----------------------
+struct Point<T, U> {
+    x: T,
+    y: U,
+}
+
+fn main() {
+    let both_integer = Point { x: 5, y: 10 };
+    let both_float = Point { x: 1.0, y: 4.0 };
+    let integer_and_float = Point { x: 5, y: 4.0 };
+}
+
+```
+
+#### In Enum Definitions
+
+```Rust
+enum Result<T, E> {
+    Ok(T),
+    Err(E),
+}
+```
+
+#### In Method Definitions
+
+```Rust
+struct Point<T> {
+    x: T,
+    y: T,
+}
+
+impl<T> Point<T> {
+    fn x(&self) -> &T {
+        &self.x
+    }
+}
+
+fn main() {
+    let p = Point { x: 5, y: 10 };
+
+    println!("p.x = {}", p.x());
+}
+```
+
+```Rust
+struct Point<T, U> {
+    x: T,
+    y: U,
+}
+
+impl<T, U> Point<T, U> {
+    fn mixup<V, W>(self, other: Point<V, W>) -> Point<T, W> {
+        Point {
+            x: self.x,
+            y: other.y,
+        }
+    }
+}
+
+fn main() {
+    let p1 = Point { x: 5, y: 10.4 };
+    let p2 = Point { x: "Hello", y: 'c'};
+
+    let p3 = p1.mixup(p2);
+
+    println!("p3.x = {}, p3.y = {}", p3.x, p3.y);
+}
+```
+
+### Traits
+
+- Traits are similar to a feature often called *interfaces* in other languages, although with some differences.
+
+#### Define a Trait
+
+```Rust
+pub trait Summary {
+    fn summarize_author(&self) -> String;
+
+    fn summarize(&self) -> String {
+        format!("(Read more from {}...)", self.summarize_author())
+    }
+}
+
+pub struct NewsArticle {
+    pub headline: String,
+    pub location: String,
+    pub author: String,
+    pub content: String,
+}
+
+impl Summary for NewsArticle {
+    fn summarize_author(&self) -> String {
+        format!("@{}", self.username)
+    }
+
+    fn summarize(&self) -> String {
+        format!("{}, by {} ({})", self.headline, self.author, self.location)
+    }
+}
+```
+
+#### Traits as Parameters
+
+```Rust
+pub fn notify(item: impl Summary) {
+    println!("Breaking news! {}", item.summarize());
+}
+
+pub fn notify<T: Summary>(item: T) {
+    println!("Breaking news! {}", item.summarize());
+}
+
+pub fn notify(item: impl Summary + Display) { }
+
+pub fn notify<T: Summary + Display>(item: T) { }
+
+fn some_function<T, U>(t: T, u: U) -> i32
+    where T: Display + Clone,
+          U: Clone + Debug
+{ }
+```
+
+#### Traits as Returns
+
+``` Rust
+fn returns_summarizable() -> impl Summary {}
+```
+
+#### Using Trait Bounds to Conditionally Implement Functions
+
+```Rust
+use std::fmt::Display;
+
+struct Pair<T> {
+    x: T,
+    y: T,
+}
+
+impl<T> Pair<T> {
+    fn new(x: T, y: T) -> Self {
+        Self {
+            x,
+            y,
+        }
+    }
+}
+
+impl<T: Display + PartialOrd> Pair<T> {
+    fn cmp_display(&self) {
+        if self.x >= self.y {
+            println!("The largest member is x = {}", self.x);
+        } else {
+            println!("The largest member is y = {}", self.y);
+        }
+    }
+}
+```
+
+- The type `Pair<T>` always implements the `new` function. But `Pair<T>` only implements the `cmp_display` method if its inner type `T` implements the `PartialOrd` trait that enables comparison and the `Display` trait that enables printing.
+
+- We can also conditionally implement a trait for any type that implements another trait. Implementations of a trait on any type that satisfies the trait bounds are called *blanket implementations*
+
+```Rust
+impl<T: Display> ToString for T {
+    // --snip--
+}
+```
+
+### Validating References with lifetimes
+
+#### The Borrow Checker
+
+```Rust
+{
+    let r;                // ---------+-- 'a
+                          //          |
+    {                     //          |
+        let x = 5;        // -+-- 'b  |
+        r = &x;           //  |       |
+    }                     // -+       |
+                          //          |
+    println!("r: {}", r); //          |
+}                         // ---------+
+```
+
+- The program is rejected because `'b` is shorter than `'a`: the subject of the reference doesn't live as long as the reference
+
+```Rust
+{
+    let x = 5;            // ----------+-- 'b
+                          //           |
+    let r = &x;           // --+-- 'a  |
+                          //   |       |
+    println!("r: {}", r); //   |       |
+                          // --+       |
+}                         // ----------+
+```
+
+- Here, `x` has the lifetime `'b`, which is in this case larger than `'a`
+
+#### Lifetime Annotation Syntax
+
+```Rust
+&i32        // a reference
+&'a i32     // a reference with an explicit lifetime
+&'a mut i32 // a mutable reference with an explicit lifetime
+```
+
+#### Lifetime Annotations in Function Signatures
+
+```Rust
+fn longest<'a>(x: &'a str, y: &'a str) -> &'a str {
+    if x.len() > y.len() {
+        x
+    } else {
+        y
+    }
+}
+```
+
+- The function signature tells Rust that the string slice returned from the function will live at least as long as lifetime `'a`.
+
+- In practice, it means that the lifetime of the reference returned by the `longest` function is the same as the **smaller** of the lifetimes of the references passed in.
+
+#### Lifetime Annotations in Struct Definitions
+
+```Rust
+struct ImportantExcerpt<'a> {
+    part: &'a str,
+}
+
+fn main() {
+    let novel = String::from("Call me Ishmael. Some years ago...");
+    let first_sentence = novel.split('.')
+        .next()
+        .expect("Could not find a '.'");
+    let i = ImportantExcerpt { part: first_sentence };
+}
+```
+
+- This annotation means an instance of `ImportantExcerpt` can’t outlive the reference it holds in its `part` field.
+
+#### Lifetime Annotations in Method Definitions
+
+```Rust
+impl<'a> ImportantExcerpt<'a> {
+    fn level(&self) -> i32 {
+        3
+    }
+}
+```
+
+- Lifetime names for struct fields always need to be declared after the `impl` keyword and then used after the struct’s name, because those lifetimes are part of the struct’s type.
+
+#### Lifetime Elision
+
+```Rust
+fn first_word(s: &str) -> &str {
+    let bytes = s.as_bytes();
+
+    for (i, &item) in bytes.iter().enumerate() {
+        if item == b' ' {
+            return &s[0..i];
+        }
+    }
+
+    &s[..]
+}
+```
+
+- The compiler uses three rules to figure out what lifetimes references have when there aren’t explicit annotations.
+    - each parameter that is a reference gets its own lifetime parameter.
+    - if there is exactly one input lifetime parameter, that lifetime is assigned to all output lifetime parameters
+    - if there are multiple input lifetime parameters, but one of them is `&self` or `&mut self` because this is a method, the lifetime of `self` is assigned to all output lifetime parameters.
+
+#### The Static Lifetime
+
+```Rust
+let s: &'static str = "I have a static lifetime.";
+```
+
+#### Generic Type Parameters, Trait Bounds, and Lifetimes Together
+
+```Rust
+use std::fmt::Display;
+
+fn longest_with_an_announcement<'a, T>(x: &'a str, y: &'a str, ann: T) -> &'a str
+    where T: Display
+{
+    println!("Announcement! {}", ann);
+    if x.len() > y.len() {
+        x
+    } else {
+        y
+    }
+}
+```
+
 ## Writing Automated Tests
+
+### How to Write Tests
+
+- Set up needed data or state
+- Run the code you want to test
+- Assert the results are what you expected
+
+```Rust
+cargo new adder --lib
+
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn exploration() {
+        assert_eq!(2 + 2, 4);
+    }
+
+    #[test]
+    fn another() {
+        panic!("Make this test fail");
+    }
+}
+cargo test
+running 2 tests
+test tests::exploration ... ok
+test tests::another ... FAILED
+
+failures:
+
+---- tests::another stdout ----
+thread 'tests::another' panicked at 'Make this test fail', src/lib.rs:10:9
+note: Run with `RUST_BACKTRACE=1` for a backtrace.
+
+failures:
+    tests::another
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+
+error: test failed
+```
 
 ## An I/O Project: Building a Command Line Program
 
