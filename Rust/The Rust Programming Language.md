@@ -138,8 +138,25 @@
       - [Ignoring Some Tests Unless Specifically Requested](#ignoring-some-tests-unless-specifically-requested)
       - [Integration Tests](#integration-tests)
   - [Functional Language Features: Iterators and Closures](#functional-language-features-iterators-and-closures)
+    - [Closueres: Anonymous FUnctions that Can Capture Their Environment](#closueres-anonymous-functions-that-can-capture-their-environment)
+      - [Closure Type Inference and Annotation](#closure-type-inference-and-annotation)
+      - [Storing Closures Using Generic Parameters and the `Fn` Traits](#storing-closures-using-generic-parameters-and-the-fn-traits)
+      - [Capturing the Enviroment with Closures](#capturing-the-enviroment-with-closures)
+    - [Processing a Series of Items with Iterators](#processing-a-series-of-items-with-iterators)
+    - [Comparing Performance: Loop vs. Iterators](#comparing-performance-loop-vs-iterators)
   - [More about Cargo and Crates.io](#more-about-cargo-and-cratesio)
+    - [Release Publish](#release-publish)
+    - [Cargo Workspaces](#cargo-workspaces)
+    - [Installing Binaries from Crates.io](#installing-binaries-from-cratesio)
   - [Smart Pointers](#smart-pointers)
+    - [Using `Box<T>` to Point to Data on the Heap](#using-boxt-to-point-to-data-on-the-heap)
+      - [Usage of `Box<T>`](#usage-of-boxt)
+      - [Enabing Recursive Type with Boxes](#enabing-recursive-type-with-boxes)
+    - [Treating Smart Pointer Like Regular References with the `Deref` Trait](#treating-smart-pointer-like-regular-references-with-the-deref-trait)
+    - [Running Code on Cleanup with the `Drop` Trait](#running-code-on-cleanup-with-the-drop-trait)
+    - [`Rc<T>`, the Reference Counted Smart Pointer](#rct-the-reference-counted-smart-pointer)
+    - [`RefCell<T>` and the Interior Mutability Pattern](#refcellt-and-the-interior-mutability-pattern)
+      - [A Use Case for Interior Mutability: Mock Objects](#a-use-case-for-interior-mutability-mock-objects)
   - [Fearless Concurrency](#fearless-concurrency)
   - [OOP](#oop)
   - [Patterns and Matching](#patterns-and-matching)
@@ -2371,9 +2388,518 @@ fn expensive_test() {
 
 ## Functional Language Features: Iterators and Closures
 
+### Closueres: Anonymous FUnctions that Can Capture Their Environment
+
+- The same as *lambda*s in python.
+
+```Rust
+fn generate_workout(intensity: u32, random_number: u32) {
+    let expensive_closure = |num| {
+        println!("calculating slowly...");
+        thread::sleep(Duration::from_secs(2));
+        num
+    };
+
+    if intensity < 25 {
+        println!(
+            "Today, do {} pushups!",
+            expensive_closure(intensity)
+        );
+        println!(
+            "Next, do {} situps!",
+            expensive_closure(intensity)
+        );
+    } else {
+        if random_number == 3 {
+            println!("Take a break today! Remember to stay hydrated!");
+        } else {
+            println!(
+                "Today, run for {} minutes!",
+                expensive_closure(intensity)
+            );
+        }
+    }
+}
+```
+
+#### Closure Type Inference and Annotation
+
+- Closures don’t require you to annotate the types of the parameters or the return value like `fn` functions do.
+
+- But we can do this annotation explicitly
+
+```Rust
+let expensive_closure = |num: u32| -> u32 {
+    println!("calculating slowly...");
+    thread::sleep(Duration::from_secs(2));
+    num
+};
+
+// a vertical comparison of the syntax for
+// the definition of a function that adds 1 to its parameter
+// and a closure that has the same behavior.
+
+fn  add_one_v1   (x: u32) -> u32 { x + 1 }
+let add_one_v2 = |x: u32| -> u32 { x + 1 };
+let add_one_v3 = |x|             { x + 1 };
+let add_one_v4 = |x|               x + 1  ;
+```
+
+#### Storing Closures Using Generic Parameters and the `Fn` Traits
+
+- All closures implement at least one of the traits: `Fn`, `FnMut`, or `FnOnce`.
+
+- So we can add the closure to a struct and the implement a cache for it.
+
+```Rust
+struct Cacher<T>
+where
+    T: Fn(u32) -> u32,
+{
+    calculation: T,
+    pub value: HashMap<u32, u32>,
+}
+
+impl<T> Cacher<T>
+where
+    T: Fn(u32) -> u32,
+{
+    fn new(calculation: T) -> Cacher<T> {
+        Cacher {
+            calculation,
+            value: HashMap::new(),
+        }
+    }
+
+    fn value(&mut self, arg: u32) -> u32 {
+        // to use or_insert api, the lambda function will be called first
+        // self.value.entry(arg).or_insert((self.calculation)(arg))
+        if let Entry::Vacant(_) = self.value.entry(arg) {
+            self.value.insert(arg, (self.calculation)(arg));
+        }
+        self.value[&arg]
+    }
+}
+
+fn generate_workout(intensity: u32, random_number: u32) {
+    let mut expensive_result = Cacher::new(|num| {
+        println!("calculating slowly...");
+        thread::sleep(Duration::from_secs(2));
+        num + 1
+    });
+
+    if intensity < 25 {
+        println!("Today, do {} pushups!", expensive_result.value(intensity));
+        println!("Next, do {} situps!", expensive_result.value(intensity));
+    } else {
+        if random_number == 3 {
+            println!("Take a break today! Remember to stay hydrated!");
+        } else {
+            println!(
+                "Today, run for {} minutes!",
+                expensive_result.value(intensity)
+            );
+        }
+    }
+}
+```
+
+#### Capturing the Enviroment with Closures
+
+```Rust
+fn main() {
+    let x = 4;
+    let equal_to_x = |z| z == x;
+    let y = 4;
+    assert!(equal_to_x(y));
+}
+
+// -----------------------------
+
+fn main() {
+    let x = 4;
+    fn equal_to_x(z: i32) -> bool { z == x }
+    let y = 4;
+    assert!(equal_to_x(y));
+}
+
+error[E0434]: can't capture dynamic environment in a fn item; use the || { ...
+} closure form instead
+ --> src/main.rs
+  |
+4 |     fn equal_to_x(z: i32) -> bool { z == x }
+  |  
+```
+
+- Closures can capture values from their environment in three ways, which directly map to the three ways a function can take a parameter: taking ownership, borrowing mutably, and borrowing immutably. These are encoded in the three `Fn` traits as follows:
+    - `FnOnce`: consumes the variables it captures from its enclosing scope, known as the *closure’s environment*. To consume the captured variables, the closure must take ownership of these variables and move them into the closure when it is defined. The `Once` part of the name represents the fact that the closure can’t take ownership of the same variables more than once, so it can be called only once.
+    - `FnMut`: can change the environment because it mutably borrows values.
+    - `Fn`: borrows values from the environment immutably.
+
+- If you want to force the closure to take ownership of the values it uses in the environment, you can use the `move` keyword before the parameter list.
+
+### Processing a Series of Items with Iterators
+
+```Rust
+let v1 = vec![1, 2, 3];
+
+// --------------------------
+let v1_iter = v1.iter();
+for val in v1_iter {
+    println!("Got: {}", val);
+}
+
+// --------------------------
+let mut v1_iter = v1.iter();
+
+assert_eq!(v1_iter.next(), Some(&1));
+assert_eq!(v1_iter.next(), Some(&2));
+assert_eq!(v1_iter.next(), Some(&3));
+assert_eq!(v1_iter.next(), None);
+
+// ---------------------------
+let v1_iter = v1.iter();
+let total: i32 = v1_iter.sum(); // ownership passed
+assert_eq!(total, 6);
+
+// ---------------------------
+
+let v1: Vec<i32> = vec![1, 2, 3];
+let v2: Vec<_> = v1.iter().map(|x| x + 1).collect(); // the comsuming(collect) is necessary
+assert_eq!(v2, vec![2, 3, 4]);
+
+
+// ----------------------------
+#[derive(PartialEq, Debug)]
+struct Shoe {
+    size: u32,
+    style: String,
+}
+
+fn shoes_in_my_size(shoes: Vec<Shoe>, shoe_size: u32) -> Vec<Shoe> {
+    shoes.into_iter()
+        .filter(|s| s.size == shoe_size)
+        .collect()
+}
+
+#[test]
+fn filters_by_size() {
+    let shoes = vec![
+        Shoe { size: 10, style: String::from("sneaker") },
+        Shoe { size: 13, style: String::from("sandal") },
+        Shoe { size: 10, style: String::from("boot") },
+    ];
+
+    let in_my_size = shoes_in_my_size(shoes, 10); // ownership passed
+
+    assert_eq!(
+        in_my_size,
+        vec![
+            Shoe { size: 10, style: String::from("sneaker") },
+            Shoe { size: 10, style: String::from("boot") },
+        ]
+    );
+}
+```
+
+### Comparing Performance: Loop vs. Iterators
+
+- Conclusion first: The iterator version is slightly faster.
+
+- The point is this: iterators, although a high-level abstraction, get compiled down to roughly the same code as if you’d written the lower-level code yourself. Iterators are one of Rust’s zero-cost abstractions, by which we mean using the abstraction imposes no additional runtime overhead.
+
+- This is analogous to how Bjarne Stroustrup, the original designer and implementor of C++, defines zero-overhead in “Foundations of C++” (2012):
+
+    > In general, C++ implementations obey the zero-overhead principle: What you don’t use, you don’t pay for. And further: What you do use, you couldn’t hand code any better.
+
 ## More about Cargo and Crates.io
 
+### Release Publish
+
+- First, Distinguishing production and debug, with the optimize level.
+
+```TOML
+[profile.dev]
+opt-level = 0
+
+[profile.release]
+opt-level = 3
+```
+
+- Second, making useful doc commnet: `///` and the markdown.
+    - follow the convention, sections should be list as
+        - `# Examples`
+        - `# Panics`: The scenarios in which the function being documented could panic. Callers of the function who don’t want their programs to panic should make sure they don’t call the function in these situations.
+        - `# Errors`: If the function returns a `Result`, describing the kinds of errors that might occur and what conditions might cause those errors to be returned can be helpful to callers so they can write code to handle the different kinds of errors in different ways.
+        - `# Safety`: If the function is unsafe to call, there should be a section explaining why the function is unsafe and covering the invariants that the function expects callers to uphold.
+    - use `//!` instead of `///` to add doc to items which contains the them.
+
+```Rust
+//! # My Crate
+//!
+//! `my_crate` is a collection of utilities to make performing certain
+//! calculations more convenient.
+// ------------------------------------
+
+/// Adds one to the number given.
+///
+/// # Examples
+///
+/// ```Rust
+/// let arg = 5;
+/// let answer = my_crate::add_one(arg);
+///
+/// assert_eq!(6, answer);
+/// ```
+pub fn add_one(x: i32) -> i32 {
+    x + 1
+}
+```
+
+- Third, using `pub use` to re-export the APIs
+
+- Forth, setting up a crates.io Account:
+    - Before you can publish any crates, you need to create an account on [crates.io](https://crates.io/) and get an API token. To do so, visit the home page at [crates.io](https://crates.io/) and log in via a GitHub account. (The GitHub account is currently a requirement, but the site might support other ways of creating an account in the future.) Once you’re logged in, visit your account settings at [profile](https://crates.io/me/) and retrieve your API key. Then run the cargo login command with your API key, like this: `cargo login *****`
+    - a login info will be stored @ *~/.cargo/credentials*
+
+- Fifth, adding metadata to a new crate
+
+```TOML
+[package]
+name = "********"
+version = "0.1.0"
+authors = ["Your Name <you@example.com>"]
+edition = "2018"
+description = ""
+license = "****"
+```
+
+- Sixth, publish it with : `cargo publish`
+
+- To publish a new version of an existing crate, just change the `[version]` value and re-publish
+
+- To remove versions from crates.io, use `cargo yank --vers a.b.c`
+    - undo it: `cargo yank --vers a.b.c --undo`
+
+### Cargo Workspaces
+
+- A *workspace* is a set of packages that share the same *Cargo.lock*, and output directory.
+
+```bash
+$mkdir add
+$cd add
+$touch Cargo.toml
+
+; ----------Cargo.toml
+[workspace]
+
+members = [
+    "adder",
+    "add-one",
+]
+; --------------------
+
+$cargo new adder
+$cargo new add-one --lib
+
+; ----------tree
+├── Cargo.lock
+├── Cargo.toml
+├── add-one
+│   ├── Cargo.toml
+│   └── src
+│       └── lib.rs
+├── adder
+│   ├── Cargo.toml
+│   └── src
+│       └── main.rs
+└── target
+; --------------
+
+; ---------adder/Cargo.toml
+[dependencies]
+
+add-one = { path = "../add-one" }
+; -------------------------
+```
+
+### Installing Binaries from Crates.io
+
+```Bash
+$ cargo install ripgrep
+Updating registry `https://github.com/rust-lang/crates.io-index`
+ Downloading ripgrep v0.3.2
+ --snip--
+   Compiling ripgrep v0.3.2
+    Finished release [optimized + debuginfo] target(s) in 97.91 secs
+  Installing ~/.cargo/bin/rg
+```
+
 ## Smart Pointers
+
+- A difference between references and smart pointers is that references are pointers that only borrow data; in contrast, in many cases, smart pointers own the data they point to.
+
+### Using `Box<T>` to Point to Data on the Heap
+
+- Boxes don’t have performance overhead, other than storing their data on the heap instead of on the stack. But they don’t have many extra capabilities either. You’ll use them most often in these situations:
+    - When you have a type whose size can’t be known at compile time and you want to use a value of that type in a context that requires an exact size
+    - When you have a large amount of data and you want to transfer ownership but ensure the data won’t be copied when you do so
+    - When you want to own a value and you care only that it’s a type that implements a particular trait rather than being of a specific type
+
+#### Usage of `Box<T>`
+
+```Rust
+fn main() {
+    let b = Box::new(5);
+    println!("b = {}", b);
+}
+```
+
+#### Enabing Recursive Type with Boxes
+
+- *cons list*
+    - A *cons list* is a data structure that comes from Lisp
+    - The `cons` function (short for “construct function”) constructs a new pair from its two arguments, which usually are a single value and another pair. These pairs containing pairs form a list.
+    - The cons function concept has made its way into more general functional programming jargon: “to cons x onto y” informally means to construct a new container instance by putting the element x at the start of this new container, followed by the container y.
+
+```Rust
+enum List {
+    Cons(i32, Box<List>),
+    Nil,
+}
+
+use crate::List::{Cons, Nil};
+
+fn main() {
+    let list = Cons(1,
+        Box::new(Cons(2,
+            Box::new(Cons(3,
+                Box::new(Nil))))));
+}
+```
+
+### Treating Smart Pointer Like Regular References with the `Deref` Trait
+
+- Implementing the `Deref` trait allows you to customize the behavior of the dereference operator, `*` (as opposed to the multiplication or glob operator).
+
+```Rust
+use std::ops::Deref;
+
+struct MyBox<T>(T);
+
+impl<T> MyBox<T> {
+    fn new(x: T) -> MyBox<T> {
+        MyBox(x)
+    }
+}
+
+impl<T> Deref for MyBox<T> {
+    type Target = T;
+
+    fn deref(&self) -> &T {
+        &self.0
+    }
+}
+
+fn main() {
+    let x = 5;
+    let y = MyBox::new(x);
+
+    assert_eq!(5, x);
+    assert_eq!(5, *y);
+}
+```
+
+- The `type Target = T;` syntax defines an associated type for the `Deref` trait to use.
+
+- We fill in the body of the `deref` method with `&self.0` so deref returns a reference to the value we want to access with the `*` operator.
+
+- interacts with mutability: 
+    - Rust does deref coercion when it finds types and trait implementations in three cases:
+        - From &T to &U when T: Deref<Target=U>
+        - From &mut T to &mut U when T: DerefMut<Target=U>
+        - From &mut T to &U when T: Deref<Target=U>
+    - The first two cases are the same except for mutability.
+    - For the third case: Rust will also coerce a mutable reference to an immutable one. But the reverse is not possible.
+
+### Running Code on Cleanup with the `Drop` Trait
+
+```Rust
+struct CustomSmartPointer {
+    data: String,
+}
+
+impl Drop for CustomSmartPointer {
+    fn drop(&mut self) {
+        println!("Dropping CustomSmartPointer with data `{}`!", self.data);
+    }
+}
+
+fn main() {
+    let c = CustomSmartPointer { data: String::from("my stuff") };
+    let d = CustomSmartPointer { data: String::from("other stuff") };
+    println!("CustomSmartPointers created.");
+}
+
+// ---------------------------------
+CustomSmartPointers created.
+Dropping CustomSmartPointer with data `other stuff`!
+Dropping CustomSmartPointer with data `my stuff`!
+```
+
+- Rust doesn’t let you call the Drop trait’s drop method manually; instead you have to call the `std::mem::drop` function provided by the standard library if you want to force a value to be dropped before the end of its scope.
+    - For example, drop a lock.
+
+    ```Rust
+    fn main() {
+    let c = CustomSmartPointer { data: String::from("some data") };
+    println!("CustomSmartPointer created.");
+    drop(c);
+    println!("CustomSmartPointer dropped before the end of main.");
+    }
+    ```
+
+### `Rc<T>`, the Reference Counted Smart Pointer
+
+- To enable multiple ownership, `Rc<T>` is used, which is an abbreviation for *reference counting*.
+    - The `Rc<T>` type keeps track of the number of references to a value which determines whether or not a value is still in use.
+    - If there are zero references to a value, the value can be cleaned up without any references becoming invalid.
+
+```Rust
+enum List {
+    Cons(i32, Rc<List>),
+    Nil,
+}
+
+use crate::List::{Cons, Nil};
+use std::rc::Rc;
+
+fn main() {
+    let a = Rc::new(Cons(5, Rc::new(Cons(10, Rc::new(Nil)))));
+    let b = Cons(3, Rc::clone(&a));
+    let c = Cons(4, Rc::clone(&a));
+}
+```
+
+- The implementation of `Rc::clone` doesn’t make a deep copy of all the data like most types’ implementations of `clone` do.
+    - The call to `Rc::clone` only increments the reference count, which doesn’t take much time.
+    - We could have called `a.clone()`, but just use `Rc::clone` following the convention to make a difference
+
+### `RefCell<T>` and the Interior Mutability Pattern
+
+- *Interior mutability* is a design pattern in Rust that allows you to mutate data even when there are immutable references to that data; normally, this action is disallowed by the borrowing rules.
+    - To mutate data, the pattern uses `unsafe` code inside a data structure to bend Rust’s usual rules that govern mutation and borrowing.
+    - The `unsafe` code involved is then wrapped in a safe API, and the outer type is still immutable.
+- Unlike `Rc<T>`, the `RefCell<T>` type represents single ownership over the data it holds.
+    - With references and `Box<T>`, the borrowing rules’ invariants are enforced at compile time. With `RefCell<T>`, these invariants are enforced at *runtime*.
+    - The advantage of checking the borrowing rules at runtime instead is that certain memory-safe scenarios are then allowed, whereas they are disallowed by the compile-time checks. Static analysis, like the Rust compiler, is inherently conservative.
+    - Similar to `Rc<T>`, `RefCell<T>` is only for use in single-threaded scenarios and will give you a compile-time error if you try using it in a multithreaded context.
+- `Box<T>`, `Rc<T>`, or `RefCell<T>`:
+    - `Rc<T>` enables multiple owners of the same data; `Box<T>` and `RefCell<T>` have single owners.
+    - `Box<T>` allows immutable or mutable borrows checked at compile time; `Rc<T>` allows only immutable borrows checked at compile time; `RefCell<T>` allows immutable or mutable borrows checked at runtime.
+    - Because `RefCell<T>` allows mutable borrows checked at runtime, you can mutate the value inside the `RefCell<T>` even when the `RefCell<T>` is immutable.
+
+#### A Use Case for Interior Mutability: Mock Objects
 
 ## Fearless Concurrency
 
