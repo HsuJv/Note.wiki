@@ -138,7 +138,7 @@
       - [Ignoring Some Tests Unless Specifically Requested](#ignoring-some-tests-unless-specifically-requested)
       - [Integration Tests](#integration-tests)
   - [Functional Language Features: Iterators and Closures](#functional-language-features-iterators-and-closures)
-    - [Closueres: Anonymous FUnctions that Can Capture Their Environment](#closueres-anonymous-functions-that-can-capture-their-environment)
+    - [Closueres: Anonymous Functions that Can Capture Their Environment](#closueres-anonymous-functions-that-can-capture-their-environment)
       - [Closure Type Inference and Annotation](#closure-type-inference-and-annotation)
       - [Storing Closures Using Generic Parameters and the `Fn` Traits](#storing-closures-using-generic-parameters-and-the-fn-traits)
       - [Capturing the Enviroment with Closures](#capturing-the-enviroment-with-closures)
@@ -157,7 +157,11 @@
     - [`Rc<T>`, the Reference Counted Smart Pointer](#rct-the-reference-counted-smart-pointer)
     - [`RefCell<T>` and the Interior Mutability Pattern](#refcellt-and-the-interior-mutability-pattern)
       - [A Use Case for Interior Mutability: Mock Objects](#a-use-case-for-interior-mutability-mock-objects)
+      - [Having Multiple Owners of Mutable Data by `Rc<T>` and `RefCell<T>`](#having-multiple-owners-of-mutable-data-by-rct-and-refcellt)
+    - [Reference Cycles](#reference-cycles)
+      - [Preventing Reference Cycles](#preventing-reference-cycles)
   - [Fearless Concurrency](#fearless-concurrency)
+    - [Using Threads to Run Code Simultaneously](#using-threads-to-run-code-simultaneously)
   - [OOP](#oop)
   - [Patterns and Matching](#patterns-and-matching)
   - [Advanced](#advanced)
@@ -2388,7 +2392,7 @@ fn expensive_test() {
 
 ## Functional Language Features: Iterators and Closures
 
-### Closueres: Anonymous FUnctions that Can Capture Their Environment
+### Closueres: Anonymous Functions that Can Capture Their Environment
 
 - The same as *lambda*s in python.
 
@@ -2901,7 +2905,214 @@ fn main() {
 
 #### A Use Case for Interior Mutability: Mock Objects
 
+- A *test double* is the general programming concept for a type used in place of another type during testing. *Mock objects* are specific types of test doubles that record what happens during a test so you can assert that the correct actions took place.
+
+#### Having Multiple Owners of Mutable Data by `Rc<T>` and `RefCell<T>`
+
+```Rust
+#[derive(Debug)]
+enum List {
+    Cons(Rc<RefCell<i32>>, Rc<List>),
+    Nil,
+}
+
+use crate::List::{Cons, Nil};
+use std::rc::Rc;
+use std::cell::RefCell;
+
+fn main() {
+    let value = Rc::new(RefCell::new(5));
+
+    let a = Rc::new(Cons(Rc::clone(&value), Rc::new(Nil)));
+
+    let b = Cons(Rc::new(RefCell::new(6)), Rc::clone(&a));
+    let c = Cons(Rc::new(RefCell::new(10)), Rc::clone(&a));
+
+    *value.borrow_mut() += 10;
+
+    println!("a after = {:?}", a);
+    println!("b after = {:?}", b);
+    println!("c after = {:?}", c);
+}
+```
+
+### Reference Cycles
+
+- Rust’s memory safety guarantees make it difficult, but not impossible, to accidentally create memory that is never cleaned up (aka *memory leak*).
+
+```Rust
+use std::rc::Rc;
+use std::cell::RefCell;
+use crate::List::{Cons, Nil};
+
+#[derive(Debug)]
+enum List {
+    Cons(i32, RefCell<Rc<List>>),
+    Nil,
+}
+
+impl List {
+    fn tail(&self) -> Option<&RefCell<Rc<List>>> {
+        match self {
+            Cons(_, item) => Some(item),
+            Nil => None,
+        }
+    }
+}
+
+fn main() {
+    let a = Rc::new(Cons(5, RefCell::new(Rc::new(Nil))));
+
+    println!("a initial rc count = {}", Rc::strong_count(&a));
+    println!("a next item = {:?}", a.tail());
+
+    let b = Rc::new(Cons(10, RefCell::new(Rc::clone(&a))));
+
+    println!("a rc count after b creation = {}", Rc::strong_count(&a));
+    println!("b initial rc count = {}", Rc::strong_count(&b));
+    println!("b next item = {:?}", b.tail());
+
+    if let Some(link) = a.tail() {
+        *link.borrow_mut() = Rc::clone(&b);
+    }
+
+    println!("b rc count after changing a = {}", Rc::strong_count(&b));
+    println!("a rc count after changing a = {}", Rc::strong_count(&a));
+
+    // Uncomment the next line to see that we have a cycle;
+    // it will overflow the stack
+    println!("a next item = {:?}", a.tail());
+}
+
+
+// -------------------------------
+a initial rc count = 1
+a next item = Some(RefCell { value: Nil })
+a rc count after b creation = 2
+b initial rc count = 1
+b next item = Some(RefCell { value: Cons(5, RefCell { value: Nil }) })
+b rc count after changing a = 2
+a rc count after changing a = 2
+```
+
+#### Preventing Reference Cycles
+
+- Turning `Rc<T>` into a `Weak<T>`, which is cleaned up with no guarantee that the `weak_count` is zero by calling `Rc::downgrade`.
+
+- Strong references are how you can share ownership of an `Rc<T>` instance. Weak references don’t express an ownership relationship. They won’t cause a reference cycle because any cycle involving some weak references will be broken once the strong reference count of values involved is 0.
+
+- Use `upgrade` on a `Weak<T>` to ensure that the reference not dropped.
+
 ## Fearless Concurrency
+
+- Handling concurrent programming safely and efficiently is another of Rust’s major goals.
+
+### Using Threads to Run Code Simultaneously
+
+- Rust standard library only provides an implementation of 1:1 threading (which means, one operating system thread per one language thread)
+
+- Creating a New Thread with `spawn`
+
+```Rust
+use std::thread;
+use std::time::Duration;
+
+fn main() {
+    thread::spawn(|| {
+        for i in 1..10 {
+            println!("hi number {} from the spawned thread!", i);
+            thread::sleep(Duration::from_millis(1));
+        }
+    });
+
+    for i in 1..5 {
+        println!("hi number {} from the main thread!", i);
+        thread::sleep(Duration::from_millis(1));
+    }
+}
+```
+
+- Waiting Thread with `join`
+
+```Rust
+use std::thread;
+use std::time::Duration;
+
+fn main() {
+    let handle = thread::spawn(|| {
+        for i in 1..10 {
+            println!("hi number {} from the spawned thread!", i);
+            thread::sleep(Duration::from_millis(1));
+        }
+    });
+
+    for i in 1..5 {
+        println!("hi number {} from the main thread!", i);
+        thread::sleep(Duration::from_millis(1));
+    }
+
+    handle.join().unwrap();
+}
+```
+
+- IPC with channel
+
+```Rust
+use std::thread;
+use std::sync::mpsc;
+
+fn main() {
+    let (tx, rx) = mpsc::channel();
+
+    thread::spawn(move || {
+        let val = String::from("hi");
+        tx.send(val).unwrap(); // pass the ownership
+    });
+
+    let received = rx.recv().unwrap();
+    println!("Got: {}", received);
+}
+
+// ----------------------------
+fn main() {
+    let (tx, rx) = mpsc::channel();
+
+    thread::spawn(move || {
+        let vals = vec![
+            String::from("hi"),
+            String::from("from"),
+            String::from("the"),
+            String::from("thread"),
+        ];
+
+        for val in vals {
+            tx.send(val).unwrap();
+            thread::sleep(Duration::from_secs(1));
+        }
+    });
+
+    for received in rx {
+        println!("Got: {}", received);
+    }
+}
+```
+
+- IPC with `Mutex<T>`
+
+```Rust
+use std::sync::Mutex;
+
+fn main() {
+    let m = Mutex::new(5);
+
+    {
+        let mut num = m.lock().unwrap();
+        *num = 6;
+    }
+
+    println!("m = {:?}", m);
+}
+```
 
 ## OOP
 
