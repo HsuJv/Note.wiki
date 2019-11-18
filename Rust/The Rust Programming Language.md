@@ -162,6 +162,7 @@
       - [Preventing Reference Cycles](#preventing-reference-cycles)
   - [Fearless Concurrency](#fearless-concurrency)
     - [Using Threads to Run Code Simultaneously](#using-threads-to-run-code-simultaneously)
+    - [Extensible Concurrency](#extensible-concurrency)
   - [OOP](#oop)
   - [Patterns and Matching](#patterns-and-matching)
   - [Advanced](#advanced)
@@ -3113,6 +3114,44 @@ fn main() {
     println!("m = {:?}", m);
 }
 ```
+
+- `Mutex<T>` cannot be store in a `Rc<T>` and passed to different threads as it is unsafe.
+
+- `Arc<T>` is a type like `Rc<T>` that is safe to use as it is *atomic*.
+
+```Rust
+use std::sync::{Mutex, Arc};
+use std::thread;
+
+fn main() {
+    let counter = Arc::new(Mutex::new(0)); // cannot use Rc here
+    let mut handles = vec![];
+
+    for _ in 0..10 {
+        let counter = Arc::clone(&counter);
+        let handle = thread::spawn(move || {
+            let mut num = counter.lock().unwrap();
+
+            *num += 1;
+        });
+        handles.push(handle);
+    }
+
+    for handle in handles {
+        handle.join().unwrap();
+    }
+
+    println!("Result: {}", *counter.lock().unwrap());
+}
+```
+
+### Extensible Concurrency
+
+- Transfer ownership between threads with `Send`
+    - The `Send` marker trait indicates that ownership of the type implementing `Send` can be transferred between threads.
+    - Almost every Rust type is Send, but there are some exceptions, including `Rc<T>`
+- Access from multiple threads with `Sync`
+    - The `Sync` marker trait indicates that it is safe for the type implementing `Sync` to be referenced from multiple threads.
 
 ## OOP
 
