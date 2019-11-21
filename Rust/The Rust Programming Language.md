@@ -165,13 +165,11 @@
     - [Extensible Concurrency](#extensible-concurrency)
   - [OOP](#oop)
   - [Patterns and Matching](#patterns-and-matching)
-  - [Advanced](#advanced)
-  - [Final Project: Building a Multithreaded Web Server](#final-project-building-a-multithreaded-web-server)
-  - [Appendix](#appendix)
-    - [A-Keywords](#a-keywords)
-    - [B-Operators and Symbols](#b-operators-and-symbols)
-    - [C-Derivable Traits](#c-derivable-traits)
-    - [D-Useful Development Tools](#d-useful-development-tools)
+    - [All the Places Patterns Can Be Used](#all-the-places-patterns-can-be-used)
+- [[no_mangle]](#no_mangle)
+- [[macro_export]](#macro_export)
+- [[derive(HelloMacro)]](#derivehellomacro)
+- [[proc_macro_derive(HelloMacro)]](#proc_macro_derivehellomacro)
 
 <!-- /code_chunk_output -->
 
@@ -3152,14 +3150,396 @@ fn main() {
     - Almost every Rust type is Send, but there are some exceptions, including `Rc<T>`
 - Access from multiple threads with `Sync`
     - The `Sync` marker trait indicates that it is safe for the type implementing `Sync` to be referenced from multiple threads.
+    - If some type `T` have its reference `&T` be `Send`, the `T` should be `Sync`
+    - `Rc<T>` is not `Sync`, `RefCell<T>` and its family `Cell<T>` neither.
+- Types made up of `Send` and `Sync` are also `Send` and `Sync`
+    - do not implement those trait manuallay.
 
 ## OOP
 
+- Object-oriented programs are made up of objects. An object packages both data and the procedures that operate on that data.
+
+- If a language must have inheritance to be an object-oriented language, then Rust is not one. There is no way to define a struct that inherits the parent struct’s fields and method implementations.
+
+- You can share Rust code using default trait method implementations instead.
+    - Trait objects are more like objects in other languages in the sense that they combine data and behavior. But trait objects differ from traditional objects in that we can’t add data to a trait object.
+
+- Object Safety Is Required for Trait Objects
+    - The return type isn’t `Self`.
+    - There are no generic type parameters.
+
 ## Patterns and Matching
+
+### All the Places Patterns Can Be Used
+
+- `if let`
+
+```Rust
+fn main() {
+    let favorite_color: Option<&str> = None;
+    let is_tuesday = false;
+    let age: Result<u8, _> = "34".parse();
+
+    if let Some(color) = favorite_color {
+        println!("Using your favorite color, {}, as the background", color);
+    } else if is_tuesday {
+        println!("Tuesday is green day!");
+    } else if let Ok(age) = age {
+        if age > 30 {
+            println!("Using purple as the background color");
+        } else {
+            println!("Using orange as the background color");
+        }
+    } else {
+        println!("Using blue as the background color");
+    }
+}
+
+- `while let`
+
+```Rust
+let mut stack = Vec::new();
+
+stack.push(1);
+stack.push(2);
+stack.push(3);
+
+while let Some(top) = stack.pop() {
+    println!("{}", top);
+}
+```
+
+### Refutability: Whether a Pattern Might Fail to Match
+
+- Patterns come in two forms: refutable and irrefutable.
+    - Patterns that will match for any possible value passed are *irrefutable*.
+    - Patterns that can fail to match for some possible value are *refutable*.
+
+- Function parameters, `let` statements, and `for` loops can only accept irrefutable patterns, because the program cannot do anything meaningful when values don’t match.
+
+- The `if let` and `while let` expressions only accept refutable patterns, because by definition they’re intended to handle possible failure: the functionality of a conditional is in its ability to perform differently depending on success or failure.
+
+### Pattern Syntax
+
+```Rust
+let x = 1;
+match x {
+    Some(0) => println!("Got 0"),
+    1 | 2 => println!("one or two"),
+    3 => println!("three"),
+    4..=7 => println!("four through seven"),
+    _ => println!("anything"),
+}
+
+// -------------------------------
+struct Point {
+    x: i32,
+    y: i32,
+}
+
+let p = Point { x: 0, y: 7 };
+
+match p {
+    Point { x, y: 0 } => println!("On the x axis at {}", x),
+    Point { x: 0, y } => println!("On the y axis at {}", y),
+    Point { x, y } => println!("On neither axis: ({}, {})", x, y),
+}
+
+// -------------------------------
+let x = 4;
+let y = false;
+
+match x {
+    4 | 5 | 6 if y => println!("yes"),
+    _ => println!("no"),
+}
+
+// -------------------------------
+let numbers = (2, 4, 8, 16, 32);
+
+match numbers {
+    (first, .., last) => {
+        println!("Some numbers: {}, {}", first, last);
+    },
+}
+
+// -------------------------------
+enum Message {
+    Hello { id: i32 },
+}
+
+let msg = Message::Hello { id: 5 };
+
+match msg {
+    Message::Hello { id: id_variable @ 3..=7 } => {
+        println!("Found an id in range: {}", id_variable)
+    },
+    Message::Hello { id: 10..=12 } => {
+        println!("Found an id in another range")
+    },
+    Message::Hello { id } => {
+        println!("Found some other id: {}", id)
+    },
+}
+```
 
 ## Advanced
 
-## Final Project: Building a Multithreaded Web Server
+### Unsafe
+
+- Unsafe Rust exists because, by nature, static analysis is conservative.
+
+- To switch to unsafe Rust, use the `unsafe` keyword and then start a new block that holds the unsafe code. You can take four actions in unsafe Rust, called unsafe superpowers, that you can’t in safe Rust. Those superpowers include the ability to:
+    - Dereference a raw pointer
+    - Call an unsafe function or method
+    - Access or modify a mutable static variable
+    - Implement an unsafe trait
+    - Access fields of `union`s
+
+#### Dereferencing a Raw Pointer
+
+```Rust
+
+let mut num = 5;
+
+let r1 = &num as *const i32;
+let r2 = &mut num as *mut i32;
+
+
+unsafe {
+    println!("r1 is: {}", *r1);
+    println!("r2 is: {}", *r2);
+}
+
+
+let address = 0x012345usize;
+let r3 = address as *const i32;
+let r4 = address as *mut i32;
+
+let slice: &[i32] = unsafe {
+    slice::from_raw_parts_mut(r4, 10000)
+};
+
+extern "C" {
+    fn abs(input: i32) -> i32;
+}
+
+unsafe {
+    println!("Absolute value of -3 according to C: {}", abs(-3));
+}
+
+// on the contrary, extern a c function
+#[no_mangle]
+pub extern "C" fn call_from_c() {
+    println!("Just called a Rust function from C!");
+}
+
+// change a const variable
+static mut COUNTER: u32 = 0;
+
+fn add_to_count(inc: u32) {
+    unsafe {
+        COUNTER += inc;
+    }
+}
+```
+
+- Equivalent Syntax in C language
+
+```C++
+const int num1 = 5;
+int num2 = 5;
+uintptr_t address = 0x012345;
+
+int &r1 = num1;
+int &r2 = num2;
+int r3 = *static_cast<const int*>(address);
+int r4 = *static_cast<int*>(address);
+
+extern int32_t abs(int32_t);
+printf("Absolute value of -3 according to C: %d", abs(-3));
+
+extern "C" {
+    void call_from_c() {
+        printf("Just called a C++ function from C!");
+    }
+}
+
+const int COUNTER = 0;
+
+void add_to_count(uint32_t inc) {
+    int *p = const_cast<int*>(&COUNTER);
+    *p += inc;
+}
+```
+
+### Advanced Types
+
+```Rust
+type Kilometers = i32;
+
+let x: i32 = 5;
+let y: Kilometers = 5;
+
+
+type Thunk = Box<dyn Fn() + Send + 'static>;
+
+let f: Thunk = Box::new(|| println!("hi"));
+
+
+type Result<T> = std::result::Result<T, std::io::Error>;
+pub trait Write {
+    fn write(&mut self, buf: &[u8]) -> Result<usize>;
+    fn flush(&mut self) -> Result<()>;
+
+    fn write_all(&mut self, buf: &[u8]) -> Result<()>;
+    fn write_fmt(&mut self, fmt: Arguments) -> Result<()>;
+}
+```
+
+### Advanced Function and Closures
+
+```Rust
+fn add_one(x: i32) -> i32 {
+    x + 1
+}
+
+fn do_twice(f: fn(i32) -> i32, arg: i32) -> i32 {
+    f(arg) + f(arg)
+}
+
+fn main() {
+    let answer = do_twice(add_one, 5);
+
+    println!("The answer is: {}", answer);
+}
+
+fn returns_closure() -> Box<dyn Fn(i32) -> i32> {
+    Box::new(|x| x + 1)
+}
+```
+
+### Macros
+
+- The term *macro* refers to a family of features in Rust: *declarative* macros with `macro_rules!` and three kinds of procedural macros
+- Three kinds of *procedural macros*:
+    - Custom `#[derive]` macros that specify code added with the `derive` attribute used on structs and enums
+    - Attribute-like macros that define custom attributes usable on any item
+    - Function-like macros that look like function calls but operate on the tokens specified as their argument
+- Difference between Macros and Functions
+    - A function signature must declare the number and type of parameters the function has.
+    - Macros, on the other hand, can take a variable number of parameters
+    - Also, macros are expanded before the compiler interprets the meaning of the code, so a macro can, for example, implement a trait on a given type. A function can’t, because it gets called at runtime and a trait needs to be implemented at compile time.
+    - you must define macros or bring them into scope before you call them in a file, as opposed to functions you can define anywhere and call anywhere.
+
+#### Declarative Macros
+
+- The most widely used form of macros in Rust is *declarative* macros. At their core, declarative macros allow you to write something similar to a Rust `match` expression.
+
+- Definition for `vec!`
+
+```Rust
+
+#[macro_export]
+macro_rules! vec {
+    ( $( $x:expr ),* ) => {
+        {
+            let mut temp_vec = Vec::new();
+            $(
+                temp_vec.push($x);
+            )*
+            temp_vec
+        }
+    };
+}
+```
+
+#### Procedural Macros
+
+- *procedural* macros, which act more like functions (and are a type of procedure). Procedural macros accept some code as an input, operate on that code, and produce some code as an output rather than matching against patterns and replacing the code with other code as declarative macros do.
+
+- The three kinds of procedural macros (custom derive, attribute-like, and function-like) all work in a similar fashion.
+
+- When creating procedural macros, the definitions must reside in their own crate with a special crate type.
+
+- `derive` Macro
+
+```Rust
+use hello_macro::HelloMacro;
+use hello_macro_derive::HelloMacro;
+
+#[derive(HelloMacro)]
+struct Pancakes;
+
+fn main() {
+    Pancakes::hello_macro();
+}
+
+
+// ----- hello_macro.lib
+
+pub trait HelloMacro {
+    fn hello_macro();
+}
+
+// ----- hello_macro_derive.lib
+// Cargo.toml
+[lib]
+proc-macro = true
+
+[dependencies]
+syn = "0.14.4"
+quote = "0.6.3"
+
+// lib.rs
+extern crate proc_macro;
+
+use crate::proc_macro::TokenStream;
+use quote::quote;
+use syn;
+
+#[proc_macro_derive(HelloMacro)]
+pub fn hello_macro_derive(input: TokenStream) -> TokenStream {
+    // Construct a representation of Rust code as a syntax tree
+    // that we can manipulate
+    let ast = syn::parse(input).unwrap();
+
+    // Build the trait implementation
+    impl_hello_macro(&ast)
+}
+
+fn impl_hello_macro(ast: &syn::DeriveInput) -> TokenStream {
+    let name = &ast.ident;
+    let gen = quote! {
+        impl HelloMacro for #name {
+            fn hello_macro() {
+                println!("Hello, Macro! My name is {}", stringify!(#name));
+            }
+        }
+    };
+    gen.into()
+}
+```
+
+- Attribute-like macros
+
+```Rust
+#[route(GET, "/")]
+fn index() {
+
+
+#[proc_macro_attribute]
+pub fn route(attr: TokenStream, item: TokenStream) -> TokenStream {
+```
+
+- Function-like macros
+
+```Rust
+let sql = sql!(SELECT * FROM posts WHERE id=1);
+
+#[proc_macro]
+pub fn sql(input: TokenStream) -> TokenStream {
+```
 
 ## Appendix
 
