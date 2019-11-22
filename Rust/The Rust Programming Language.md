@@ -166,10 +166,21 @@
   - [OOP](#oop)
   - [Patterns and Matching](#patterns-and-matching)
     - [All the Places Patterns Can Be Used](#all-the-places-patterns-can-be-used)
-- [[no_mangle]](#no_mangle)
-- [[macro_export]](#macro_export)
-- [[derive(HelloMacro)]](#derivehellomacro)
-- [[proc_macro_derive(HelloMacro)]](#proc_macro_derivehellomacro)
+    - [Refutability: Whether a Pattern Might Fail to Match](#refutability-whether-a-pattern-might-fail-to-match)
+    - [Pattern Syntax](#pattern-syntax)
+  - [Advanced](#advanced)
+    - [Unsafe](#unsafe)
+      - [Dereferencing a Raw Pointer](#dereferencing-a-raw-pointer)
+    - [Advanced Types](#advanced-types)
+    - [Advanced Function and Closures](#advanced-function-and-closures)
+    - [Macros](#macros)
+      - [Declarative Macros](#declarative-macros)
+      - [Procedural Macros](#procedural-macros)
+  - [Appendix](#appendix)
+    - [A-Keywords](#a-keywords)
+    - [B-Operators and Symbols](#b-operators-and-symbols)
+    - [C-Derivable Traits](#c-derivable-traits)
+    - [D-Useful Development Tools](#d-useful-development-tools)
 
 <!-- /code_chunk_output -->
 
@@ -3194,6 +3205,7 @@ fn main() {
         println!("Using blue as the background color");
     }
 }
+```
 
 - `while let`
 
