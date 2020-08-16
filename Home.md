@@ -29,7 +29,7 @@
     - Environment: Android Studio 2.1.2, SDK 26
 * [The Rules of Git Ignore](GitIgnore)
 * [The Concepts of Software Testing](SoftwareTesting)
-+ [Mathematical Formula in Markdown](Mathematical-Formula-in-Markdown)
+* [Mathematical Formula in Markdown](Mathematical-Formula-in-Markdown)
 
 ## Rust
 
