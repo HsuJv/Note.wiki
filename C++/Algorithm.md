@@ -143,6 +143,12 @@ for j := 2 to n do
 
 ### Asymptotic Notation
 
+* Big O notation `O` : $ f(n) = O(g(n)) $
+    - Defination: there are consts $ c > 0 $ and $ n_0 > 0 $, such then $ 0 \leq f(n) \leq c \cdot g(n) $ for all $ n \geq n_0 $
+    - More intuitive notion: assume that f(n) is non-negative, and is to be bounded above by g(n)
+    - Example: $ 2n^2 = O(n^3) $
+    - Note: it is asymmetric
+
 ## Recurrences
 
 ## Substitution, Master Method

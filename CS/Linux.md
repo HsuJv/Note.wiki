@@ -37,6 +37,8 @@
     1. [Try to use swap more](#try-to-use-swap-more)
 7. [Videos](#videos)
 8. [Archives](#archives)
+9. [Shell](#shell)
+    1. [String](#string)
 
 <!-- /code_chunk_output -->
 
@@ -397,3 +399,14 @@ Swap:           9G        14M         9G
 + Extracting special file:
     + Confirm the path to the file: `tar tzvf ~/../backup/my_backup@2020-07+05.tgz | grep commented`
     + Extracting: `tar xzvf ~/../backup/my_backup@2020-07+05.tgz /home/jiaxu/fstack/commented`
+
+# Shell
+
+## String
+
+```plain
+#*_：     从左边开始，去第一个符号“_”左边的所有字符                                        *代表要删除的字符
+% _*：   从右边开始，去掉第一个符号“_”右边的所有字符
+##*_：   从右边开始，去掉第一个符号“_”左边的所有字符
+%%_*： 从左边开始，去掉第一个符号“_”右边的所有字符
+```
