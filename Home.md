@@ -24,6 +24,10 @@
 * [Computer communication and network 2ed](Network)
 * [Linux Misc](Linux)
 
+## English
+
+* [English Study Notes](English-Study-Notes)
+
 ## Miscellaneous
 
 * [Developing Android Applications with Java (Niit courses)](Android)
@@ -37,7 +41,3 @@
 * [The Rust Programming Language](The-Rust-Programming-Language)
 * [Tokio -- a concurrency frame](Tokio)
 * [Rust Mist](Rust)
-
-## English
-
-* [English Study Notes](English-Study-Notes)
