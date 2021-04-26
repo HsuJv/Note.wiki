@@ -15,6 +15,7 @@
 * [C Traps and Pitfalls](C-Traps-and-Pitfalls)
 * [C++ Primer Plus (5th Edition)](C++-primer-plus)
 * [C语言深度剖析](Deep-analysis-in-C)
+* [C Notes](C)
 * [Gcc内联汇编](Gcc-Inline-Asm)
 
 ## Computer Science
@@ -36,3 +37,7 @@
 * [The Rust Programming Language](The-Rust-Programming-Language)
 * [Tokio -- a concurrency frame](Tokio)
 * [Rust Mist](Rust)
+
+## English
+
+* [English Study Notes](English-Study-Notes)
