@@ -15,6 +15,9 @@
       - [Under casual](#under-casual)
       - [Other words](#other-words)
     - [Fat Club](#fat-club)
+    - [Cooking & Recipes](#cooking-recipes)
+    - [Manners](#manners)
+    - [Popular Games](#popular-games)
     - [Miscellaneous](#miscellaneous)
   + [Slang](#slang)
   + [Common phrase](#common-phrase)
@@ -165,6 +168,83 @@
 * Stir fry 大火炒
 * Steering 方向盘
 
+### Manners
+
+* not much = nothing much 没什么事
+* Slurp (吃东西发出)啧啧声
+* Smack 海洛因；打巴掌
+* Friendliness
+* Don't be bossy
+* Don't challenge other's bottom line
+* Swearing 咒骂；发誓；说脏话
+* Litter 乱扔垃圾
+* Etiquette /'etɪket/ 礼仪
+* Hierarchy /'haɪə.rɑː(r)ki/ 层次体系；统治集团；等级制度
+
+### Popular Games
+
+* Poker
+  + A game played using a deck of cards where players try to win as many chips (round pieces of plastic) as  they can
+* Mahjong
+  + Requires four people to play together with a set of smail and green blocks inscribed(刻，写) with Chinese characters & symbols.
+* Killer/Wolf
+  + A large group of people can play this game together and act in different roles to try and discover the murderer(s)
+* Twister
+  + A large coloured mat is used to play this game and players must put their hands and/or feet on these colours & avoid falling over
+* Jenga
+  + Players must remove a block from the tower one at a time and avoid causing the tower to topple(倾倒) over
+* Scrabble
+  + To put letter tiles onto a board to make words. The longer the word, the more points you get.
+* Sudoku
+  + Fill in the missing numbers within a grid so that each row and column has number 1 to 9
+* Wordsearch
+  + Find certain words within a grid of random letters. Once you find a word, you circle them.
+* Spot the difference 
+  + Look at two similar pictures and try to find things that are not the same in the pictures.
+* Solitaire
+  + A card game played by one person. The object is to separate the cards into their four different suits in the correct order from Ace to King.
+* Javelin /'dʒæv(ə)lɪn/ 标枪
+* Shot put (掷)铅球
+* Pole vault 撑杆跳高
+* Hammer throw (掷)链球
+* Long Jump 跳远
+* Hurdles 障碍，疏离 n；跳栏，跨栏，突破(难关) v
+* Synchronised Swimming 花样游泳
+* Equestrian /ɪ'kwestriən/ 骑手，马术，马戏演员 n；马术的 adj
+* Monopoly 大富翁(桌游)
+* International Chess
+* Xiang Qi
+* Draughts 国际跳棋
+* Go/Reversi 围棋，黑白棋
+* Chinese Checkers 跳棋
+* Bedroom/Kinky
+
+### Characters & Personality
+
+* Confident
+* Detailed 细致的
+* Inquisitive /ɪn'kwɪzətɪv/ 好学的，好奇的
+* Trust Worthy
+* Handsome/Beautiful
+* Timid 胆小的，羞怯的
+* Punctaul /'pʌŋktʃuəl/ 准时的，守时的
+* Intelligent
+* Artistic 艺术的，有艺术天赋的
+* Athletic 体育运动的，运动员的，健壮的
+* Platonic /plə'tɒnɪk/ 纯友谊的，柏拉图式的
+* Ambitious 有野心的，有抱负的
+* Graphic design 平面设计
+* Cologne /kə'ləʊn/ 古龙水
+* Perfume
+* Elegant
+* Medium height
+* Reliable
+* Passionate
+* Extroverted 外向的
+* Introverted 内向的
+
+### Travel & Holidays
+
 ### Miscellaneous
 
 * Envy /'envi/ 嫉妒，羡慕
@@ -185,12 +265,13 @@
   + Tom and his colleagues usually go down to the pub three times a week and *binge drink* until the early hours of the morning
 * Greasy spoon - a cheap and cheerful restaurant that serves fast food
   + I'm starving! I really fancy going down to the *greasy spoon* for a hamburger, steak (牛排) and chips!
-* Scoff down - eat something very quickly
+* Scoff down / Wolf down - eat something very quickly
   + Mike didn't have much time to finish his food so he *scoffed down* his meal in under 2 min.
 * Binge Watch - be glued to a TV show for an extended period of time in one sitting
   + Sarah bought the 'Game of Thrones (权力)' seasons one to eight on DVD and *binge watched* the whole thing in three nights
 * Fat chance - something very unlikely to happen
   + Having messed up the project, there's *fat chance* that Jack will get a promotion now.
+* Get a room - Don't be over-intimate in the public 
 
 ## Common phrase
 
@@ -211,3 +292,9 @@
 * First you need to register a new account
 * Put the car in 'Park'
 * First..., Next..., Then..., Finally....
+* Their family is very well off 他们家很富裕
+* Her personality is somewhat reserved 她性格有些内向、矜持
+* Common interests makes a good friendship
+* You can share your secrets and personal things with each other
+* Her voice is soft and nice
+* We were teammates, and we worked together for a long time and got to know each other.
