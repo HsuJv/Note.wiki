@@ -245,6 +245,37 @@
 
 ### Travel & Holidays
 
+* Trunk = Boot（u.k.） 树干；后备箱；行李箱
+* Traveling light
+* I've got a layover in Seoul 我在首尔转机
+* Non-stop = direct flight
+* Connecting flight （转机后的）衔接航班
+* Layover 中途停留
+* Jet lag 因时差不适而出现的综合症
+* Blizzard 【气】暴风雪
+* Immigration officer 入境事务员；移民局官员
+* Customs officer 海关人员
+* Tax 税
+* Liquor /'lɪkə(r)/ 白酒，烈酒；溶液
+* Cigar 雪茄
+* Cigarette 香烟
+* Check-in 登记，报道
+* Boarding pass 登机证
+* Baggage claim number
+* Overweight
+* Window
+* Aisle /aɪl/ 过道，走道
+* 2nd class = economy
+* 1st class = business
+* Bumped up 提高，增强，（飞机）升舱
+* Bump (off)
+  + Bumping can happen voluntarily or involuntarily. In voluntary bumping, a passenger may see that the flight is full or overbooked and ask to be bumped or to have his or her name put on the bumping list. If a passenger is voluntarily bumped, the airline will typically be offering a voucher for a predefined amount, such as $300.
+* Reservation
+* Overbooked
+* Ring road 环线；绕路
+* Suitcase 栏杆箱
+* Valet 泊车员，仆从 n； 服侍 v
+
 ### Miscellaneous
 
 * Envy /'envi/ 嫉妒，羡慕
@@ -298,3 +329,8 @@
 * You can share your secrets and personal things with each other
 * Her voice is soft and nice
 * We were teammates, and we worked together for a long time and got to know each other.
+* The flight was overbooked
+* I was bumpped cuz there were too many people
+* I'm travelling light today so I've got no bags to check
+* I have a non-stop flight today
+* Anything to declare?
