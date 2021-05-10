@@ -22,6 +22,7 @@
 * [Computer Systems A Programmer's perspective 3ed](CSAPP)
 * [Computer communication and network 2ed](Network)
 * [Linux Misc](Linux)
+* [Modern Operating systems](Modern-Operating-systems)
 
 ## Miscellaneous
 
