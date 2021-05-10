@@ -181,6 +181,106 @@
 * Etiquette /'etɪket/ 礼仪
 * Hierarchy /'haɪə.rɑː(r)ki/ 层次体系；统治集团；等级制度
 
+### Figures, punctuation marks, signs & symbols
+
+* Currency
+  + Dollar
+  + Yuan
+  + Yen
+  + Euro
+  + Pound
+
+* Mathematical 
+  + Plus/Add
+  + Minus/Subtract
+  + Multiplication/Times by
+  + Divided by
+  + Square of
+  + Square root of
+  + Pi
+  + X to the power of n
+  + Equals to
+  + Does not equal to
+  + very nearly equals to
+  + Approximately
+  + Less than
+  + Greater than
+  + Less of equal to
+  + greater or equal to
+* Fonts
+  + Subscript 1
+  + Superscript 2
+  + Star/Asterisk
+* Emojis
+  + Smiley face
+  + Sad fase
+* Punctuation marks
+  + Sentence, Full stop, Period .
+  + Comma , 
+  + Colon :
+  + Semi-colon ; 
+  + Single speech marks ''
+  + Double Speech marks, Quotation marks ""
+  + Exclamation mark !
+  + Question mark ?
+  + Brackets/Parentheses ()
+  + Sequared brackets []
+  + Curly brackets {}
+  + Backslash /
+  + Forwardslash \
+  + At sign @
+  + And sign/Ampersand &
+  + Number/Pound Sign/Hashtag #
+  + Dash/Hypen -
+  + Underscore _
+
+### At the office
+
+* Job-Related works
+  + Company/Corporation/Oraganisation
+  + Sales
+  + International/Multi-national
+  + Marketing
+  + 9 to 5 job
+  + (ir)Regular working hours
+  + Flexible working hours
+  + Manager/Head of Department
+  + Human Resources (HR)
+  + On-call
+  + Office workers
+  + Employee staff
+  + Factory/Manufacturing plant
+  + Finance
+  + Secretary
+* What do I do in my job
+  + I'm responsible for ... (doing)
+  + I'm in charge of ... (doing)
+  + My job involves ... (doing)
+  + It's up to me to ... (do)
+
+### Rules
+
+* Postive
+  + Must
+  + Have to
+  + Ought to
+  + Should
+  + Need to
+  + Are/is to
+* Negative
+  + Cann't
+  + Mustn't
+  + Ought not to
+  + Aren't allowed to
+* Half-half
+  + Don't need to
+  + Needn't
+  + Dont't have to
+* Question
+  + Can I ...
+  + May/ Could I ...
+  + Am I allowed to ....
+
 ### Popular Games
 
 * Poker
@@ -334,3 +434,4 @@
 * I'm travelling light today so I've got no bags to check
 * I have a non-stop flight today
 * Anything to declare?
+* It's a huge multi-national corporation based in America.
