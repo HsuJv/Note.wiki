@@ -15,6 +15,7 @@
 * [C Traps and Pitfalls](C-Traps-and-Pitfalls)
 * [C++ Primer Plus (5th Edition)](C++-primer-plus)
 * [C语言深度剖析](Deep-analysis-in-C)
+* [C Notes](C)
 * [Gcc内联汇编](Gcc-Inline-Asm)
 
 ## Computer Science
@@ -23,6 +24,10 @@
 * [Computer communication and network 2ed](Network)
 * [Linux Misc](Linux)
 * [Modern Operating systems](Modern-Operating-systems)
+
+## English
+
+* [English Study Notes](English-Study-Notes)
 
 ## Miscellaneous
 
