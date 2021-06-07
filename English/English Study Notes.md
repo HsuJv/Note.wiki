@@ -5,7 +5,7 @@
 <!-- code_chunk_output -->
 
 * [Study English](#study-english)
-  + [Vocabulary](#vocabulary)
+  + [Notes](#notes)
     - [Fashion in the workspace](#fashion-in-the-workspace)
       - [Jobs with uniforms](#jobs-with-uniforms)
       - [Jobs with formal dress codes](#jobs-with-formal-dress-codes)
@@ -17,14 +17,20 @@
     - [Fat Club](#fat-club)
     - [Cooking & Recipes](#cooking-recipes)
     - [Manners](#manners)
+    - [Figures, punctuation marks, signs & symbols](#figures-punctuation-marks-signs-symbols)
+    - [At the office](#at-the-office)
+    - [Rules](#rules)
     - [Popular Games](#popular-games)
+    - [Characters & Personality](#characters-personality)
+    - [Travel & Holidays](#travel-holidays)
+    - [Steretypes](#steretypes)
     - [Miscellaneous](#miscellaneous)
   + [Slang](#slang)
   + [Common phrase](#common-phrase)
 
 <!-- /code_chunk_output -->
 
-## Vocabulary
+## Class Notes
 
 ### Fashion in the workspace
 
@@ -375,6 +381,66 @@
 * Ring road 环线；绕路
 * Suitcase 栏杆箱
 * Valet 泊车员，仆从 n； 服侍 v
+
+### Stereotypes
+
+* A stereotypes is a generalisation of a particular group of people i.e. applying some kind of belief or idea about everyone belonging in this group
+  + All Americans own a gun
+  + All British people eat fish and chips
+* Negative Stereotypes vs Racism
+  + With negative stereotyping, there is usually vary little or no ill-feeling towards that group of people, where as, if you were racist, you would feel hatred and aggression towards these groups of people and your behaviour towards them would be to treat them unfairly and with huge disrespect.
+* Generalisation 概括，一般化
+* Punctual 准时，守时
+* Tolerant /ˈtɒlərənt/ 宽容
+* Sophisticated /səˈfɪstɪˌkeɪtɪd/ 见多识广的，老练的；复杂巧妙的
+* Hospitable /ˈhɑspɪtəb(ə)l/ 好客的，热情友好的，殷勤的；（植物生长条件）合适的
+* Ignorant /'ɪɡnərənt/ 不了解的，无知的，愚昧的
+* Nationalistic 国家主义，民族主义
+* Sociable
+* Romantic
+* Respectful
+* Hard-working
+* Emotional
+* Outgoing
+* Well-dressed
+* Humorous
+* Lazy
+* Talkative
+* Serious
+* Quiet
+* Formal
+* Aggressive
+* Polite
+* Rude
+* Arrogant /'ærəɡənt/ 傲慢的，自大的
+* Casual
+
+### What have you done
+
+* I've been doing
+* I've done
+* I had
+* Bark （狗）叫；树皮
+* Pandemic 疫情
+* Quarantine 检疫，隔离，隔离区
+* Lockdown 封锁，戒严
+* You cannot go offline.
+* Work at/from(preferred) home
+
+### Then & Now
+
+* I used to swim a lot
+* People used to work harder
+* Before people used to record everything on paper
+* Obsolescence /ˌɒbsəˈles(ə)ns/ 淘汰；过时；陈旧
+* Soviet Union 苏联
+* VHS tape 家用录像带
+* Planned obsolescence 计划性淘汰
+* Binary
+* Octal
+* Decimal
+* Duodecimal 十二进制
+* Heximal
 
 ### Miscellaneous
 
