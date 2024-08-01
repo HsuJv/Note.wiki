@@ -1,0 +1,16 @@
+$xml = "<MobileConnect><Port>4433</Port><WindowsAuthUI>false</WindowsAuthUI></MobileConnect>"
+$sourceXml=New-Object System.Xml.XmlDocument
+$sourceXml.LoadXml($xml)
+Add-VpnConnection -Name UTM2 -ServerAddress 58.247.44.106 -SplitTunneling $True -PluginApplicationID SonicWALL.MobileConnect_cw5n1h2txyewy -CustomConfiguration $sourceXml
+
+
+$xml = "<MobileConnect><Port>4433</Port><WindowsAuthUI>false</WindowsAuthUI></MobileConnect>"
+$sourceXml=New-Object System.Xml.XmlDocument
+$sourceXml.LoadXml($xml)
+Add-VpnConnection -Name SNWL_SH -ServerAddress shanghai.sonicwall.com -SplitTunneling $True -PluginApplicationID SonicWALL.MobileConnect_cw5n1h2txyewy -CustomConfiguration $sourceXml
+
+
+$xml = "<MobileConnect><Port>4433</Port><WindowsAuthUI>false</WindowsAuthUI></MobileConnect>"
+$sourceXml=New-Object System.Xml.XmlDocument
+$sourceXml.LoadXml($xml)
+Add-VpnConnection -Name tz670 -ServerAddress 10.103.14.165 -SplitTunneling $True -PluginApplicationID SonicWALL.MobileConnect_cw5n1h2txyewy -CustomConfiguration $sourceXml

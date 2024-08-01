@@ -5,7 +5,7 @@
 <!-- code_chunk_output -->
 
 * [Study English](#study-english)
-  + [Notes](#notes)
+  + [Class Notes](#class-notes)
     - [Fashion in the workspace](#fashion-in-the-workspace)
       - [Jobs with uniforms](#jobs-with-uniforms)
       - [Jobs with formal dress codes](#jobs-with-formal-dress-codes)
@@ -23,7 +23,12 @@
     - [Popular Games](#popular-games)
     - [Characters & Personality](#characters-personality)
     - [Travel & Holidays](#travel-holidays)
-    - [Steretypes](#steretypes)
+    - [Stereotypes](#stereotypes)
+    - [What have you done](#what-have-you-done)
+    - [Then & Now](#then-now)
+    - [Points of View](#points-of-view)
+    - [Answering Question](#answering-question)
+    - [Consequences](#consequences)
     - [Miscellaneous](#miscellaneous)
   + [Slang](#slang)
   + [Common phrase](#common-phrase)
@@ -441,6 +446,109 @@
 * Decimal
 * Duodecimal 十二进制
 * Heximal
+
+### Points of View
+
+* POV -- the abbreviation of Points of View.
+* Positive:
+    - In my onpinion
+    - From my POV
+    - I think that / I believe that / I feel that
+    - My thoughts are
+* Negative:
+    - I'm afraid that
+    - I disagree
+    - I don't think so
+    - It's too extreme / radical
+* radical /ˈrædɪkl/ 激进
+* controversial 有争议的
+* vagan 素食主义者
+* methane 甲烷
+* celebrities 名人
+* pollutant 污染物
+* convincing 令人信服
+
+### Answering Question
+
+* mustang /'mʌstæŋ/ 野马 an American feral horse which is typically small and lightly built.
+* state-owned companies 国企
+* synonyms /'sɪnənɪm/ 同义词
+* Antonyms /'æntənɪm/ opposites 反义词
+* realistic 现实
+* overemphasized 过分强调
+* horror / terror 恐怖
+* open-ended 开放式
+* avoid，avoidance
+* vague 模糊的
+* in time = early enough; not late
+* on time = punctually; according to the schedule
+
+### Consequences
+
+* Consequence 后果，结论
+* sink 沉，水槽 (sink leaks)
+* Injured 受伤
+* Couch = sofa
+* Concert 音乐会
+* 0 conditional: If I miss the 8:30 bus, I'm late for work
+    - Talk about the facts or things that are normally true
+        - If water reaches 100 degree Celsius, it boils
+* 1st conditional: If he eats too much junk food, he will become fat
+    - Talk about consequences of future events that is likely to happen
+        - If Sue practices speaking English everyday, she will become fluent quickly
+* 2nd conditional: If I were rich, I would travel around the world
+    - Talk about consequences of an imaginary situation in the future which could happen but may be unlikely
+    - Talk about something we want to happen now but is impossible
+        - If I went to the concert, I would have a great time
+* 3rd conditional: If I had studied harder, I would have passed the exam
+    - Express a feeling of regret
+    - Talk about consequences of an imaginary situation that is unreal & impossible to happen
+        - If I hadn't played football yesterday, I wouldn't have gotten injured.
+* I'll be punished by my teacher
+* I'll quit my job
+
+### Crime
+
+* Police tape 警戒带
+* Jail / Prison
+* Mugshot - a photograph of a person's face made for an official purpose, especially police records.
+* Finger print 指纹
+* criminal 罪犯
+* Laws in a contry exist to discourage people from doing wrong.
+* arrest 逮捕
+* Monetary 货币
+* Ways in which criminals are punished:
+    - Monetary fine 罚款
+    - Community service
+    - Prison sentence
+    - Re-education camps
+    - Public flogging 公开鞭刑
+    - Capital punishment / death penalty 死刑
++ Robbery - using the threat of violence to steal
++ Bribery & Corruption - the offer and acceptance of money for favours (行贿&受贿)
++ Pickpocketing - stealing a person's belongings from their bag or packet
++ Burglary - secretly breaking into someone's property with the intention to steal
++ Kidnapping & Ransom(赎金) - holding a person against their will and demanding favours for their release
++ Shoplifting - stealing from a shop
++ Smuggling / Trafficking - The illegal movemont of goods from one country to another
++ Vandalism /ˈvændəˌlɪz(ə)m/ 蓄意破坏 - Intentional damage of other people's property
++ Manslaughter /ˈmænˌslɔːtə(r)/ 过失杀人
++ Fraud /frɔːd/ 诈骗
++ Blackmail 勒索
++ Speeding 超速
++ Forensic /fəˈrensɪk/ experts 法医
++ Patrol /pəˈtrəʊl/ 巡逻
++ Police constables / beat cops - patrolling the streets and respond to emergencies
++ Helmet 头盔
++ Truncheon /'trʌntʃ(ə)n/ / Baton 警棍
++ Hand gun / Pistol /'pɪst(ə)l/
++ CS Spray / Tear gas
++ Handcuffs 手铐
++ Breathalyzer 呼吸测试仪
++ Rifle /'raɪf(ə)l/ 来复枪，步枪
++ Taser gun
++ Badge /bædʒ/ 标记，徽章
++ ID Badge 身份证
 
 ### Miscellaneous
 

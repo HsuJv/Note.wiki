@@ -1,0 +1,8 @@
+[7/18/19 5:24 PM] Cavin (Xiaosen) Wang
+    在64位上编32位的可以在命令前面加 linux32 make -f xxxx
+​[7/18/19 5:25 PM] Cavin (Xiaosen) Wang
+    不加的话，会通过uname 来推测当前机器的架构，如果编32位需要export
+​[7/18/19 5:25 PM] Cavin (Xiaosen) Wang
+    export ARCH=i686
+​[7/18/19 5:26 PM] Cavin (Xiaosen) Wang
+    64  --> export ARCH=x86_64

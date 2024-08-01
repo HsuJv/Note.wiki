@@ -42,3 +42,7 @@
 * [The Rust Programming Language](The-Rust-Programming-Language)
 * [Tokio -- a concurrency frame](Tokio)
 * [Rust Mist](Rust)
+
+## Music
+
+* [Music Theory](Music-Theory)
