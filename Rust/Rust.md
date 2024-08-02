@@ -1,23 +1,8 @@
 # Rust Notes
 
-## Content
+# Work with strings
 
-<!-- @import "[TOC]" {cmd="toc" depthFrom=1 depthTo=6 orderedList=false} -->
-
-<!-- code_chunk_output -->
-
-- [Rust Notes](#rust-notes)
-  - [Content](#content)
-  - [Work with strings](#work-with-strings)
-    - [Transposition](#transposition)
-    - [Formatted Strings](#formatted-strings)
-  - [Auto Fix](#auto-fix)
-
-<!-- /code_chunk_output -->
-
-## Work with strings
-
-### Transposition
+## Transposition
 
 ```plain
 &str    -> String  | String::from(s) or s.to_string() or s.to_owned()
@@ -38,7 +23,7 @@ Vec<u8> -> &[u8]   | String::from_utf8(s).unwrap(), but don't**
 ** handle the error properly instead
 ```
 
-### Formatted Strings
+## Formatted Strings
 
 ```Rust
 macro_rules! comment_fmt {
@@ -48,6 +33,6 @@ macro_rules! comment_fmt {
 }
 ```
 
-## Auto Fix
+# Auto Fix
 
 - `cargo clippy --fix -Z unstable-options --allow-dirty`

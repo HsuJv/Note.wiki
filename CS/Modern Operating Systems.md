@@ -2,19 +2,8 @@
 
 * This is the reading note to the book ***MODERN OPERATING SYSTEMS* 4th**, written by Andrew S. Tanenbaum, Herbert Bos
 
-## Content
 
-<!-- @import "[TOC]" {cmd="toc" depthFrom=1 depthTo=6 orderedList=false} -->
-
-<!-- code_chunk_output -->
-
-- [Modern Operation System](#modern-operation-system)
-  - [Content](#content)
-  - [Introduction](#introduction)
-
-<!-- /code_chunk_output -->
-
-## Introduction
+# Introduction
 
 * Operating system is a layer of software whose job is to provide a unified model of the computer and to handle managing all the resources
 * Appearances can be deceiving:

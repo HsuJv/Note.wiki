@@ -1,26 +1,12 @@
 # Gcc Inline Asm
 
-## Content
-
-<!-- @import "[TOC]" {cmd="toc" depthFrom=1 depthTo=6 orderedList=false} -->
-
-<!-- code_chunk_output -->
-
-- [Gcc Inline Asm](#gcc-inline-asm)
-  - [Content](#content)
-  - [Overview](#overview)
-  - [Inline Assembly Expression](#inline-assembly-expression)
-  - [Constraints and Decorations](#constraints-and-decorations)
-
-<!-- /code_chunk_output -->
-
-## Overview
+# Overview
 
 - In many senses that we are developing some system or kernel modules, the high-level programming language cannot take the place of assembly. But on the other hand, it's hard for us to give up the advance and the convenience of the high-level programming language.
 - Thus we need a solution to combine the C (or any other high-level programming language) with assembly. And the GCC inline ASM mechanism do this work helpfully.
 - GCC has provided keywords to combine inline assembly statements. For example `#define nop() __asm__ __volatile__ ("nop \n\t")`
 
-## Inline Assembly Expression
+# Inline Assembly Expression
 
 - Inline assembly in GNU C consists of four components, split by `:`
     - `instruction:output:input:clobbered register`
@@ -32,7 +18,7 @@
         - memory: if the constructions have modified the memory, `"memory"` should be declaimed to trigger a write-through
         - flags: use `"cc"` if the rflags register has changed.
 
-## Constraints and Decorations
+# Constraints and Decorations
 
 - Every expression of input and output should specify their constraints. Constraint can be subdivided into register constraints, memory constraints, and immediate constraints
     - register constraints: the carrier of the expression is a register. This register can be specified explicitly or be assigned by the compiler.

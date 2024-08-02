@@ -1,17 +1,17 @@
 # Markdown中使用数学公式
 
-## 行内与独行
+# 行内与独行
 
 * 行内公式：将公式插入到本行内，符号： `$公式内容$` ，如： `$xyz$` 
 * 独行公式：将公式插入到新的一行内，并且居中，符号： `$$公式内容$$` ，如： `$$xyz$$` 
 
-## 上标、下标与组合
+# 上标、下标与组合
 
 * 上标符号，符号： `^` ，如： `$x^4$` : $x^4$ 
 * 下标符号，符号： `_` ，如： `$x_1$` : $x_1$ 
 * 组合符号，符号： `{}` ，如： `${16}_{8}O{2+}_{2}$` : ${16}_{8}O{2+}_{2}$ 
 
-## 字体与格式
+# 字体与格式
 
 * 字体控制，符号： `\displaystyle` ，如： `$\displaystyle\frac{x+y}{y+z}$` : $\displaystyle\frac{x+y}{y+z}$ 
 * 下划线符号，符号： `\underline` ，如： `$\underline{x+y}$` : $\underline{x+y}$ 
@@ -19,12 +19,12 @@
 * 下大括号，符号： `\underbrace{算式}` ，如： `$a+\underbrace{b+c}_{1. 0}+d$` : $a+\underbrace{b+c}_{1. 0}+d$ 
 * 上位符号，符号： `\stacrel{上位符号}{基位符号}` ，如： `$\vec{x}\stackrel{\mathrm{def}}{=}{x_1, \dots, x_n}$` : $\vec{x}\stackrel{\mathrm{def}}{=}{x_1, \dots, x_n}$ 
 
-## 占位符
+# 占位符
 
 * 两个quad空格，符号： `\qquad` ，如： `$x \qquad y$` : $x \qquad y$ 
 * quad空格，符号： `\quad` ，如： `$x \quad y$` : $x \quad y$ 
 
-## 定界符与组合
+# 定界符与组合
 
 * 括号，符号： `()`  `\big(\big)`  `\Big(\Big)`  `\bigg(\bigg)`  `\Bigg(\Bigg)` ，如： `$()\big(\big) \Big(\Big) \bigg(\bigg) \Bigg(\Bigg)$` : $()\big(\big) \Big(\Big) \bigg(\bigg) \Bigg(\Bigg)$ 
 * 中括号，符号： `[]` ，如： `$[x+y]$` : $[x+y]$ 
@@ -33,7 +33,7 @@
 * 组合公式，符号： `{上位公式 \choose 下位公式}` ，如： `${n+1 \choose k}={n \choose k}+{n \choose k-1}$` : ${n+1 \choose k}={n \choose k}+{n \choose k-1}$ 
 * 求合公式，符号： `{上位公式 \atop 下位公式}` ，如： `$\sum_{k_0, k_1, \ldots>0 \atop k_0+k_1+\cdots=n}A_{k_0}A_{k_1}\cdots$` : $\sum_{k_0, k_1, \ldots>0 \atop k_0+k_1+\cdots=n}A_{k_0}A_{k_1}\cdots$ 
 
-## 四则运算
+# 四则运算
 
 * 加法运算，符号： `+` ，如： `$x+y=z$` : $x+y=z$ 
 * 减法运算，符号： `-` ，如： `$x-y=z$` : $x-y=z$ 
@@ -48,7 +48,7 @@
 * 分式表示，符号： `{分子} \voer {分母}` ，如： `${x+y} \over {y+z}$` : ${x+y} \over {y+z}$ 
 * 绝对值表示，符号： `||` ，如： `$|x+y|$` : $|x+y|$ 
 
-## 高级运算
+# 高级运算
 
 * 平均数运算，符号： `\overline{算式}` ，如： `$\overline{xyz}$` : $\overline{xyz}$ 
 * 开二次方运算，符号： `\sqrt` ，如： `$\sqrt x$` : $\sqrt x$ 
@@ -63,7 +63,7 @@
 * 微分运算，符号： `\partial` ，如： `$\frac{\partial x}{\partial y}$` : $\frac{\partial x}{\partial y}$ 
 * 矩阵表示，符号： `\begin{matrix} \end{matrix}` ，如： `$\left[ \begin{matrix} 1&2&\cdots&4&5&6&\cdots&8\\\vdots&\vdots&\ddots&\vdots&13&14&\cdots&16\end{matrix} \right]$` : $\left[ \begin{matrix} 1&2&\cdots&4&5&6&\cdots&8\\\vdots&\vdots&\ddots&\vdots&13&14&\cdots&16\end{matrix} \right]$ 
 
-## 逻辑运算
+# 逻辑运算
 
 * 等于运算，符号： `=` ，如： `$x+y=z$` : $x+y=z$ 
 * 大于运算，符号： `>` ，如： `$x+y>z$` : $x+y>z$ 
@@ -78,7 +78,7 @@
 * 约等于运算，符号： `\approx` ，如： `$x+y \approx z$` : $x+y \approx z$ 
 * 恒定等于运算，符号： `\equiv` ，如： `$x+y \equiv z$` : $x+y \equiv z$ 
 
-## 集合运算
+# 集合运算
 
 * 属于运算，符号： `\in` ，如： `$x \in y$` : $x \in y$ 
 * 不属于运算，符号： `\notin` ，如： `$x \notin y$` : $x \notin y$ 
@@ -98,7 +98,7 @@
 * 同与运算，符号： `\bigotimes` ，如： `$x \bigotimes y$` : $x \bigotimes y$ 
 * 空集，符号： `\emptyset` ，如： `$\emptyset$` : $\emptyset$ 
 
-## 数学符号
+# 数学符号
 
 * 无穷，符号： `\infty` ，如： `$\infty$` :$\infty$
 * 虚数，符号： `\imath` ，如： `$\imath$` :$\imath$ 
@@ -126,7 +126,7 @@
 * 竖直对齐的省略号，符号： `\vdots` ，如： `$\vdots$` : $\vdots$
 * 斜对齐的省略号，符号： `\ddots` ，如： `$\ddots$` : $\ddots$
 
-## 希腊字母
+# 希腊字母
 
 | 字母  | 实现  | 字母  | 实现 |
 |-------|-------|-------|-----|

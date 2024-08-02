@@ -9,75 +9,16 @@
     - RONALD L. RICEST
     - CLIFFORD STEIN
 
-## Content
+# Introduction
 
-<!-- @import "[TOC]" {cmd="toc" depthFrom=1 depthTo=6 orderedList=false} -->
-
-<!-- code_chunk_output -->
-
-- [Introduction to Algorithms](#introduction-to-algorithms)
-  - [Content](#content)
-  - [Introduction](#introduction)
-    - [Analysis of Algorithms](#analysis-of-algorithms)
-    - [Insertion Sort](#insertion-sort)
-    - [Merge Sort](#merge-sort)
-  - [Correctness of Algorithms](#correctness-of-algorithms)
-    - [Horner's rule](#horners-rule)
-    - [Asymptotic Notation](#asymptotic-notation)
-  - [Recurrences](#recurrences)
-  - [Substitution, Master Method](#substitution-master-method)
-  - [Divide-and-Conquer: Strassen, Fibonacci, Polynomial Multiplication](#divide-and-conquer-strassen-fibonacci-polynomial-multiplication)
-  - [Recurrences, Sloppiness](#recurrences-sloppiness)
-  - [Quicksort, Randomized Algorithms](#quicksort-randomized-algorithms)
-  - [Heapsort, Dynamic Sets, Priority Queues](#heapsort-dynamic-sets-priority-queues)
-  - [Linear-time Sorting: Lower Bounds, Counting Sort, Radix Sort](#linear-time-sorting-lower-bounds-counting-sort-radix-sort)
-  - [Order Statistics, Median](#order-statistics-median)
-  - [Applications of Median](#applications-of-median)
-  - [Bucketsort](#bucketsort)
-  - [Hashing, Hash Functions](#hashing-hash-functions)
-  - [Universal Hashing, Perfect Hashing](#universal-hashing-perfect-hashing)
-  - [Quiz 1 Review](#quiz-1-review)
-  - [Quiz 1, In-class](#quiz-1-in-class)
-  - [Binary Search Trees, Tree Walks](#binary-search-trees-tree-walks)
-  - [Relation of BSTs to Quicksort](#relation-of-bsts-to-quicksort)
-  - [Analysis of Random BST](#analysis-of-random-bst)
-  - [Red-black Trees, Rotations, Insertions, Deletions](#red-black-trees-rotations-insertions-deletions)
-  - [2-3 Trees, B-trees](#2-3-trees-b-trees)
-  - [Augmenting Data Structures, Dynamic Order Statistics, Interval Trees](#augmenting-data-structures-dynamic-order-statistics-interval-trees)
-  - [Skip Lists](#skip-lists)
-  - [Range Trees](#range-trees)
-  - [Amortized Algorithms, Table Doubling, Potential Method](#amortized-algorithms-table-doubling-potential-method)
-  - [Competitive Analysis: Self-organizing Lists](#competitive-analysis-self-organizing-lists)
-  - [Competitive Analysis: Ski Rental, Randomized Competitive Algorithm](#competitive-analysis-ski-rental-randomized-competitive-algorithm)
-  - [Dynamic Programming, Longest Common Subsequence](#dynamic-programming-longest-common-subsequence)
-  - [Greedy Algorithms, Minimum Spanning Trees](#greedy-algorithms-minimum-spanning-trees)
-  - [Shortest Paths I: Properties, Dijkstra's Algorithm, Breadth-first Search](#shortest-paths-i-properties-dijkstras-algorithm-breadth-first-search)
-  - [Shortest Paths II: Bellman-Ford, Linear Programming, Difference Constraints](#shortest-paths-ii-bellman-ford-linear-programming-difference-constraints)
-  - [Graph Searching: Depth-first Search, Topological Sort, DAG Shortest Paths](#graph-searching-depth-first-search-topological-sort-dag-shortest-paths)
-  - [Shortest Paths III: All-pairs Shortest Paths, Matrix Multiplication, Floyd-Warshall, Johnson](#shortest-paths-iii-all-pairs-shortest-paths-matrix-multiplication-floyd-warshall-johnson)
-  - [Quiz 2 Review](#quiz-2-review)
-  - [Ethics, Problem Solving (Mandatory Attendance)](#ethics-problem-solving-mandatory-attendance)
-  - [Quiz 2, In-class](#quiz-2-in-class)
-  - [Advanced Topics](#advanced-topics)
-  - [Advanced Topics (cont. )](#advanced-topics-cont)
-  - [Advanced Topics](#advanced-topics-1)
-  - [Advanced Topics (cont. )](#advanced-topics-cont-1)
-  - [Advanced Topics (cont. )](#advanced-topics-cont-2)
-  - [Discussion of Follow-on Classes](#discussion-of-follow-on-classes)
-  - [Final Exam](#final-exam)
-
-<!-- /code_chunk_output -->
-
-## Introduction
-
-### Analysis of Algorithms
+## Analysis of Algorithms
 
 * The analysis of algorithm is the theoretical study of computer program <u>*performance*</u> and resource usage. 
 * What's more important than performance?
     - Correctness, Security, User-friendliness, etc.
     - *Performance* is like money which is the bedrock that to implement all other counts.
 
-### Insertion Sort
+## Insertion Sort
 
 * Problem Description
     - Input: Sequence $[a_1,\ a_2,\ \ldots,\ a_n]$ of numbers
@@ -123,7 +64,7 @@ for j := 2 to n do
     - For small n, it is moderately fast
     - Not at all for large n
 
-### Merge Sort
+## Merge Sort
 
 * Merge sort $[a_1, \ a_2, \ \ldots, \ a_n]$
     1. If n = 1, done
@@ -137,11 +78,11 @@ for j := 2 to n do
 * Recurrence
     - $T(n)=\begin{cases}Θ(1)&,n=1\\\\ 2T(\frac{n}{2})+Θ(n)&,n \geq 2\end{cases}$
 
-## Correctness of Algorithms
+# Correctness of Algorithms
 
-### Horner's rule
+## Horner's rule
 
-### Asymptotic Notation
+## Asymptotic Notation
 
 * Big O notation `O` : $ f(n) = O(g(n)) $
     - Defination: there are consts $ c > 0 $ and $ n_0 > 0 $, such then $ 0 \leq f(n) \leq c \cdot g(n) $ for all $ n \geq n_0 $
@@ -149,84 +90,84 @@ for j := 2 to n do
     - Example: $ 2n^2 = O(n^3) $
     - Note: it is asymmetric
 
-## Recurrences
+# Recurrences
 
-## Substitution, Master Method
+# Substitution, Master Method
 
-## Divide-and-Conquer: Strassen, Fibonacci, Polynomial Multiplication
+# Divide-and-Conquer: Strassen, Fibonacci, Polynomial Multiplication
 
-## Recurrences, Sloppiness
+# Recurrences, Sloppiness
 
-## Quicksort, Randomized Algorithms
+# Quicksort, Randomized Algorithms
 
-## Heapsort, Dynamic Sets, Priority Queues
+# Heapsort, Dynamic Sets, Priority Queues
 
-## Linear-time Sorting: Lower Bounds, Counting Sort, Radix Sort
+# Linear-time Sorting: Lower Bounds, Counting Sort, Radix Sort
 
-## Order Statistics, Median
+# Order Statistics, Median
 
-## Applications of Median
+# Applications of Median
 
-## Bucketsort
+# Bucketsort
 
-## Hashing, Hash Functions
+# Hashing, Hash Functions
 
-## Universal Hashing, Perfect Hashing
+# Universal Hashing, Perfect Hashing
 
-## Quiz 1 Review
+# Quiz 1 Review
 
-## Quiz 1, In-class
+# Quiz 1, In-class
 
-## Binary Search Trees, Tree Walks
+# Binary Search Trees, Tree Walks
 
-## Relation of BSTs to Quicksort
+# Relation of BSTs to Quicksort
 
-## Analysis of Random BST
+# Analysis of Random BST
 
-## Red-black Trees, Rotations, Insertions, Deletions
+# Red-black Trees, Rotations, Insertions, Deletions
 
-## 2-3 Trees, B-trees
+# 2-3 Trees, B-trees
 
-## Augmenting Data Structures, Dynamic Order Statistics, Interval Trees
+# Augmenting Data Structures, Dynamic Order Statistics, Interval Trees
 
-## Skip Lists
+# Skip Lists
 
-## Range Trees
+# Range Trees
 
-## Amortized Algorithms, Table Doubling, Potential Method
+# Amortized Algorithms, Table Doubling, Potential Method
 
-## Competitive Analysis: Self-organizing Lists
+# Competitive Analysis: Self-organizing Lists
 
-## Competitive Analysis: Ski Rental, Randomized Competitive Algorithm
+# Competitive Analysis: Ski Rental, Randomized Competitive Algorithm
 
-## Dynamic Programming, Longest Common Subsequence
+# Dynamic Programming, Longest Common Subsequence
 
-## Greedy Algorithms, Minimum Spanning Trees
+# Greedy Algorithms, Minimum Spanning Trees
 
-## Shortest Paths I: Properties, Dijkstra's Algorithm, Breadth-first Search
+# Shortest Paths I: Properties, Dijkstra's Algorithm, Breadth-first Search
 
-## Shortest Paths II: Bellman-Ford, Linear Programming, Difference Constraints
+# Shortest Paths II: Bellman-Ford, Linear Programming, Difference Constraints
 
-## Graph Searching: Depth-first Search, Topological Sort, DAG Shortest Paths
+# Graph Searching: Depth-first Search, Topological Sort, DAG Shortest Paths
 
-## Shortest Paths III: All-pairs Shortest Paths, Matrix Multiplication, Floyd-Warshall, Johnson
+# Shortest Paths III: All-pairs Shortest Paths, Matrix Multiplication, Floyd-Warshall, Johnson
 
-## Quiz 2 Review
+# Quiz 2 Review
 
-## Ethics, Problem Solving (Mandatory Attendance)
+# Ethics, Problem Solving (Mandatory Attendance)
 
-## Quiz 2, In-class
+# Quiz 2, In-class
 
-## Advanced Topics
+# Advanced Topics
 
-## Advanced Topics (cont. )
+# Advanced Topics (cont. )
 
-## Advanced Topics
+# Advanced Topics
 
-## Advanced Topics (cont. )
+# Advanced Topics (cont. )
 
-## Advanced Topics (cont. )
+# Advanced Topics (cont. )
 
-## Discussion of Follow-on Classes
+# Discussion of Follow-on Classes
 
-## Final Exam
+# Final Exam

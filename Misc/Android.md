@@ -1,45 +1,9 @@
-<!-- MarkdownTOC -->
-
-- [安卓开发者网站](#%E5%AE%89%E5%8D%93%E5%BC%80%E5%8F%91%E8%80%85%E7%BD%91%E7%AB%99)
-- [Android应用项目的各个文件\(夹\)](#android%E5%BA%94%E7%94%A8%E9%A1%B9%E7%9B%AE%E7%9A%84%E5%90%84%E4%B8%AA%E6%96%87%E4%BB%B6%E5%A4%B9)
-- [Android Activity生命周期](#android-activity%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F)
-- [Android的外观界面开发](#android%E7%9A%84%E5%A4%96%E8%A7%82%E7%95%8C%E9%9D%A2%E5%BC%80%E5%8F%91)
-- [事件处理](#%E4%BA%8B%E4%BB%B6%E5%A4%84%E7%90%86)
-- [Intents and Intent Filters](#intents-and-intent-filters)
-- [数据存取](#%E6%95%B0%E6%8D%AE%E5%AD%98%E5%8F%96)
-    - [安卓当中各种数据存取方式](#%E5%AE%89%E5%8D%93%E5%BD%93%E4%B8%AD%E5%90%84%E7%A7%8D%E6%95%B0%E6%8D%AE%E5%AD%98%E5%8F%96%E6%96%B9%E5%BC%8F)
-    - [SQLite I/O:](#sqlite-io)
-    - [Using Content Providers for Data access](#using-content-providers-for-data-access)
-- [数据存取II](#%E6%95%B0%E6%8D%AE%E5%AD%98%E5%8F%96ii)
-    - [Internal](#internal)
-    - [External](#external)
-    - [Shared Preference](#shared-preference)
-    - [Remote Location](#remote-location)
-- [服务\(Services\)和消息\(Broadcast\)](#%E6%9C%8D%E5%8A%A1services%E5%92%8C%E6%B6%88%E6%81%AFbroadcast)
-    - [服务\(Services\)](#%E6%9C%8D%E5%8A%A1services)
-    - [消息\(Broadcast\)](#%E6%B6%88%E6%81%AFbroadcast)
-- [Enhancing the UI](#enhancing-the-ui)
-    - [Create menus](#create-menus)
-    - [Create tabs](#create-tabs)
-    - [Implement styles and themes](#implement-styles-and-themes)
-    - [Customize views](#customize-views)
-- [Notifying the User](#notifying-the-user)
-    - [Use notifications](#use-notifications)
-    - [Use alarms](#use-alarms)
-- [Using Location-based Services](#using-location-based-services)
-    - [Identify location-based service](#identify-location-based-service)
-    - [Select a location provider](#select-a-location-provider)
-    - [Access location-based services in an emulator](#access-location-based-services-in-an-emulator)
-    - [Create map-based application](#create-map-based-application)
-
-<!-- /MarkdownTOC -->
-
-### 安卓开发者网站
+# 安卓开发者网站
 
 + [中文](https://developer.android.google.cn/index.html)
 + [English](https://developer.android.com/index.html)
 
-### Android应用项目的各个文件(夹)
+# Android应用项目的各个文件(夹)
 1. .gradle, .idea: 这两个目录下放置的都是Android Studio自动生成的一些文件, 无需关心
 
 2. app: 项目中的代码, 资源等内容几乎全部都放置在这个目录下
@@ -62,10 +26,10 @@
 
 11. setting.gradle: 这个文件用于指定项目中所有引入的模块, 通常情况下模块的引入都是自动完成
 
-### Android Activity生命周期
+# Android Activity生命周期
 + [See more](https://www.cnblogs.com/fansen/p/5667450.html)
 
-### Android的外观界面开发
+# Android的外观界面开发
 + ViewGroup和View: 
     * ViewGroup相当于一个放置View的容器, 在写布局xml的时候, 会告诉容器(凡是以layout为开头的属性, 都是为用于告诉容器的）, 宽度（layout_width）, 高度（layout_height）, 对齐方式（layout_gravity), margin等 
     * ViewGroup的职能为: 给childView计算出建议的宽和高和测量模式, 决定childView的位置
@@ -134,7 +98,7 @@
     ```
 
 
-### 事件处理
+# 事件处理
 + 事件处理器(event handler)
     * 很多控件本身就带有事件处理器, 例如Button.onTouchEvent()
     * 需要重新定义一个控件继承现有控件, 再重写原有控件的事件处理器
@@ -188,7 +152,7 @@
     }
     ```
 
-### Intents and Intent Filters
+# Intents and Intent Filters
 + Intent
     * Intent这个英语单词的本意是"目的, 意向,  意图", Android中提供了Intent机制来协助应用间的交互与通讯, 或者采用更准确的说法是, Intent不仅可用于应用程序之间, 也可用于应用程序内部的activity, service和broadcast receiver之间的交互
     * Intent是一种运行时绑定(runtime binding)机制, 它能在程序运行的过程中连接两个不同的组件, 通过Intent, 程序可以向Android表达某种请求或者意愿, Android会根据意愿的内容选择适当的组件响应
@@ -207,9 +171,9 @@
     * 隐式(Implicit Intent): Intent当中仅包含想要什么, 由用户选择满足该Intent的应用
 
 
-### 数据存取
+# 数据存取
 
-##### 安卓当中各种数据存取方式
+### 安卓当中各种数据存取方式
 + SQLite DB
     * means a Lite SQL, 体积小
     * 开源, 兼容Standard SQL Language
@@ -230,7 +194,7 @@
 + Remote Storage
     * net I/O
 
-##### SQLite I/O:
+### SQLite I/O:
 + Using SQLite Database for data storage
     * 数据库位于 `/data/data/<package-name>/databases` 
     * 默认情况下为private
@@ -336,7 +300,7 @@
         - 主要通过query方法
         - 返回一个访问指针(Cursor)
 
-##### Using Content Providers for Data access
+### Using Content Providers for Data access
 + Created to enable sharing of the app's data with other apps. To make other apps can access the database of this app.
 + Custom Content Provider
     * Content Provider(提供者)
@@ -354,9 +318,9 @@
     * the uri like `content://contacts/people/20` , means to get the 20th people in the contacts (specially, this app must have the READ_CONTACTS permission)
 
 
-### 数据存取II
+# 数据存取II
 
-##### Internal
+### Internal
 + 使用了java.IO类
 + 一般位于 `/data/data/<app-package>/files` 
 + 属于APP所有, 其他应用一般无法访问
@@ -381,7 +345,7 @@
     ```
     * 优点: 将APP外观, 文字等存入资源文件, 高效实现国际化
 
-##### External
+### External
 + 指在系统及应用程序之外的存储空间, Internal空间有限, 所以External一般用于存放大文件
 + SD Card 属于External Data Storage, 一般挂载到 `/mnt/sdcard` 下
 + External下的文件一般是公共的, 任何人可以读取
@@ -395,7 +359,7 @@ if (Environment.getExternalStorageState() == Environment.MEDIA_MOUNTED){
 + 一个APP如果要写数据到外存中, 需要在Manifest文件中声明 `<uses-permission` 权限
 + 外存文件读取用FileInputStream和FileOutputStream
 
-##### Shared Preference
+### Shared Preference
 + 适合存储key-value对, 一般用于保存APP设置
 + 有两种类型: 
     + Activity-level preference(一个activity一个)
@@ -425,7 +389,7 @@ SharedPreferences obj = getPreferences(...)
 obj.getValueType("name", defaultValue)
 ```
 
-##### Remote Location
+### Remote Location
 + APP想要联网, 需在 Manifest 中申请权限: `<uses-permission android:name="android.permission.INTERNET"></uses-permission>` 
 + 访问核心代码: 
 ```
@@ -438,9 +402,9 @@ while(bis.read(ch) != -1){...}
 ```
 
 
-### 服务(Services)和消息(Broadcast)
+# 服务(Services)和消息(Broadcast)
 
-##### 服务(Services)
+### 服务(Services)
 + Services是没有界面的运行体, 类似后台进程, 但一般Services存在于调用他的APP的进程中, 本事非进程或线程, 可以类比动态链接库
 + Forms of Services
     * Started: APP想让某些工作在后台做, 通过Context.startService()启动
@@ -515,7 +479,7 @@ btn2.setOnClickListener(new View.OnClickListener() {
 <service android:name=".MyService"></service>
 ```
 
-##### 消息(Broadcast)
+### 消息(Broadcast)
 + 来源:
     * System
     * Application
@@ -604,9 +568,9 @@ public class MyReceiver extends BroadcastReceiver {
 ```
 
 
-### Enhancing the UI
+# Enhancing the UI
 
-##### Create menus
+### Create menus
 + Options menu
     * 点按手机实体menu键后出现的6个menu, 如果超过6个, 则一层只显示5个, 加一个"more", 点more后出现的菜单叫Expanded menu
     * 在项目 `res/menu` 文件夹下可以创建menu的外观脚本
@@ -616,10 +580,10 @@ public class MyReceiver extends BroadcastReceiver {
 + Sub menu
     * 菜单的一下项中有三角形的右箭头, 点击后弹出的菜单叫子菜单
 
-##### Create tabs
+### Create tabs
 + [More Info](https://developer.android.com/reference/android/app/TabActivity.html)
 
-##### Implement styles and themes
+### Implement styles and themes
 + Defining Styles
 + Inheritance
 + Style Properties
@@ -629,7 +593,7 @@ public class MyReceiver extends BroadcastReceiver {
 + Applying build-in themes(Using platform styles and themes)
 + [More Info](https://developer.android.com/guide/topics/ui/look-and-feel/themes.html)
 
-##### Customize views
+### Customize views
 + Creating Compound Views
     + Android 中有些控件本身就是用这种技术创建的, 例如Spinner, AutoCompleteTextView
     + Step1: 定义外观
@@ -721,9 +685,9 @@ public class MyReceiver extends BroadcastReceiver {
     ```
 
 
-### Notifying the User
+# Notifying the User
 
-##### Use notifications
+### Use notifications
 + Toast
     * Standard toast
         - step 1: android.widget.Toast.makeToast(context, text, duration)
@@ -801,7 +765,7 @@ public class MyReceiver extends BroadcastReceiver {
     * [References](https://developer.android.com/reference/android/app/Dialog.html)
     * [Create](https://developer.android.com/guide/topics/ui/dialogs.html)
 
-##### Use alarms
+### Use alarms
 + When alarm triggered -> Android send an Intent -> Automatically start corresponding broadcast
 + Alarms will be deleted when the machine is shutdown.
 + Alarm can wake the system up or just keep it sleeping when the system is sleeping.
@@ -832,9 +796,9 @@ public class MyReceiver extends BroadcastReceiver {
     alarms.cancel(pendingIntent);
     ```
 
-### Using Location-based Services
+# Using Location-based Services
 
-##### Identify location-based service
+### Identify location-based service
 + Three LBS technique: Global Positioning System (GPS); Cell tower triangulation; Public Wireless Fidelity (Wi-Fi) hotspots
 + GPS: 
     * Trilateration 2D/3D, computes the distance to each satellite using the speed of light
@@ -861,10 +825,10 @@ public class MyReceiver extends BroadcastReceiver {
     ```
     * step 3: select a LocationProvider (see [Select a location provider](#select-a-location-provider))
 
-##### Select a location provider
+### Select a location provider
 + see [Access location-based services in an emulator](#access-location-based-services-in-an-emulator)
 
-##### Access location-based services in an emulator
+### Access location-based services in an emulator
 + demo:
 ```
 requestPermissions(new String[] {
@@ -922,7 +886,7 @@ bt.setOnClickListener(new View.OnClickListener() {
 });
 ```
 
-##### Create map-based application
+### Create map-based application
 + To ways to use Google map: web, Google Map API
 + Using the MapView Class
     * MapView offers a wealth of map features such as zoom, marker position, etc., supports a number of view types (route, satellite, traffic flow, etc.)

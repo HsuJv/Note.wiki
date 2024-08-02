@@ -1,192 +1,9 @@
 # Rust
 
-## Content
-<!-- @import "[TOC]" {cmd="toc" depthFrom=1 depthTo=6 orderedList=false} -->
 
-<!-- code_chunk_output -->
+# Hello, World
 
-- [Rust](#rust)
-  - [Content](#content)
-  - [Hello, World](#hello-world)
-    - [Installation](#installation)
-    - [Hello, World](#hello-world-1)
-    - [Anatomy of a Rust Program](#anatomy-of-a-rust-program)
-    - [Cargo](#cargo)
-  - [Programming a Guessing Game](#programming-a-guessing-game)
-    - [Anatomy of the Guessing Game](#anatomy-of-the-guessing-game)
-    - [Generating a Secret Number](#generating-a-secret-number)
-      - [Using a Create to Get More Functionality](#using-a-create-to-get-more-functionality)
-      - [Ensuring Reproducible Builds with the *Cargo.lock* file](#ensuring-reproducible-builds-with-the-cargolock-file)
-      - [Updating a Crate to Get a New Version](#updating-a-crate-to-get-a-new-version)
-      - [View all APIs in a crate](#view-all-apis-in-a-crate)
-      - [Generate the Secret Number](#generate-the-secret-number)
-    - [Comparing the Guess to the Secret Number](#comparing-the-guess-to-the-secret-number)
-  - [Common Programming Concepts](#common-programming-concepts)
-    - [Variables and Mutability](#variables-and-mutability)
-    - [Differeces Between Variables and Constants](#differeces-between-variables-and-constants)
-    - [Shadowing](#shadowing)
-    - [Data Types](#data-types)
-      - [Scalar Type](#scalar-type)
-        - [Inter Types](#inter-types)
-        - [Floating-Point Types](#floating-point-types)
-        - [The Boolean Type](#the-boolean-type)
-        - [The Character Type](#the-character-type)
-      - [Compound Types](#compound-types)
-        - [Tuple Type](#tuple-type)
-        - [The Array Type](#the-array-type)
-    - [Functions](#functions)
-      - [Function Parameters](#function-parameters)
-      - [Function Returns](#function-returns)
-    - [Control Flow](#control-flow)
-      - [`if` Expressions](#if-expressions)
-        - [`if` - `else if`](#if-else-if)
-        - [`if` in a `let`](#if-in-a-let)
-      - [Repetition with Loops](#repetition-with-loops)
-        - [`loop`](#loop)
-        - [`while`](#while)
-        - [`for`](#for)
-  - [Understanding Ownership](#understanding-ownership)
-    - [What is Ownership](#what-is-ownership)
-      - [Ownership Rules](#ownership-rules)
-      - [Ways Variables and Data Interact: Move](#ways-variables-and-data-interact-move)
-      - [Ways Variables and Data Interact: Clone](#ways-variables-and-data-interact-clone)
-      - [Stack-Only Data: Copy](#stack-only-data-copy)
-      - [Onwership and Funcitons](#onwership-and-funcitons)
-      - [Return Values and Scope](#return-values-and-scope)
-    - [References and Borrowing](#references-and-borrowing)
-      - [Mutable References](#mutable-references)
-      - [Dangling References](#dangling-references)
-      - [The Rules of References](#the-rules-of-references)
-    - [Slices](#slices)
-      - [String Slice](#string-slice)
-      - [String Literals Are Slices](#string-literals-are-slices)
-      - [String Slices as Parameters](#string-slices-as-parameters)
-      - [Summary](#summary)
-  - [Using Structs to STructure Related Date](#using-structs-to-structure-related-date)
-    - [Defining and Instantiating Struct](#defining-and-instantiating-struct)
-      - [Using the Field Init Shorthand when Variables and Fields Have the Same Name](#using-the-field-init-shorthand-when-variables-and-fields-have-the-same-name)
-      - [Create Instances From Other Instances](#create-instances-from-other-instances)
-      - [Using Tuple Structs without Named Fields](#using-tuple-structs-without-named-fields)
-      - [Unit-LIke Structs Without Any Fields](#unit-like-structs-without-any-fields)
-      - [Ownership of Struct Data](#ownership-of-struct-data)
-    - [Method Syntax](#method-syntax)
-      - [Defining Methods](#defining-methods)
-      - [`->` Operator](#-operator)
-      - [Associated Functions](#associated-functions)
-  - [Enums and Pattern Matching](#enums-and-pattern-matching)
-    - [Defining an Enum](#defining-an-enum)
-      - [Enum Values](#enum-values)
-      - [The `Option` Enum and Its Advantages Over Null Values](#the-option-enum-and-its-advantages-over-null-values)
-    - [The `match` Control Flow Operator](#the-match-control-flow-operator)
-      - [Patterns that Bind to Values](#patterns-that-bind-to-values)
-      - [Matching with `Option<T>`](#matching-with-optiont)
-      - [THe `_` Placeholder](#the-_-placeholder)
-    - [Concise Control Flow with `if let`](#concise-control-flow-with-if-let)
-  - [Managing Growing Projects with Packages, Crates, and Modules](#managing-growing-projects-with-packages-crates-and-modules)
-    - [Packages and Crates](#packages-and-crates)
-    - [Defining Modules to Control Scope and Privacy](#defining-modules-to-control-scope-and-privacy)
-    - [Paths for Referring to an Item in the Module Tree](#paths-for-referring-to-an-item-in-the-module-tree)
-      - [Starting Relative Paths with `super`](#starting-relative-paths-with-super)
-      - [Making Structs and Enums Public](#making-structs-and-enums-public)
-    - [Bringing Paths into Scope with the `use` Keyword](#bringing-paths-into-scope-with-the-use-keyword)
-      - [Providing New Names with the `as` Keyword](#providing-new-names-with-the-as-keyword)
-      - [Re-exporting Names with `pub use`](#re-exporting-names-with-pub-use)
-      - [Using Nested Paths to Clean Up Large `use` Lists](#using-nested-paths-to-clean-up-large-use-lists)
-      - [The Glob Operator](#the-glob-operator)
-  - [Common Collections](#common-collections)
-    - [Vectors](#vectors)
-    - [String](#string)
-    - [Hash Maps](#hash-maps)
-      - [Create](#create)
-      - [Hash Maps and Ownership](#hash-maps-and-ownership)
-      - [Accessing Values in a Hash Map](#accessing-values-in-a-hash-map)
-      - [Update Hash Map](#update-hash-map)
-  - [Error Handling](#error-handling)
-    - [Unrecoverable Errors with `panic!`](#unrecoverable-errors-with-panic)
-    - [Recoverable Errors with `Result`](#recoverable-errors-with-result)
-      - [Prototype](#prototype)
-      - [Usage](#usage)
-      - [Shortcuts for Pacnic on Error](#shortcuts-for-pacnic-on-error)
-      - [Propagating Errors](#propagating-errors)
-    - [To `panic!` or Not to `panci!`](#to-panic-or-not-to-panci)
-      - [Guidelines for Error Handling](#guidelines-for-error-handling)
-  - [Generic Types, Traits, and Lifetimes](#generic-types-traits-and-lifetimes)
-    - [Generic](#generic)
-      - [In Struct Definitions](#in-struct-definitions)
-      - [In Enum Definitions](#in-enum-definitions)
-      - [In Method Definitions](#in-method-definitions)
-    - [Traits](#traits)
-      - [Define a Trait](#define-a-trait)
-      - [Traits as Parameters](#traits-as-parameters)
-      - [Traits as Returns](#traits-as-returns)
-      - [Using Trait Bounds to Conditionally Implement Functions](#using-trait-bounds-to-conditionally-implement-functions)
-    - [Validating References with lifetimes](#validating-references-with-lifetimes)
-      - [The Borrow Checker](#the-borrow-checker)
-      - [Lifetime Annotation Syntax](#lifetime-annotation-syntax)
-      - [Lifetime Annotations in Function Signatures](#lifetime-annotations-in-function-signatures)
-      - [Lifetime Annotations in Struct Definitions](#lifetime-annotations-in-struct-definitions)
-      - [Lifetime Annotations in Method Definitions](#lifetime-annotations-in-method-definitions)
-      - [Lifetime Elision](#lifetime-elision)
-      - [The Static Lifetime](#the-static-lifetime)
-      - [Generic Type Parameters, Trait Bounds, and Lifetimes Together](#generic-type-parameters-trait-bounds-and-lifetimes-together)
-  - [Writing Automated Tests](#writing-automated-tests)
-    - [How to Write Tests](#how-to-write-tests)
-    - [Controlling How Tests Are Run](#controlling-how-tests-are-run)
-      - [Running test in Parallel or Consecutively](#running-test-in-parallel-or-consecutively)
-      - [Showing Function Output](#showing-function-output)
-      - [Running a Subtest by name](#running-a-subtest-by-name)
-      - [Ignoring Some Tests Unless Specifically Requested](#ignoring-some-tests-unless-specifically-requested)
-      - [Integration Tests](#integration-tests)
-  - [Functional Language Features: Iterators and Closures](#functional-language-features-iterators-and-closures)
-    - [Closueres: Anonymous Functions that Can Capture Their Environment](#closueres-anonymous-functions-that-can-capture-their-environment)
-      - [Closure Type Inference and Annotation](#closure-type-inference-and-annotation)
-      - [Storing Closures Using Generic Parameters and the `Fn` Traits](#storing-closures-using-generic-parameters-and-the-fn-traits)
-      - [Capturing the Enviroment with Closures](#capturing-the-enviroment-with-closures)
-    - [Processing a Series of Items with Iterators](#processing-a-series-of-items-with-iterators)
-    - [Comparing Performance: Loop vs. Iterators](#comparing-performance-loop-vs-iterators)
-  - [More about Cargo and Crates.io](#more-about-cargo-and-cratesio)
-    - [Release Publish](#release-publish)
-    - [Cargo Workspaces](#cargo-workspaces)
-    - [Installing Binaries from Crates.io](#installing-binaries-from-cratesio)
-  - [Smart Pointers](#smart-pointers)
-    - [Using `Box<T>` to Point to Data on the Heap](#using-boxt-to-point-to-data-on-the-heap)
-      - [Usage of `Box<T>`](#usage-of-boxt)
-      - [Enabing Recursive Type with Boxes](#enabing-recursive-type-with-boxes)
-    - [Treating Smart Pointer Like Regular References with the `Deref` Trait](#treating-smart-pointer-like-regular-references-with-the-deref-trait)
-    - [Running Code on Cleanup with the `Drop` Trait](#running-code-on-cleanup-with-the-drop-trait)
-    - [`Rc<T>`, the Reference Counted Smart Pointer](#rct-the-reference-counted-smart-pointer)
-    - [`RefCell<T>` and the Interior Mutability Pattern](#refcellt-and-the-interior-mutability-pattern)
-      - [A Use Case for Interior Mutability: Mock Objects](#a-use-case-for-interior-mutability-mock-objects)
-      - [Having Multiple Owners of Mutable Data by `Rc<T>` and `RefCell<T>`](#having-multiple-owners-of-mutable-data-by-rct-and-refcellt)
-    - [Reference Cycles](#reference-cycles)
-      - [Preventing Reference Cycles](#preventing-reference-cycles)
-  - [Fearless Concurrency](#fearless-concurrency)
-    - [Using Threads to Run Code Simultaneously](#using-threads-to-run-code-simultaneously)
-    - [Extensible Concurrency](#extensible-concurrency)
-  - [OOP](#oop)
-  - [Patterns and Matching](#patterns-and-matching)
-    - [All the Places Patterns Can Be Used](#all-the-places-patterns-can-be-used)
-    - [Refutability: Whether a Pattern Might Fail to Match](#refutability-whether-a-pattern-might-fail-to-match)
-    - [Pattern Syntax](#pattern-syntax)
-  - [Advanced](#advanced)
-    - [Unsafe](#unsafe)
-      - [Dereferencing a Raw Pointer](#dereferencing-a-raw-pointer)
-    - [Advanced Types](#advanced-types)
-    - [Advanced Function and Closures](#advanced-function-and-closures)
-    - [Macros](#macros)
-      - [Declarative Macros](#declarative-macros)
-      - [Procedural Macros](#procedural-macros)
-  - [Appendix](#appendix)
-    - [A-Keywords](#a-keywords)
-    - [B-Operators and Symbols](#b-operators-and-symbols)
-    - [C-Derivable Traits](#c-derivable-traits)
-    - [D-Useful Development Tools](#d-useful-development-tools)
-
-<!-- /code_chunk_output -->
-
-## Hello, World
-
-### Installation
+## Installation
 
 ```bash
 sudo pacman -S rustup
@@ -201,7 +18,7 @@ echo "export PATH=$PATH:$RUSTBINPATH" >> ~/.bashrc
 source ~/.bashrc
 ```
 
-### Hello, World
+## Hello, World
 
 ```bash
 cargo new hello_world --bin
@@ -218,7 +35,7 @@ fn main() {
 }
 ```
 
-### Anatomy of a Rust Program
+## Anatomy of a Rust Program
 
 ```rust
 fn main() {
@@ -234,7 +51,7 @@ fn main() {
     - `println!` calls a macro while `println` calls a function. Using a `!` in rust means that a macro is called instead of a normal function
     - rust ends the line with a semicolon(`;`)
 
-### Cargo
+## Cargo
 
 - Cargo is Rust's build system and package manager.
 - In the `hello_world` directory, we've also got `Cargo.lock` and `Cargo.toml`
@@ -260,7 +77,7 @@ fn main() {
 - `cargo check`: check the code but do not build, which is much faster than `cargo build`
 - `cargo build --release`: instead build in `./target/debug` with debug symbols, this will build the target in `./target/release` with optimization and no symbols in.
 
-## Programming a Guessing Game
+# Programming a Guessing Game
 
 ``` Rust
 use std::io;
@@ -277,7 +94,7 @@ fn main() {
 }
 ```
 
-### Anatomy of the Guessing Game
+## Anatomy of the Guessing Game
 
 - `use std::io;`: First bing the `io` library into scope, which comes from the standard library (aka `std`)
 - `fn main() {` : the entry of the whole program
@@ -293,9 +110,9 @@ fn main() {
     - `.expect()`: `read_line` returns a value which is the type of `io::Result`. Rust has a number of types named Result in its standard library: a generic Result as well as speciﬁc versions for submodules, such as io::Result. The `Result` types are *enum*s, consists of `Ok` or `Err`. An instance of `io::Result` has an `except` method. If this instance of `io::Result` is an `Err` value, `except` will cause the program to crash and display the message that passed as an argument. If this instance of `io::Result` is an `Ok` value, expect will take the return value that `Ok` is holding and return just that value to you so you can use it.
     - `println!("You guessed: {}", guess);`: The `{}` are known as placeholders
 
-### Generating a Secret Number
+## Generating a Secret Number
 
-#### Using a Create to Get More Functionality
+### Using a Create to Get More Functionality
 
 - A *create* is a collection of Rust source code files. The project we've built before is a *binary create*, which is an executable.
 - The `rand` create is a *library create*, which contains code intended to be used in other programs.
@@ -310,21 +127,21 @@ rand = "0.3.14"
 - Now that we have an external dependency, Cargo fetches the latest versions of everything from the *registry*, which is a copy of data from [Crates.io](https://crates.io/). Crates.io is where people in the Rust ecosystem post their open source Rust projects for others to use.
 - After updating the registry, Cargo checks the `[dependencies]` section and downloads any crates you don’t have yet.
 
-#### Ensuring Reproducible Builds with the *Cargo.lock* file
+### Ensuring Reproducible Builds with the *Cargo.lock* file
 
 - When first run `cargo build`, Cargo figures out all the versions of the dependencies that fit the criteria and then writes them to the *Cargo.lock* file.
 
-#### Updating a Crate to Get a New Version
+### Updating a Crate to Get a New Version
 
 - Cargo provides a command `cargo update`, which will ignore the *Cargo.lock* file and figure out all the latest versions that fits in *Cargo.toml*.
 - Another *Cargo.lock* will be created if the update works.
 
-#### View all APIs in a crate
+### View all APIs in a crate
 
 - There's no need to remember which traits to use and which methods and functions to call from a crate.
 - `cargo doc --opne` will help create a document that contains all APIs from the crates specified in *Cargo.toml*
 
-#### Generate the Secret Number
+### Generate the Secret Number
 
 ```rust
 use rand::Rng;
@@ -349,7 +166,7 @@ fn main() {
 - `rand::thread_rng()` returns a particular randon number generator that is local to the current thread of excution and seeded by the OS.
 - `gen_range(start, end)` returns a random integer that in [start, end).
 
-### Comparing the Guess to the Secret Number
+## Comparing the Guess to the Secret Number
 
 ```rust
 use rand::Rng;
@@ -397,14 +214,14 @@ fn main() {
 - If the `parse` is not able to turn the string into a number, it will return an `Err` value that contains mor information about the error, which will match the pattern `Err(_)`.
     - The underscore, `_`, is a catchall value.
 
-## Common Programming Concepts
+# Common Programming Concepts
 
-### Variables and Mutability
+## Variables and Mutability
 
 - In Rust, the compiler guarantees that when you state that a value won’t change, it really won’t change.
 - Variables are immutable only by default; `mut` can be annotated to allow this variable to be changed.
 
-### Differeces Between Variables and Constants
+## Differeces Between Variables and Constants
 
 - Being unable to change the value of a variable is similar to another concept that known as *constants*. But there are a few differences between constants and variables.
 - First, a constant cannot be annotated with `mnt`, it is always immutable.
@@ -412,21 +229,21 @@ fn main() {
 - Constants can be declared in any scope, including the global scope.
 - Constants may be set only to a constant expression, not the result of a function call or any other value that could only be computed at runtime.
 
-### Shadowing
+## Shadowing
 
 - As is shown in [Comparing the Guess to the Secret Number](#comparing-the-guess-to-the-secret-number), a new variable can be declared with the same name as a previous variable, and the tnew one shadows the previous one.
 - Shadowing is different from marking a variable as `mut`, because a compile-time error will occurs if we accidentally try to reassign to this variable without using `let` keyword.
 - The other difference between `mut` and shadowing is that a brand new variable is created when `let` is used and the type of the variable can be changed.
 
-### Data Types
+## Data Types
 
-#### Scalar Type
+### Scalar Type
 
 - A *scalar* type represents a single value
 
 - Rust has for primary scalar types: integers, floating-point numbers, Booleans, and characters.
 
-##### Inter Types
+#### Inter Types
 
 <table>
   <caption>Integer Types in Rust</caption>
@@ -495,7 +312,7 @@ fn main() {
   </tr>
 </table>
 
-##### Floating-Point Types
+#### Floating-Point Types
 
 <table>
   <caption>Floating-Point Types in Rust</caption>
@@ -514,31 +331,31 @@ fn main() {
 
 </table>
 
-##### The Boolean Type
+#### The Boolean Type
 
 - a Boolean type in Rust has two possible values: `true` and `flase`. 
 
 - Booleans are one byte in size. Specified using `bool`
 
-##### The Character Type
+#### The Character Type
 
 - Rust's `char` type is the language's most primitive alphabetic type.
 - `char` literals are specified with single quotes, as opposed to string literals, which use double.
 - Rust's `char` type is **four** bytes in size, representing a Unicode Scalar Value.
 
-#### Compound Types
+### Compound Types
 
 - *Compound types* can group multiple values into one type.
 - Rust has two primitive compound types: tuples and arrays.
 
-##### Tuple Type
+#### Tuple Type
 
 - A `tuple` has fixed length: once declared, it cannot grow or shrink in size.
 - A tuple is created like following: `let tup: (i32, f64, u8) = (600, 1.1, 243);`
 - Pattern matching is used to destructure a tuple value, like following: `let (x, y, z) = tup; // x = 600, y = 1.1, z = 243`
 - Access to tuple elements needs a period `.`, like following:`let x1 = tup.0; // x1 = 600`
 
-##### The Array Type
+#### The Array Type
 
 - Every element of an array must have the same type.
 - Arrays in Rust have a fixed length, like tuples
@@ -554,7 +371,7 @@ let d = [3; 5]; // [3, 3, 3, 3, 3]
 - Acess to array elements needs a bracket `[]`, like following: `let first = a[0];`
 - A variable in the bracket is also allowed: `let one_element = a[index]`
 
-### Functions
+## Functions
 
 - Rust defines a function with keyword `fn`
 
@@ -564,7 +381,7 @@ fn main() {
 }
 ```
 
-#### Function Parameters
+### Function Parameters
 
 - Functions can take parameters, which should be specified its type while defining.
 
@@ -574,7 +391,7 @@ fn foo(x: i32) {
 }
 ```
 
-#### Function Returns
+### Function Returns
 
 - The return value is declared after an arrow(`->`)
 
@@ -614,9 +431,9 @@ error[E0308]: mismatched types
              found type `()`
 ```
 
-### Control Flow
+## Control Flow
 
-#### `if` Expressions
+### `if` Expressions
 
 ```Rust
 fn main() {
@@ -634,11 +451,11 @@ fn main() {
 
 - The condition in `if` expressions **must** be a `bool`.
 
-##### `if` - `else if`
+#### `if` - `else if`
 
 - Just like the other programming language
 
-##### `if` in a `let`
+#### `if` in a `let`
 
 ```Rust
 fn main() {
@@ -657,11 +474,11 @@ fn main() {
 
 - the two operands must be in the same type
 
-#### Repetition with Loops
+### Repetition with Loops
 
 - Rust has three kinds of loops: `loop`, `while`, `for`
 
-##### `loop`
+#### `loop`
 
 - The `loop` keyword just goes into an infinite loop to execute a block until a `break`
 
@@ -683,7 +500,7 @@ fn main() {
 }
 ```
 
-##### `while`
+#### `while`
 
 ```Rust
 fn main() {
@@ -699,7 +516,7 @@ fn main() {
 }
 ```
 
-##### `for`
+#### `for`
 
 ```Rust
 fn main() {
@@ -718,21 +535,21 @@ fn main() {
 }
 ```
 
-## Understanding Ownership
+# Understanding Ownership
 
 - Ownership enables Rust to make memory safety guarantees without needing a garbage collecto (aka GC).
 
-### What is Ownership
+## What is Ownership
 
 - Memory is managed through a system of ownership with a set of rules that the compiler checks at compile time. It won't slow down the program.
 
-#### Ownership Rules
+### Ownership Rules
 
 - Each value in Rust has a variable that’s called its owner.
 - There can only be one owner at a time.
 - When the owner goes out of scope, the value will be dropped.
 
-#### Ways Variables and Data Interact: Move
+### Ways Variables and Data Interact: Move
 
 ```Rust
 let s1 = String::from("hello");
@@ -759,7 +576,7 @@ error[E0382]: use of moved value: `s1`
   not implement the `Copy` trait
 ```
 
-#### Ways Variables and Data Interact: Clone
+### Ways Variables and Data Interact: Clone
 
 - Simply like the deep clone.
 
@@ -770,7 +587,7 @@ let s2 = s1.clone();
 println!("s1 = {}, s2 = {}", s1, s2);
 ```
 
-#### Stack-Only Data: Copy
+### Stack-Only Data: Copy
 
 - Rust has a special annotation called the `Copy` trait that we can place on types like integers that are stored on the stack. If a type has the `Copy` trait, an older variable is still usable after assignment. Rust won’t let us annotate a type with the `Copy` trait if the type, or any of its parts, has implemented the `Drop` trait. If the type needs something special to happen when the value goes out of scope and we add the `Copy` annotation to that type, we’ll get a compile-time error.
 
@@ -781,7 +598,7 @@ println!("s1 = {}, s2 = {}", s1, s2);
     - The character type, char.
     - Tuples, if they only contain types that are also Copy. For example, (i32, i32) is Copy, but (i32, String) is not.
 
-#### Onwership and Funcitons
+### Onwership and Funcitons
 
 - Passing a variable to a function will move or copy, just as assignment does.
 
@@ -813,7 +630,7 @@ fn makes_copy(some_integer: i32) { // some_integer comes into scope
 
 - Here `s` cannot be use after takes_ownership is called
 
-#### Return Values and Scope
+### Return Values and Scope
 
 - Return values can also transfer ownership.
 
@@ -851,7 +668,7 @@ fn takes_and_gives_back(a_string: String) -> String { // a_string comes into
 
 - Taking ownership and then returning ownership with every function is a bit tedious. In this case, references are using.
 
-### References and Borrowing
+## References and Borrowing
 
 ```Rust
 fn main() {
@@ -875,7 +692,7 @@ fn calculate_length(s: &String) -> usize {
 
 - If we want to change the value of reference, `&mut` must be declared
 
-#### Mutable References
+### Mutable References
 
 ```Rust
 fn main() {
@@ -957,7 +774,7 @@ let r3 = &mut s; // no problem
 println!("{}", r3);
 ```
 
-#### Dangling References
+### Dangling References
 
 - There's no danging pointer in Rust!
 
@@ -975,18 +792,18 @@ fn dangle() -> &String { // dangle returns a reference to a String
   // Danger!
 ```
 
-#### The Rules of References
+### The Rules of References
 
 1. At any given time, you can have either one mutable reference or any number of immutable references.
 1. References must always be valid.
 
-### Slices
+## Slices
 
 - Another data type that does not have ownership is the *slice*.
 
 - Slices let you reference a contiguous sequence of elements in a collection rather than the whole collection.
 
-#### String Slice
+### String Slice
 
 - The type that signifies "string slice" is write as `&str`
 
@@ -1048,25 +865,25 @@ error[E0502]: cannot borrow `s` as mutable because it is also borrowed as immuta
 
 ```
 
-#### String Literals Are Slices
+### String Literals Are Slices
 
 - String literals being stored inside the binary, rather than alloced in the heap.
 
 - The type of string literals are [`&str`](#string-slice). It also explains why the string literals cannot be modified
 
-#### String Slices as Parameters
+### String Slices as Parameters
 
 - `fn first_word(s: &String) -> &str {` is better to be written as `fn first_word(s: &str) -> &str {`
 
 - If we have a string slice, we can pass it directly. If we have a `String`, we can pass a slice of the entire `String`. This will make our API more general and useful.
 
-#### Summary
+### Summary
 
 - The concepts of ownership, borrowing, and slices ensure memory safety in Rust programs at compile time.
 
-## Using Structs to STructure Related Date
+# Using Structs to STructure Related Date
 
-### Defining and Instantiating Struct
+## Defining and Instantiating Struct
 
 ```Rust
 struct User {
@@ -1089,7 +906,7 @@ fn main() {
 
 - Note that the entire instance **must** be mutable -- Rust doesn't allow us to mark only sertain fields as mutable.
 
-#### Using the Field Init Shorthand when Variables and Fields Have the Same Name
+### Using the Field Init Shorthand when Variables and Fields Have the Same Name
 
 ```Rust
 fn build_user(email: String, username: String) -> User {
@@ -1102,7 +919,7 @@ fn build_user(email: String, username: String) -> User {
 }
 ```
 
-#### Create Instances From Other Instances
+### Create Instances From Other Instances
 
 ```Rust
 let user2 = User {
@@ -1112,7 +929,7 @@ let user2 = User {
 };
 ```
 
-#### Using Tuple Structs without Named Fields
+### Using Tuple Structs without Named Fields
 
 ```Rust
 struct Color(i32, i32, i32);
@@ -1122,23 +939,23 @@ let black = Color(0, 0, 0);
 let origin = Point(0, 0, 0);
 ```
 
-#### Unit-LIke Structs Without Any Fields
+### Unit-LIke Structs Without Any Fields
 
 - You can also define structs that don’t have any fields! These are called *unit-like* structs because they behave similarly to `()`, the unit type.
 
 - Unit-like structs can be useful in situations in which you need to implement a trait on some type but don’t have any data that you want to store in the type itself.
 
-#### Ownership of Struct Data
+### Ownership of Struct Data
 
 - In the `User` struct definition, we used the owned String type rather than the `&str` string slice type. This is a deliberate choice because we want instances of this struct to own all of its data and for that data to be valid for as long as the entire struct is valid.
 
 - In [Generic Types, Traits, and Lifetimes](#generic-types-traits-and-lifetimes) we will fix these errors with the *lifetime* feature.
 
-### Method Syntax
+## Method Syntax
 
 - *Method*s are similar to functions, but methods are always defined within the context of a struct(or [enum](#enums-and-pattern-matchin), [tarit object](#oop)), and the first of their parameter is always `self`
 
-#### Defining Methods
+### Defining Methods
 
 ```Rust
 struct Rectangle {
@@ -1153,7 +970,7 @@ impl Rectangle {
 }
 ```
 
-#### `->` Operator
+### `->` Operator
 
 - In C and C++, two different operators are used for calling methods: you use `.` if you’re calling a method on the object directly and `->` if you’re calling the method on a pointer to the object and need to dereference the pointer first. In other words, if `object` is a pointer, `object->something()` is similar to `(*object).something()`.
 
@@ -1163,19 +980,19 @@ impl Rectangle {
 
 - The fact that Rust makes borrowing implicit for method receivers is a big part of making ownership ergonomic in practice.
 
-#### Associated Functions
+### Associated Functions
 
 - We're allowed to define functions within `impl` blocks that *don't* take `self` as a parameter
 
 - That is called *associated function*s (aka, static functions). `::` is used to call them.
 
-## Enums and Pattern Matching
+# Enums and Pattern Matching
 
 - Rust's enums are most similar to *algebraic* data types in functional languages
 
-### Defining an Enum
+## Defining an Enum
 
-#### Enum Values
+### Enum Values
 
 ```Rust
 enum IpAddrKind {
@@ -1216,7 +1033,7 @@ fn main() {
 
 ```
 
-#### The `Option` Enum and Its Advantages Over Null Values
+### The `Option` Enum and Its Advantages Over Null Values
 
 - The `Option` type is used in many places because it encodes the very common scenario in which a value could be something or it could be nothing.
 
@@ -1243,13 +1060,13 @@ let absent_number: Option<i32> = None;
 
 - The `Option<T>` enum is so useful that it’s even included in the prelude; you don’t need to bring it into scope explicitly. In addition, so are its variants: you can use `Some` and `None` directly without the Option:: prefix. The `Option<T>` enum is still just a regular enum, and `Some(T)` and `None` are still variants of type `Option<T>`.
 
-### The `match` Control Flow Operator
+## The `match` Control Flow Operator
 
 - Rust has an extremely powerful control flow oeprator called `match` that allows you to comare a value against a series of patterns and then execute code based on matches.
 
 - Patterns can be made up of literal values, variable names, wildcards, and many other thins, see [Patterns and Matching](#patterns-and-matching)
 
-#### Patterns that Bind to Values
+### Patterns that Bind to Values
 
 ```Rust
 #[derive(Debug)] // so we can inspect the state in a minute
@@ -1279,7 +1096,7 @@ fn value_in_cents(coin: Coin) -> u8 {
 }
 ```
 
-#### Matching with `Option<T>`
+### Matching with `Option<T>`
 
 ```Rust
 fn plus_one(x: Option<i32>) -> Option<i32> {
@@ -1294,7 +1111,7 @@ let six = plus_one(five);
 let none = plus_one(None);
 ```
 
-#### THe `_` Placeholder
+### THe `_` Placeholder
 
 ```Rust
 let some_u8_value = 0u8;
@@ -1307,7 +1124,7 @@ match some_u8_value {
 }
 ```
 
-### Concise Control Flow with `if let`
+## Concise Control Flow with `if let`
 
 - The `if let `syntax lets you combine `if` and `let` into a less verbose way to handle values that match one pattern while ignoring the rest.
 
@@ -1340,14 +1157,14 @@ if let Coin::Quarter(state) = coin {
 }
 ```
 
-## Managing Growing Projects with Packages, Crates, and Modules
+# Managing Growing Projects with Packages, Crates, and Modules
 
 -**Packages**: A Cargo feature that lets you build, test, and share crates
 -**Crates**: A tree of modules that produces a library or executable
 -**Modules** and **use**: Let you control the organization, scope, and privacy of paths
 -**Paths**: A way of naming an item, such as a struct, function, or module
 
-### Packages and Crates
+## Packages and Crates
 
 - A crate is a binary of library.
 - The *crate root* is a source file that the Rust compiler starts from and makes up the root module of this crate section
@@ -1356,7 +1173,7 @@ if let Coin::Quarter(state) = coin {
 - Cargo follows a convention that `src/main.rs` is the crate root of a binary crate with the same name as the package.
 - Likewise, Cargo knows that if the package directory contains `src/lib.rs`, the package contains a library crate with the same name as the package, and `src/lib.rs` is its crate root.
 
-### Defining Modules to Control Scope and Privacy
+## Defining Modules to Control Scope and Privacy
 
 - *Modules* let us organize code within a crate into groupes.
 - Modules also control the *privacy* of items, which is whether an item can be used by outside code(*public*) or is an internal implementation detail and not available for outside use(*private*)
@@ -1391,7 +1208,7 @@ crate
          └── take_payment
 ```
 
-### Paths for Referring to an Item in the Module Tree
+## Paths for Referring to an Item in the Module Tree
 
 - A path can take two forms:
     - An *absolute path* starts from a crate root by using a crate name or a literal `crate`
@@ -1415,7 +1232,7 @@ pub fn eat_at_restaurant() {
 }
 ```
 
-#### Starting Relative Paths with `super`
+### Starting Relative Paths with `super`
 
 ``` Rust
 fn serve_order() {}
@@ -1430,7 +1247,7 @@ mod back_of_house {
 }
 ```
 
-#### Making Structs and Enums Public
+### Making Structs and Enums Public
 
 - Structs
 
@@ -1480,7 +1297,7 @@ pub fn eat_at_restaurant() {
 }
 ```
 
-### Bringing Paths into Scope with the `use` Keyword
+## Bringing Paths into Scope with the `use` Keyword
 
 ```Rust
 mod front_of_house {
@@ -1506,7 +1323,7 @@ pub fn eat_at_restaurant() {
 }
 ```
 
-#### Providing New Names with the `as` Keyword
+### Providing New Names with the `as` Keyword
 
 ```Rust
 use std::fmt::Result;
@@ -1521,28 +1338,28 @@ fn function2() -> IoResult<()> {
 }
 ```
 
-#### Re-exporting Names with `pub use`
+### Re-exporting Names with `pub use`
 
 - When we bring a name into scope with the `use` keyword, the name available in the new scope is private. To enable the code that calls our code to refer to that name as if it had been defined in that code’s scope, we can combine `pub` and `use`. This technique is called *re-exporting* because we’re bringing an item into scope but also making that item available for others to bring into their scope.
 
-#### Using Nested Paths to Clean Up Large `use` Lists
+### Using Nested Paths to Clean Up Large `use` Lists
 
 ```Rust
 use std::{cmp::Ordering, io};
 use std::io::{self, Write};
 ```
 
-#### The Glob Operator
+### The Glob Operator
 
 ```Rust
 use std::collections::*;
 ```
 
-## Common Collections
+# Common Collections
 
 - Unlike the built-in array and tuple types, the data collections point to is stored on the heap.
 
-### Vectors
+## Vectors
 
 ```Rust
 let mut v: Vec<i32> = Vec::new();
@@ -1599,7 +1416,7 @@ error[E0502]: cannot borrow `v` as mutable because it is also borrowed as immuta
 
 ```
 
-### String
+## String
 
 ```Rust
 let hello = String::from("السلام عليكم");
@@ -1630,9 +1447,9 @@ let s3 = String::from("toe");
 let s = format!("{}-{}-{}", s1, s2, s3);
 ```
 
-### Hash Maps
+## Hash Maps
 
-#### Create
+### Create
 
 ```Rust
 use std::collections::HashMap;
@@ -1650,7 +1467,7 @@ let initial_scores = vec![10, 50];
 let scores: HashMap<_, _> = teams.iter().zip(initial_scores.iter()).collect();
 ```
 
-#### Hash Maps and Ownership
+### Hash Maps and Ownership
 
 ```Rust
 use std::collections::HashMap;
@@ -1663,7 +1480,7 @@ map.insert(field_name, field_value);
 // field_name and field_value are invalid at this point
 ```
 
-#### Accessing Values in a Hash Map
+### Accessing Values in a Hash Map
 
 ```Rust
 use std::collections::HashMap;
@@ -1682,7 +1499,7 @@ for (key, value) in &scores {
 ```
 
 
-#### Update Hash Map
+### Update Hash Map
 
 ```Rust
 
@@ -1709,13 +1526,13 @@ for word in text.split_whitespace() {
 }
 ```
 
-## Error Handling
+# Error Handling
 
 - Errors are grouped into two major categories: *recoverable* and *unrecoverable*
 
 - Rust has the type `Result<T, E>` for recoverable errors and the `panic!` macro that stops execution when the program encounters an unrecoverable error.
 
-### Unrecoverable Errors with `panic!`
+## Unrecoverable Errors with `panic!`
 
 ```Rust
 fn main() {
@@ -1725,9 +1542,9 @@ fn main() {
 
 - To switch from unwinding the stack to just aborting, add `[profile.release] \n panic = 'abort' to Cargo.toml
 
-### Recoverable Errors with `Result`
+## Recoverable Errors with `Result`
 
-#### Prototype
+### Prototype
 
 ```Rust
 enum Result<T, E> {
@@ -1736,7 +1553,7 @@ enum Result<T, E> {
 }
 ```
 
-#### Usage
+### Usage
 
 ```Rust
 use std::fs::File;
@@ -1760,7 +1577,7 @@ fn main() {
 
 - There's a more clear writting using [`closure`](#functional-language-features-iterators-and-closures)
 
-#### Shortcuts for Pacnic on Error
+### Shortcuts for Pacnic on Error
 
 - `unwrap` is a shortcut method:
 
@@ -1788,7 +1605,7 @@ fn main() {
 
 - `except` used in the same way as `unwarp`, but we can pass arguments to the `except` to pass to `panic!`.
 
-#### Propagating Errors
+### Propagating Errors
 
 - It's better to return an error in a function rather than just handle it, since we don't have enough information on what the calling code is actually trying to do.
 
@@ -1820,13 +1637,13 @@ fn read_username_from_file() -> Result<String, io::Error> {
 
 - **NOTE**, the `?` operator can only be used in functions that return `Result`
 
-### To `panic!` or Not to `panci!`
+## To `panic!` or Not to `panci!`
 
 - It's appropriate to panic in examples, prototype code, and tests
 
 - Cases in which you have more information than the compiler: It would also be appropriate to call `unwrap` when you have some other logic that ensures the Result will have an `Ok` value, but the logic isn’t something the compiler understands.
 
-#### Guidelines for Error Handling
+### Guidelines for Error Handling
 
 - It’s advisable to have your code panic when it’s possible that your code could end up in a bad state. In this context, a bad state is when some assumption, guarantee, contract, or invariant has been broken, such as when invalid values, contradictory values, or missing values are passed to your code—plus one or more of the following:
     - The bad state is not something that’s expected to happen occasionally.
@@ -1839,11 +1656,11 @@ fn read_username_from_file() -> Result<String, io::Error> {
 
 - When your code performs operations on values, your code should verify the values are valid first and panic if the values aren’t valid. This is mostly for safety reasons: attempting to operate on invalid data can expose your code to vulnerabilities.
 
-## Generic Types, Traits, and Lifetimes
+# Generic Types, Traits, and Lifetimes
 
-### Generic
+## Generic
 
-#### In Struct Definitions
+### In Struct Definitions
 
 ```Rust
 struct Point<T> {
@@ -1871,7 +1688,7 @@ fn main() {
 
 ```
 
-#### In Enum Definitions
+### In Enum Definitions
 
 ```Rust
 enum Result<T, E> {
@@ -1880,7 +1697,7 @@ enum Result<T, E> {
 }
 ```
 
-#### In Method Definitions
+### In Method Definitions
 
 ```Rust
 struct Point<T> {
@@ -1926,11 +1743,11 @@ fn main() {
 }
 ```
 
-### Traits
+## Traits
 
 - Traits are similar to a feature often called *interfaces* in other languages, although with some differences.
 
-#### Define a Trait
+### Define a Trait
 
 ```Rust
 pub trait Summary {
@@ -1959,7 +1776,7 @@ impl Summary for NewsArticle {
 }
 ```
 
-#### Traits as Parameters
+### Traits as Parameters
 
 ```Rust
 pub fn notify(item: impl Summary) {
@@ -1980,13 +1797,13 @@ fn some_function<T, U>(t: T, u: U) -> i32
 { }
 ```
 
-#### Traits as Returns
+### Traits as Returns
 
 ``` Rust
 fn returns_summarizable() -> impl Summary {}
 ```
 
-#### Using Trait Bounds to Conditionally Implement Functions
+### Using Trait Bounds to Conditionally Implement Functions
 
 ```Rust
 use std::fmt::Display;
@@ -2026,9 +1843,9 @@ impl<T: Display> ToString for T {
 }
 ```
 
-### Validating References with lifetimes
+## Validating References with lifetimes
 
-#### The Borrow Checker
+### The Borrow Checker
 
 ```Rust
 {
@@ -2058,7 +1875,7 @@ impl<T: Display> ToString for T {
 
 - Here, `x` has the lifetime `'b`, which is in this case larger than `'a`
 
-#### Lifetime Annotation Syntax
+### Lifetime Annotation Syntax
 
 ```Rust
 &i32        // a reference
@@ -2066,7 +1883,7 @@ impl<T: Display> ToString for T {
 &'a mut i32 // a mutable reference with an explicit lifetime
 ```
 
-#### Lifetime Annotations in Function Signatures
+### Lifetime Annotations in Function Signatures
 
 ```Rust
 fn longest<'a>(x: &'a str, y: &'a str) -> &'a str {
@@ -2082,7 +1899,7 @@ fn longest<'a>(x: &'a str, y: &'a str) -> &'a str {
 
 - In practice, it means that the lifetime of the reference returned by the `longest` function is the same as the **smaller** of the lifetimes of the references passed in.
 
-#### Lifetime Annotations in Struct Definitions
+### Lifetime Annotations in Struct Definitions
 
 ```Rust
 struct ImportantExcerpt<'a> {
@@ -2100,7 +1917,7 @@ fn main() {
 
 - This annotation means an instance of `ImportantExcerpt` can’t outlive the reference it holds in its `part` field.
 
-#### Lifetime Annotations in Method Definitions
+### Lifetime Annotations in Method Definitions
 
 ```Rust
 impl<'a> ImportantExcerpt<'a> {
@@ -2112,7 +1929,7 @@ impl<'a> ImportantExcerpt<'a> {
 
 - Lifetime names for struct fields always need to be declared after the `impl` keyword and then used after the struct’s name, because those lifetimes are part of the struct’s type.
 
-#### Lifetime Elision
+### Lifetime Elision
 
 ```Rust
 fn first_word(s: &str) -> &str {
@@ -2133,13 +1950,13 @@ fn first_word(s: &str) -> &str {
     - if there is exactly one input lifetime parameter, that lifetime is assigned to all output lifetime parameters
     - if there are multiple input lifetime parameters, but one of them is `&self` or `&mut self` because this is a method, the lifetime of `self` is assigned to all output lifetime parameters.
 
-#### The Static Lifetime
+### The Static Lifetime
 
 ```Rust
 let s: &'static str = "I have a static lifetime.";
 ```
 
-#### Generic Type Parameters, Trait Bounds, and Lifetimes Together
+### Generic Type Parameters, Trait Bounds, and Lifetimes Together
 
 ```Rust
 use std::fmt::Display;
@@ -2156,9 +1973,9 @@ fn longest_with_an_announcement<'a, T>(x: &'a str, y: &'a str, ann: T) -> &'a st
 }
 ```
 
-## Writing Automated Tests
+# Writing Automated Tests
 
-### How to Write Tests
+## How to Write Tests
 
 - Set up needed data or state
 - Run the code you want to test
@@ -2261,15 +2078,15 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
 
 - The attribute `cfg` stands for configuration and tells Rust that the following item should only be included given a certain configuration option. In this case, the configuration option is `test`, which is provided by Rust for compiling and running tests.
 
-### Controlling How Tests Are Run
+## Controlling How Tests Are Run
 
-#### Running test in Parallel or Consecutively
+### Running test in Parallel or Consecutively
 
 ```bash
 $cargo test -- --test-threads=1
 ```
 
-#### Showing Function Output
+### Showing Function Output
 
 ```Rust
 fn prints_and_returns_10(a: i32) -> i32 {
@@ -2335,7 +2152,7 @@ failures:
 test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
 ```
 
-#### Running a Subtest by name
+### Running a Subtest by name
 
 ```Rust
 pub fn add_two(a: i32) -> i32 {
@@ -2377,7 +2194,7 @@ test tests::add_three_and_two ... ok
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out
 ```
 
-#### Ignoring Some Tests Unless Specifically Requested
+### Ignoring Some Tests Unless Specifically Requested
 
 ```Rust
 #[test]
@@ -2392,7 +2209,7 @@ fn expensive_test() {
 }
 ```
 
-#### Integration Tests
+### Integration Tests
 
 - Integration tests are entirely external to your library
 - Integration tests use your library in the same way any other code would, which means they can only call functions that are part of your library’s public API.
@@ -2400,9 +2217,9 @@ fn expensive_test() {
 - Each file in the `tests` directory is compiled as its own separate crate.
 - Files in subdirectories of the `tests` directory don’t get compiled as separate crates or have sections in the test output.
 
-## Functional Language Features: Iterators and Closures
+# Functional Language Features: Iterators and Closures
 
-### Closueres: Anonymous Functions that Can Capture Their Environment
+## Closueres: Anonymous Functions that Can Capture Their Environment
 
 - The same as *lambda*s in python.
 
@@ -2436,7 +2253,7 @@ fn generate_workout(intensity: u32, random_number: u32) {
 }
 ```
 
-#### Closure Type Inference and Annotation
+### Closure Type Inference and Annotation
 
 - Closures don’t require you to annotate the types of the parameters or the return value like `fn` functions do.
 
@@ -2459,7 +2276,7 @@ let add_one_v3 = |x|             { x + 1 };
 let add_one_v4 = |x|               x + 1  ;
 ```
 
-#### Storing Closures Using Generic Parameters and the `Fn` Traits
+### Storing Closures Using Generic Parameters and the `Fn` Traits
 
 - All closures implement at least one of the traits: `Fn`, `FnMut`, or `FnOnce`.
 
@@ -2518,7 +2335,7 @@ fn generate_workout(intensity: u32, random_number: u32) {
 }
 ```
 
-#### Capturing the Enviroment with Closures
+### Capturing the Enviroment with Closures
 
 ```Rust
 fn main() {
@@ -2552,7 +2369,7 @@ error[E0434]: can't capture dynamic environment in a fn item; use the || { ...
 
 - If you want to force the closure to take ownership of the values it uses in the environment, you can use the `move` keyword before the parameter list.
 
-### Processing a Series of Items with Iterators
+## Processing a Series of Items with Iterators
 
 ```Rust
 let v1 = vec![1, 2, 3];
@@ -2616,7 +2433,7 @@ fn filters_by_size() {
 }
 ```
 
-### Comparing Performance: Loop vs. Iterators
+## Comparing Performance: Loop vs. Iterators
 
 - Conclusion first: The iterator version is slightly faster.
 
@@ -2626,9 +2443,9 @@ fn filters_by_size() {
 
     > In general, C++ implementations obey the zero-overhead principle: What you don’t use, you don’t pay for. And further: What you do use, you couldn’t hand code any better.
 
-## More about Cargo and Crates.io
+# More about Cargo and Crates.io
 
-### Release Publish
+## Release Publish
 
 - First, Distinguishing production and debug, with the optimize level.
 
@@ -2695,7 +2512,7 @@ license = "****"
 - To remove versions from crates.io, use `cargo yank --vers a.b.c`
     - undo it: `cargo yank --vers a.b.c --undo`
 
-### Cargo Workspaces
+## Cargo Workspaces
 
 - A *workspace* is a set of packages that share the same *Cargo.lock*, and output directory.
 
@@ -2737,7 +2554,7 @@ add-one = { path = "../add-one" }
 ; -------------------------
 ```
 
-### Installing Binaries from Crates.io
+## Installing Binaries from Crates.io
 
 ```Bash
 $ cargo install ripgrep
@@ -2749,18 +2566,18 @@ Updating registry `https://github.com/rust-lang/crates.io-index`
   Installing ~/.cargo/bin/rg
 ```
 
-## Smart Pointers
+# Smart Pointers
 
 - A difference between references and smart pointers is that references are pointers that only borrow data; in contrast, in many cases, smart pointers own the data they point to.
 
-### Using `Box<T>` to Point to Data on the Heap
+## Using `Box<T>` to Point to Data on the Heap
 
 - Boxes don’t have performance overhead, other than storing their data on the heap instead of on the stack. But they don’t have many extra capabilities either. You’ll use them most often in these situations:
     - When you have a type whose size can’t be known at compile time and you want to use a value of that type in a context that requires an exact size
     - When you have a large amount of data and you want to transfer ownership but ensure the data won’t be copied when you do so
     - When you want to own a value and you care only that it’s a type that implements a particular trait rather than being of a specific type
 
-#### Usage of `Box<T>`
+### Usage of `Box<T>`
 
 ```Rust
 fn main() {
@@ -2769,7 +2586,7 @@ fn main() {
 }
 ```
 
-#### Enabing Recursive Type with Boxes
+### Enabing Recursive Type with Boxes
 
 - *cons list*
     - A *cons list* is a data structure that comes from Lisp
@@ -2792,7 +2609,7 @@ fn main() {
 }
 ```
 
-### Treating Smart Pointer Like Regular References with the `Deref` Trait
+## Treating Smart Pointer Like Regular References with the `Deref` Trait
 
 - Implementing the `Deref` trait allows you to customize the behavior of the dereference operator, `*` (as opposed to the multiplication or glob operator).
 
@@ -2836,7 +2653,7 @@ fn main() {
     - The first two cases are the same except for mutability.
     - For the third case: Rust will also coerce a mutable reference to an immutable one. But the reverse is not possible.
 
-### Running Code on Cleanup with the `Drop` Trait
+## Running Code on Cleanup with the `Drop` Trait
 
 ```Rust
 struct CustomSmartPointer {
@@ -2873,7 +2690,7 @@ Dropping CustomSmartPointer with data `my stuff`!
     }
     ```
 
-### `Rc<T>`, the Reference Counted Smart Pointer
+## `Rc<T>`, the Reference Counted Smart Pointer
 
 - To enable multiple ownership, `Rc<T>` is used, which is an abbreviation for *reference counting*.
     - The `Rc<T>` type keeps track of the number of references to a value which determines whether or not a value is still in use.
@@ -2899,7 +2716,7 @@ fn main() {
     - The call to `Rc::clone` only increments the reference count, which doesn’t take much time.
     - We could have called `a.clone()`, but just use `Rc::clone` following the convention to make a difference
 
-### `RefCell<T>` and the Interior Mutability Pattern
+## `RefCell<T>` and the Interior Mutability Pattern
 
 - *Interior mutability* is a design pattern in Rust that allows you to mutate data even when there are immutable references to that data; normally, this action is disallowed by the borrowing rules.
     - To mutate data, the pattern uses `unsafe` code inside a data structure to bend Rust’s usual rules that govern mutation and borrowing.
@@ -2913,11 +2730,11 @@ fn main() {
     - `Box<T>` allows immutable or mutable borrows checked at compile time; `Rc<T>` allows only immutable borrows checked at compile time; `RefCell<T>` allows immutable or mutable borrows checked at runtime.
     - Because `RefCell<T>` allows mutable borrows checked at runtime, you can mutate the value inside the `RefCell<T>` even when the `RefCell<T>` is immutable.
 
-#### A Use Case for Interior Mutability: Mock Objects
+### A Use Case for Interior Mutability: Mock Objects
 
 - A *test double* is the general programming concept for a type used in place of another type during testing. *Mock objects* are specific types of test doubles that record what happens during a test so you can assert that the correct actions took place.
 
-#### Having Multiple Owners of Mutable Data by `Rc<T>` and `RefCell<T>`
+### Having Multiple Owners of Mutable Data by `Rc<T>` and `RefCell<T>`
 
 ```Rust
 #[derive(Debug)]
@@ -2946,7 +2763,7 @@ fn main() {
 }
 ```
 
-### Reference Cycles
+## Reference Cycles
 
 - Rust’s memory safety guarantees make it difficult, but not impossible, to accidentally create memory that is never cleaned up (aka *memory leak*).
 
@@ -3005,7 +2822,7 @@ b rc count after changing a = 2
 a rc count after changing a = 2
 ```
 
-#### Preventing Reference Cycles
+### Preventing Reference Cycles
 
 - Turning `Rc<T>` into a `Weak<T>`, which is cleaned up with no guarantee that the `weak_count` is zero by calling `Rc::downgrade`.
 
@@ -3013,11 +2830,11 @@ a rc count after changing a = 2
 
 - Use `upgrade` on a `Weak<T>` to ensure that the reference not dropped.
 
-## Fearless Concurrency
+# Fearless Concurrency
 
 - Handling concurrent programming safely and efficiently is another of Rust’s major goals.
 
-### Using Threads to Run Code Simultaneously
+## Using Threads to Run Code Simultaneously
 
 - Rust standard library only provides an implementation of 1:1 threading (which means, one operating system thread per one language thread)
 
@@ -3154,7 +2971,7 @@ fn main() {
 }
 ```
 
-### Extensible Concurrency
+## Extensible Concurrency
 
 - Transfer ownership between threads with `Send`
     - The `Send` marker trait indicates that ownership of the type implementing `Send` can be transferred between threads.
@@ -3166,7 +2983,7 @@ fn main() {
 - Types made up of `Send` and `Sync` are also `Send` and `Sync`
     - do not implement those trait manuallay.
 
-## OOP
+# OOP
 
 - Object-oriented programs are made up of objects. An object packages both data and the procedures that operate on that data.
 
@@ -3179,9 +2996,9 @@ fn main() {
     - The return type isn’t `Self`.
     - There are no generic type parameters.
 
-## Patterns and Matching
+# Patterns and Matching
 
-### All the Places Patterns Can Be Used
+## All the Places Patterns Can Be Used
 
 - `if let`
 
@@ -3221,7 +3038,7 @@ while let Some(top) = stack.pop() {
 }
 ```
 
-### Refutability: Whether a Pattern Might Fail to Match
+## Refutability: Whether a Pattern Might Fail to Match
 
 - Patterns come in two forms: refutable and irrefutable.
     - Patterns that will match for any possible value passed are *irrefutable*.
@@ -3231,7 +3048,7 @@ while let Some(top) = stack.pop() {
 
 - The `if let` and `while let` expressions only accept refutable patterns, because by definition they’re intended to handle possible failure: the functionality of a conditional is in its ability to perform differently depending on success or failure.
 
-### Pattern Syntax
+## Pattern Syntax
 
 ```Rust
 let x = 1;
@@ -3295,9 +3112,9 @@ match msg {
 }
 ```
 
-## Advanced
+# Advanced
 
-### Unsafe
+## Unsafe
 
 - Unsafe Rust exists because, by nature, static analysis is conservative.
 
@@ -3308,7 +3125,7 @@ match msg {
     - Implement an unsafe trait
     - Access fields of `union`s
 
-#### Dereferencing a Raw Pointer
+### Dereferencing a Raw Pointer
 
 ```Rust
 
@@ -3385,7 +3202,7 @@ void add_to_count(uint32_t inc) {
 }
 ```
 
-### Advanced Types
+## Advanced Types
 
 ```Rust
 type Kilometers = i32;
@@ -3409,7 +3226,7 @@ pub trait Write {
 }
 ```
 
-### Advanced Function and Closures
+## Advanced Function and Closures
 
 ```Rust
 fn add_one(x: i32) -> i32 {
@@ -3431,7 +3248,7 @@ fn returns_closure() -> Box<dyn Fn(i32) -> i32> {
 }
 ```
 
-### Macros
+## Macros
 
 - The term *macro* refers to a family of features in Rust: *declarative* macros with `macro_rules!` and three kinds of procedural macros
 - Three kinds of *procedural macros*:
@@ -3444,7 +3261,7 @@ fn returns_closure() -> Box<dyn Fn(i32) -> i32> {
     - Also, macros are expanded before the compiler interprets the meaning of the code, so a macro can, for example, implement a trait on a given type. A function can’t, because it gets called at runtime and a trait needs to be implemented at compile time.
     - you must define macros or bring them into scope before you call them in a file, as opposed to functions you can define anywhere and call anywhere.
 
-#### Declarative Macros
+### Declarative Macros
 
 - The most widely used form of macros in Rust is *declarative* macros. At their core, declarative macros allow you to write something similar to a Rust `match` expression.
 
@@ -3466,7 +3283,7 @@ macro_rules! vec {
 }
 ```
 
-#### Procedural Macros
+### Procedural Macros
 
 - *procedural* macros, which act more like functions (and are a type of procedure). Procedural macros accept some code as an input, operate on that code, and produce some code as an output rather than matching against patterns and replacing the code with other code as declarative macros do.
 
@@ -3553,12 +3370,12 @@ let sql = sql!(SELECT * FROM posts WHERE id=1);
 pub fn sql(input: TokenStream) -> TokenStream {
 ```
 
-## Appendix
+# Appendix
 
-### A-Keywords
+## A-Keywords
 
-### B-Operators and Symbols
+## B-Operators and Symbols
 
-### C-Derivable Traits
+## C-Derivable Traits
 
-### D-Useful Development Tools
+## D-Useful Development Tools

@@ -1,13 +1,3 @@
-
-<!-- @import "[TOC]" {cmd="toc" depthFrom=1 depthTo=6 orderedList=true} -->
-
-<!-- code_chunk_output -->
-
-1. [Alignment / 对齐](#alignment-对齐)
-2. [I/O Buffer / I/O缓冲区](#io-buffer-io缓冲区)
-
-<!-- /code_chunk_output -->
-
 # Alignment / 对齐
 
 + 第一个成员在与结构体变量偏移量为0的地址处。

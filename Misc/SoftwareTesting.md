@@ -1,35 +1,8 @@
 # Software Testing
 
-## Contents
+# PIE model
 
-<!-- @import "[TOC]" {cmd="toc" depthFrom=1 depthTo=6 orderedList=false} -->
-
-<!-- code_chunk_output -->
-
-- [Software Testing](#software-testing)
-  - [Contents](#contents)
-  - [PIE model](#pie-model)
-    - [Types of Bugs](#types-of-bugs)
-    - [PIE](#pie)
-  - [White-Box Testing](#white-box-testing)
-    - [Graphs in Testing](#graphs-in-testing)
-    - [Graph Coverage Criteria](#graph-coverage-criteria)
-    - [Structural Coverage](#structural-coverage)
-    - [Control Flow Graph](#control-flow-graph)
-    - [Data Flow Coverage](#data-flow-coverage)
-  - [Black-Box Testing](#black-box-testing)
-    - [Random Testing](#random-testing)
-    - [Equivalence Partition](#equivalence-partition)
-    - [Combinatorial Testing](#combinatorial-testing)
-  - [Functional Testing](#functional-testing)
-    - [Brief](#brief)
-
-<!-- /code_chunk_output -->
-
-
-## PIE model
-
-### Types of Bugs
+## Types of Bugs
 
 - Fault:
     - A static defect in the software.
@@ -38,7 +11,7 @@
 - Failure:
     - External, incorrect behavior with respect to the requirements or other description of the expected behavior.
 
-### PIE
+## PIE
 
 - Execution/Reachability:
     - The location or locations in the program that contain the fault must be reached.
@@ -47,16 +20,16 @@
 - Propagation:
     - The infected state must propagate to cause some output of the program to be incorrect.
 
-## White-Box Testing
+# White-Box Testing
 
-### Graphs in Testing
+## Graphs in Testing
 - Software testing is just convert the software into a graph, and then cover it.
 - Test Path:
     - A path that starts at an initial vertex and ends at a final vertex.
     - Represent execution of test cases.
     - Some test paths can be executed by many tests, and some test paths cannot be executed by any tests.
 
-### Graph Coverage Criteria
+## Graph Coverage Criteria
 - Reach:
     - Syntactic reach: A path exists in the graph.
     - Semantic reach: A test exists that can execute that path.
@@ -80,7 +53,7 @@
     - Satisfaction:
         - Given a set TR of test requirements for a criterion C, a set of tests T satisfies C on a graph if and only if for every test requirement in TR, there is a test path in path(T) that meets the test requirement tr.
     
-### Structural Coverage
+## Structural Coverage
 - Vertex Courage(VC)
     - Test set T satisfies vertex coverage on graph G if and only if for every syntactically reachable vertex v in V, there is a path p in path(T) such that p covers v.
     - TR contains each reachable vertex in G.
@@ -100,7 +73,7 @@
     - Thus n1PC >= n2PC, if n1 >= n2.
     - C1 >= C2 does not imply that T1 satisfying C1 can detect any fault detected by T2 which satisfies C2.
 
-### Control Flow Graph
+## Control Flow Graph
 - A control flow graph(CFG) is a representation, using graph notation, of all paths that might be traversed through a program during its execution.
     - Vertex:
         - Statement
@@ -112,7 +85,7 @@
         - Jump 
         - Call 
 
-### Data Flow Coverage
+## Data Flow Coverage
 - Data Flow
     - Beyond structure
     - Goal: Try to ensure that values are computed and used correctly
@@ -134,9 +107,9 @@
     - All-du-paths coverage(ADUPC): For each set S = du(ni, nj, v), TR contains every path d in S.
 
 
-## Black-Box Testing
+# Black-Box Testing
 
-### Random Testing
+## Random Testing
 - Test cases are generated purely at random
     - Input domain must be known
     - Pick random points within input domain 
@@ -169,7 +142,7 @@
         - Select a test case with the maximum sum of hamming distance to existed test cases
         - Repeat...
 
-### Equivalence Partition
+## Equivalence Partition
 - Equivalence partition 
     - Can be equally applied at several levels of testing:
         - Unit 
@@ -205,7 +178,7 @@
     - Modeling can be based on requirements, not implementation 
     - The same parameter may appear in multiple characteristics, so it's harder to translate values to test cases 
 
-### Combinatorial Testing
+## Combinatorial Testing
 - Fixed strength combinatorial testing 
     - Pair-wise testing 
     - T-way combinatorial testing 
@@ -215,9 +188,9 @@
     - Do not consider special information of inputs
 
 
-## Functional Testing
+# Functional Testing
 
-### Brief
+## Brief
 - Functional testing is a quality assurance (QA) process and a type of black-box testing that bases its test cases on the specifications of the software component under test. 
 - Functions are tested by feeding them input and examining the output, and internal program structure is rarely considered (unlike white-box testing). 
 - Functional testing usually describes what the system does.

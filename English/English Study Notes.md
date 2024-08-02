@@ -1,45 +1,10 @@
 # Study English
 
-<!-- @import "[TOC]" {cmd="toc" depthFrom=1 depthTo=6 orderedList=false} -->
+# Class Notes
 
-<!-- code_chunk_output -->
+## Fashion in the workspace
 
-* [Study English](#study-english)
-  + [Class Notes](#class-notes)
-    - [Fashion in the workspace](#fashion-in-the-workspace)
-      - [Jobs with uniforms](#jobs-with-uniforms)
-      - [Jobs with formal dress codes](#jobs-with-formal-dress-codes)
-      - [Jobs with casual dress codes](#jobs-with-casual-dress-codes)
-      - [Formal dress](#formal-dress)
-      - [Casual dress](#casual-dress)
-      - [Under casual](#under-casual)
-      - [Other words](#other-words)
-    - [Fat Club](#fat-club)
-    - [Cooking & Recipes](#cooking-recipes)
-    - [Manners](#manners)
-    - [Figures, punctuation marks, signs & symbols](#figures-punctuation-marks-signs-symbols)
-    - [At the office](#at-the-office)
-    - [Rules](#rules)
-    - [Popular Games](#popular-games)
-    - [Characters & Personality](#characters-personality)
-    - [Travel & Holidays](#travel-holidays)
-    - [Stereotypes](#stereotypes)
-    - [What have you done](#what-have-you-done)
-    - [Then & Now](#then-now)
-    - [Points of View](#points-of-view)
-    - [Answering Question](#answering-question)
-    - [Consequences](#consequences)
-    - [Miscellaneous](#miscellaneous)
-  + [Slang](#slang)
-  + [Common phrase](#common-phrase)
-
-<!-- /code_chunk_output -->
-
-## Class Notes
-
-### Fashion in the workspace
-
-#### Jobs with uniforms
+### Jobs with uniforms
 
 * Solders / Military personnel 战士，军事人员
 * Police offices
@@ -55,7 +20,7 @@
 * Pilots & Cabin crew 飞行员 & 机组人员
 * Drivers
 
-#### Jobs with formal dress codes
+### Jobs with formal dress codes
 
 * Manager / Supervisor 导师，监工 / Director
 * Financial advisors 财务顾问
@@ -64,14 +29,14 @@
 * Government officials
 * Shop assistants (High str. or Chain stores)
 
-#### Jobs with casual dress codes
+### Jobs with casual dress codes
 
 * Teachers
 * Office workers
 * Shop assistants (Boutique = Independent shop)
 * Market vendors
 
-#### Formal dress
+### Formal dress
 
 * High-heels 高跟鞋
 * Business suit
@@ -84,7 +49,7 @@
 * Tuxedo
 * Brooch 胸针
 
-#### Casual dress
+### Casual dress
 
 * T-shirts
 * Polo shirts
@@ -99,7 +64,7 @@
 * Capri pants 七分裤
 * Dressy sandals 凉鞋
 
-#### Under casual
+### Under casual
 
 * Flip flops 拖鞋
 * Halter / Halter tops 吊带衫
@@ -111,7 +76,7 @@
 * Baseball caps 棒球帽
 * Beanies 无檐帽 (a small close-fitting hat worn on the back of the head)
 
-#### Other words
+### Other words
 
 * Image consultants / Career coaches 形象顾问 
     - Charge a fee for giving work-related fashion advice
@@ -122,7 +87,7 @@
 * Thong / G-string 丁字裤
 * Attire /ə'taɪə(r)/ 服装，着装
 
-### Fat Club
+## Fat Club
 
 * Obesity /əʊ'biːsəti/ (过度)肥胖
 * Struggle 搏斗，挣扎
@@ -150,7 +115,7 @@
 * Lollipops /'lɒli.pɒp/ 棒棒糖
 * Sausages /'sɒsɪdʒ/ 香肠
 
-### Cooking & Recipes
+## Cooking & Recipes
 
 * Fry 油炸
 * Deep fry 
@@ -179,7 +144,7 @@
 * Stir fry 大火炒
 * Steering 方向盘
 
-### Manners
+## Manners
 
 * not much = nothing much 没什么事
 * Slurp (吃东西发出)啧啧声
@@ -192,7 +157,7 @@
 * Etiquette /'etɪket/ 礼仪
 * Hierarchy /'haɪə.rɑː(r)ki/ 层次体系；统治集团；等级制度
 
-### Figures, punctuation marks, signs & symbols
+## Figures, punctuation marks, signs & symbols
 
 * Currency
   + Dollar
@@ -245,7 +210,7 @@
   + Dash/Hypen -
   + Underscore _
 
-### At the office
+## At the office
 
 * Job-Related works
   + Company/Corporation/Oraganisation
@@ -269,7 +234,7 @@
   + My job involves ... (doing)
   + It's up to me to ... (do)
 
-### Rules
+## Rules
 
 * Postive
   + Must
@@ -292,7 +257,7 @@
   + May/ Could I ...
   + Am I allowed to ....
 
-### Popular Games
+## Popular Games
 
 * Poker
   + A game played using a deck of cards where players try to win as many chips (round pieces of plastic) as  they can
@@ -330,7 +295,7 @@
 * Chinese Checkers 跳棋
 * Bedroom/Kinky
 
-### Characters & Personality
+## Characters & Personality
 
 * Confident
 * Detailed 细致的
@@ -354,7 +319,7 @@
 * Extroverted 外向的
 * Introverted 内向的
 
-### Travel & Holidays
+## Travel & Holidays
 
 * Trunk = Boot（u.k.） 树干；后备箱；行李箱
 * Traveling light
@@ -387,7 +352,7 @@
 * Suitcase 栏杆箱
 * Valet 泊车员，仆从 n； 服侍 v
 
-### Stereotypes
+## Stereotypes
 
 * A stereotypes is a generalisation of a particular group of people i.e. applying some kind of belief or idea about everyone belonging in this group
   + All Americans own a gun
@@ -420,7 +385,7 @@
 * Arrogant /'ærəɡənt/ 傲慢的，自大的
 * Casual
 
-### What have you done
+## What have you done
 
 * I've been doing
 * I've done
@@ -432,7 +397,7 @@
 * You cannot go offline.
 * Work at/from(preferred) home
 
-### Then & Now
+## Then & Now
 
 * I used to swim a lot
 * People used to work harder
@@ -447,7 +412,7 @@
 * Duodecimal 十二进制
 * Heximal
 
-### Points of View
+## Points of View
 
 * POV -- the abbreviation of Points of View.
 * Positive:
@@ -468,7 +433,7 @@
 * pollutant 污染物
 * convincing 令人信服
 
-### Answering Question
+## Answering Question
 
 * mustang /'mʌstæŋ/ 野马 an American feral horse which is typically small and lightly built.
 * state-owned companies 国企
@@ -483,7 +448,7 @@
 * in time = early enough; not late
 * on time = punctually; according to the schedule
 
-### Consequences
+## Consequences
 
 * Consequence 后果，结论
 * sink 沉，水槽 (sink leaks)
@@ -507,7 +472,7 @@
 * I'll be punished by my teacher
 * I'll quit my job
 
-### Crime
+## Crime
 
 * Police tape 警戒带
 * Jail / Prison
@@ -550,7 +515,7 @@
 + Badge /bædʒ/ 标记，徽章
 + ID Badge 身份证
 
-### Miscellaneous
+## Miscellaneous
 
 * Envy /'envi/ 嫉妒，羡慕
 * Dapper /'dæpə(r)/ 精致的 (neat and trim in dress and appearance (typically used of a man))
@@ -562,7 +527,7 @@
 * Change of heart 改变心意
 * Conundrum /kə'nʌndrəm/ 谜语
 
-## Slang
+# Slang
 
 * Belly up - cause something to go wrong and fail
   + Jack completely *bellied up* the project and lost a major client.
@@ -578,7 +543,7 @@
   + Having messed up the project, there's *fat chance* that Jack will get a promotion now.
 * Get a room - Don't be over-intimate in the public 
 
-## Common phrase
+# Common phrase
 
 * You have natural good fashion sense.
 * Most office jobs require you to wear professional attire.

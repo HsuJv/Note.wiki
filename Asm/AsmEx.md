@@ -1,18 +1,4 @@
-<!-- MarkdownTOC -->
-
-- [Chapter 06:](#chapter-06)
-- [Chapter 08:](#chapter-08)
-- [Chapter 09-1:](#chapter-09-1)
-- [Chapter 09-2:](#chapter-09-2)
-- [Chapter 10-1:](#chapter-10-1)
-- [Chapter 10-2:](#chapter-10-2)
-- [Chapter 14:](#chapter-14)
-- [Chapter 15:](#chapter-15)
-
-<!-- /MarkdownTOC -->
-
-
-### Chapter 06: 
+# Chapter 06: 
     > 程序如下, 编写code段中的代码, 将a段和b段的数据依次相加, 将结果存到d段中
 
 ```
@@ -71,7 +57,7 @@ s2:
 
 [Return To Notes](Asm#%E5%8C%85%E5%90%AB%E5%A4%9A%E4%B8%AA%E6%AE%B5%E7%9A%84%E7%A8%8B%E5%BA%8F)
 
-### Chapter 08: 
+# Chapter 08: 
     > Power idea 公司从1975年成立一直到1995年的基本情况如下
     > 
     > 年份    收入(千美元)     雇佣(人)       人均收入(千美元)
@@ -151,7 +137,7 @@ l2:
 
 [Return To Notes](Asm#%E6%95%B0%E6%8D%AE%E5%A4%84%E7%90%86%E7%9A%84%E4%B8%A4%E4%B8%AA%E5%9F%BA%E6%9C%AC%E9%97%AE%E9%A2%98)
 
-### Chapter 09-1: 
+# Chapter 09-1: 
     > 分析下面程序, 在运行前思考, 这个程序可以正确返回吗？
     > 运行后思考, 为什么会是这种结果？
 
@@ -188,7 +174,7 @@ end start
 
 [Return To Notes](Asm#%E8%BD%AC%E7%A7%BB%E6%8C%87%E4%BB%A4%E7%9A%84%E5%8E%9F%E7%90%86)
 
-### Chapter 09-2:
+# Chapter 09-2:
     > 编程。在屏幕中间分别显示绿色, 绿底红色, 白底蓝色的字符串'Welcome to 
     > masm!'
     > 
@@ -218,7 +204,7 @@ end start
 
 [Return To Notes](Asm#%E8%BD%AC%E7%A7%BB%E6%8C%87%E4%BB%A4%E7%9A%84%E5%8E%9F%E7%90%86)
 
-### Chapter 10-1:
+# Chapter 10-1:
     > 编写一个通用的子程序来实现显示字符串的功能
     > 子程序描述: 
     > 功能: 在指定的位置, 用指定的颜色, 显示一个用0结束的字符串
@@ -260,7 +246,7 @@ trans:
 
 [Return To Notes](Asm#call%E5%92%8Cret%E6%8C%87%E4%BB%A4)
 
-### Chapter 10-2:
+# Chapter 10-2:
     > 编写一个通用的子程序来实现不会溢出的除法运算, 被除数为dword型, 除数为word
     > 型, 结果为dword型
     > 参数: (ax) = dword型数据的低16位
@@ -300,7 +286,7 @@ trans:
 [Return To Notes](Asm#call%E5%92%8Cret%E6%8C%87%E4%BB%A4)
 
 
-### Chapter 14:
+# Chapter 14:
     > 在CMOS RAM中, 存放着当前时间:
     > 秒: 00h
     > 分: 02h 
@@ -339,7 +325,7 @@ trans:
 [Return To Notes](Asm#%E7%AB%AF%E5%8F%A3)
 
 
-### Chapter 15:
+# Chapter 15:
     > 在屏幕中依次显示'a' - 'z', 并可以让人看清
     > 在显示过程中, 按下Esc键后改变颜色
 

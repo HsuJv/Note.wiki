@@ -1,74 +1,6 @@
-<!-- MarkdownTOC -->
+# OllyDbg
 
-- [OllyDbg](#ollydbg)
-    - [调试器命令](#%E8%B0%83%E8%AF%95%E5%99%A8%E5%91%BD%E4%BB%A4)
-    - [入口点](#%E5%85%A5%E5%8F%A3%E7%82%B9)
-    - [Base Camp](#base-camp)
-    - [快速查找指定代码的方法](#%E5%BF%AB%E9%80%9F%E6%9F%A5%E6%89%BE%E6%8C%87%E5%AE%9A%E4%BB%A3%E7%A0%81%E7%9A%84%E6%96%B9%E6%B3%95)
-- [小端标记法](#%E5%B0%8F%E7%AB%AF%E6%A0%87%E8%AE%B0%E6%B3%95)
-    - [字节序](#%E5%AD%97%E8%8A%82%E5%BA%8F)
-- [栈帧](#%E6%A0%88%E5%B8%A7)
-- [函数调用约定](#%E5%87%BD%E6%95%B0%E8%B0%83%E7%94%A8%E7%BA%A6%E5%AE%9A)
-    - [cdecl](#cdecl)
-    - [stdcall](#stdcall)
-    - [fastcall](#fastcall)
-- [PE文件格式](#pe%E6%96%87%E4%BB%B6%E6%A0%BC%E5%BC%8F)
-    - [*PE\(Portable Executable\)* 文件](#peportable-executable-%E6%96%87%E4%BB%B6)
-    - [PE文件种类](#pe%E6%96%87%E4%BB%B6%E7%A7%8D%E7%B1%BB)
-    - [基本结构](#%E5%9F%BA%E6%9C%AC%E7%BB%93%E6%9E%84)
-    - [VA & RVA](#va--rva)
-    - [PE头](#pe%E5%A4%B4)
-    - [映像\(Image\)](#%E6%98%A0%E5%83%8Fimage)
-    - [IAT](#iat)
-    - [EAT](#eat)
-- [运行时压缩](#%E8%BF%90%E8%A1%8C%E6%97%B6%E5%8E%8B%E7%BC%A9)
-    - [数据压缩](#%E6%95%B0%E6%8D%AE%E5%8E%8B%E7%BC%A9)
-    - [运行时压缩器](#%E8%BF%90%E8%A1%8C%E6%97%B6%E5%8E%8B%E7%BC%A9%E5%99%A8)
-    - [跟踪UPX文件](#%E8%B7%9F%E8%B8%AAupx%E6%96%87%E4%BB%B6)
-- [基址重定位表](#%E5%9F%BA%E5%9D%80%E9%87%8D%E5%AE%9A%E4%BD%8D%E8%A1%A8)
-    - [PE重定位](#pe%E9%87%8D%E5%AE%9A%E4%BD%8D)
-- [从可执行文件中删除.reloc节区](#%E4%BB%8E%E5%8F%AF%E6%89%A7%E8%A1%8C%E6%96%87%E4%BB%B6%E4%B8%AD%E5%88%A0%E9%99%A4reloc%E8%8A%82%E5%8C%BA)
-    - [.reloc节区](#reloc%E8%8A%82%E5%8C%BA)
-    - [删除.reloc节区的操作](#%E5%88%A0%E9%99%A4reloc%E8%8A%82%E5%8C%BA%E7%9A%84%E6%93%8D%E4%BD%9C)
-- [UPack PE文件头详细分析](#upack-pe%E6%96%87%E4%BB%B6%E5%A4%B4%E8%AF%A6%E7%BB%86%E5%88%86%E6%9E%90)
-    - [UPack](#upack)
-    - [分析UPack的PE文件头](#%E5%88%86%E6%9E%90upack%E7%9A%84pe%E6%96%87%E4%BB%B6%E5%A4%B4)
-- [内嵌补丁](#%E5%86%85%E5%B5%8C%E8%A1%A5%E4%B8%81)
-- [Windows消息钩取](#windows%E6%B6%88%E6%81%AF%E9%92%A9%E5%8F%96)
-    - [消息钩子](#%E6%B6%88%E6%81%AF%E9%92%A9%E5%AD%90)
-- [dll注入](#dll%E6%B3%A8%E5%85%A5)
-    - [dll注入](#dll%E6%B3%A8%E5%85%A5-1)
-    - [CreateRemoteThread\(\)](#createremotethread)
-    - [AppInit_DLLs](#appinitdlls)
-    - [SetWindowsHookEx\(\)](#setwindowshookex)
-- [dll卸载](#dll%E5%8D%B8%E8%BD%BD)
-    - [dll卸载](#dll%E5%8D%B8%E8%BD%BD-1)
-    - [dll卸载实例](#dll%E5%8D%B8%E8%BD%BD%E5%AE%9E%E4%BE%8B)
-- [通过修改PE加载dll](#%E9%80%9A%E8%BF%87%E4%BF%AE%E6%94%B9pe%E5%8A%A0%E8%BD%BDdll)
-    - [准备](#%E5%87%86%E5%A4%87)
-    - [修改](#%E4%BF%AE%E6%94%B9)
-- [代码注入](#%E4%BB%A3%E7%A0%81%E6%B3%A8%E5%85%A5)
-        - [代码注入](#%E4%BB%A3%E7%A0%81%E6%B3%A8%E5%85%A5-1)
-    - [dll注入与代码注入](#dll%E6%B3%A8%E5%85%A5%E4%B8%8E%E4%BB%A3%E7%A0%81%E6%B3%A8%E5%85%A5)
-        - [示例及分析\(CodeInjection.cpp\)](#%E7%A4%BA%E4%BE%8B%E5%8F%8A%E5%88%86%E6%9E%90codeinjectioncpp)
-- [API钩取](#api%E9%92%A9%E5%8F%96)
-    - [钩取](#%E9%92%A9%E5%8F%96)
-    - [API](#api)
-    - [API钩取](#api%E9%92%A9%E5%8F%96-1)
-- [调试法: 记事本WriteFile\(\) API钩取](#%E8%B0%83%E8%AF%95%E6%B3%95-%E8%AE%B0%E4%BA%8B%E6%9C%ACwritefile-api%E9%92%A9%E5%8F%96)
-    - [关于调试器的说明](#%E5%85%B3%E4%BA%8E%E8%B0%83%E8%AF%95%E5%99%A8%E7%9A%84%E8%AF%B4%E6%98%8E)
-    - [调试技术流程](#%E8%B0%83%E8%AF%95%E6%8A%80%E6%9C%AF%E6%B5%81%E7%A8%8B)
-    - [示例代码](#%E7%A4%BA%E4%BE%8B%E4%BB%A3%E7%A0%81)
-- [IAT钩取: 计算器显示中文数字](#iat%E9%92%A9%E5%8F%96-%E8%AE%A1%E7%AE%97%E5%99%A8%E6%98%BE%E7%A4%BA%E4%B8%AD%E6%96%87%E6%95%B0%E5%AD%97)
-- [API代码修改](#api%E4%BB%A3%E7%A0%81%E4%BF%AE%E6%94%B9)
-    - [原理](#%E5%8E%9F%E7%90%86)
-    - [进程隐藏](#%E8%BF%9B%E7%A8%8B%E9%9A%90%E8%97%8F)
-
-<!-- /MarkdownTOC -->
-
-### OllyDbg
-
-##### 调试器命令
+### 调试器命令
 ``` 
      快捷键        含义
      Ctrl+F2       重新开始调试
@@ -90,23 +22,23 @@
      Ctrl+F12      反复执行Step Over(画面不显示)
 ```
 
-##### 入口点
+### 入口点
 * *EP(Entry Point* 是Windows可执行文件(exe, dll, sys等)的代码入口点, 是执行应用程序时最先执行的代码的起始位置
 * 调试器打开文件时停止的地点即为文件的入口点
 
-##### Base Camp
+### Base Camp
 * 每次重新运行调试器时, 调试都会返回EP处
 * 通过断点, 注释, 标签等方法设置一个Base Camp和不同的Stronghold, 可以方便调试过程
 
-##### 快速查找指定代码的方法
+### 快速查找指定代码的方法
 * 代码执行法: 从Base Camp开始不断按下F8(Step Over), 直到某一步出现要查找的函数的事件, 则该call指令为函数入口点
 * 字符串检索法: 鼠标右键菜单-Seach for-All referenced text strings, 可以在程序中查找指定字符串, 双击即可定位到引用该字符串的函数内部
 * API检索法(1): 鼠标右键菜单-Seach for-All intermodular calls, 找到程序调用的api, 双击定位
 * API检索法(2): 鼠标右键菜单-Seach for-Name in all calls, 找到程序调用的api, 双击定位, 并设置断点, 然后按F9执行, 此时寄存器中esp的值是进程栈的地址, 它记录了调用这个api之后程序返回的地址 
 
-### 小端标记法
+# 小端标记法
 
-##### 字节序
+### 字节序
 * 多字节数据在计算机内存中存储或在网络传输时各个字节的存储顺序
 * 主要分: 小端序(little endian), 大端序(big endian)
 
@@ -129,7 +61,7 @@ str     6       'a''b''c''d''e'     'a''b''c''d''e'
 + 大端序低地址存储数据高位, 高地址存储数据低位
 + 当数据为单一字节时, 无论采用大端序还是小端序, 字节的存储顺序都一样 
 
-### 栈帧
+# 栈帧
 
 + 栈帧就是利用ebp寄存器访问栈内的局部变量, 参数, 函数返回地址等手段
 + 实现栈帧的汇编代码
@@ -147,7 +79,7 @@ str     6       'a''b''c''d''e'     'a''b''c''d''e'
 
 *retn N* : `(eip) = (esp), (esp) = (esp) + 4 + N`
 
-### 函数调用约定
+# 函数调用约定
 
 + *Calling Convention* 即函数调用约定, 它是对函数调用时如何穿参的一种约定
     * 调用函数前先把参数压入栈然后再传递给函数
@@ -156,7 +88,7 @@ str     6       'a''b''c''d''e'     'a''b''c''d''e'
     * 函数执行完毕后, ESP恢复到调用前, 这样可引用的栈的大小才不会缩减
     * 主要的函数调用约定如下: cdecl, stdcall, fastcall
 
-##### cdecl
+### cdecl
 * cdecl是主要用在C语言中的使用方式, 调用者负责处理栈
 * 好处在于, 它可以像C语言的printf()函数一样, 向被调用函数传递长度可变的参数, 这种长度可变的参数在其他调用约定中很难实现
 ```
@@ -167,7 +99,7 @@ push    arg1
 calls   func
 ```
 
-##### stdcall
+### stdcall
 * stdcall方式常用win32 api, 该方式由被调用者负责清理栈.
 * 如果在c语言中想使用stdcall方式编译, 使用关键字_stdcall即可
 ```
@@ -184,37 +116,37 @@ retn    xxx     ; 用retn N指令完成栈的清理
                 ; cdecl方式中该处为retn指令
 ```
 
-##### fastcall
+### fastcall
 * fastcall方式与stdcall方式基本类似, 但是该方式同常使用寄存器(而非栈内存)去传递部分参数(前两个)
 * 若函数有4个参数, 则前2个参数分别用ecx, edx传递
 
-### PE文件格式
+# PE文件格式
 
-##### *PE(Portable Executable)* 文件
+### *PE(Portable Executable)* 文件
 * PE文件是Windows操作系统下使用的可执行文件格式
 * PE文件指32位可执行文件, 也称PE32
 * 64位的可执行文件称为PE+或PE32+
 
-##### PE文件种类
+### PE文件种类
 * 可执行系列: exe, scr
 * 库系列: dll, ocx, cpl, drv
 * 驱动程序系列: sys, vxd
 * 对象文件系列: obj 
 * 根据PE规范, obj也视为PE文件, 但是obj文件本身不能以任何形式执行
 
-##### 基本结构
+### 基本结构
 * 从DOS头(DOS header)到节区头(Section header)是PE头部分
 * 其下的节区合称PE体
 * 文件中使用偏移(offset), 内存中使用VA(Virtual Address)来表示位置
 * 各节区头定义了各节区在文件或内存中的大小, 位置, 属性等
 * PE头与各节区尾部存在一个区域, 称为NULL填充(NULL padding)
 
-##### VA & RVA
+### VA & RVA
 * VA指的是进程虚拟内存的绝对地址, RVA(Relative Virtual Address)指从某个基准位置(ImageBase)开始的相对地址
 * VA和RVA满足: `RVA + ImageBase = VA` 
 * PE头内部信息大多以RVA形式存在
 
-##### PE头
+### PE头
 * DOS头: 考虑PE文件对DOS文件的兼容性, 在PE头最前面添加了IMAGE_DOS_HEADER结构体, 用来扩展已有的DOS EXE头
 ```
 typedef struct _IMAGE_DOS_HEADER {      // DOS .EXE header
@@ -411,13 +343,13 @@ typedef struct _IMAGE_SECTION_HEADER {
     - (1) 查找RVA所在节区
     - (2)使用公司计算文件偏移(RAW): `RAW = RVA - VirtualAddress + PointerToRawData` 
 
-##### 映像(Image)
+### 映像(Image)
 * PE文件加载到内存时, 文件不会原封不动地加载
 * 而要根据节区头定义的节区起始地址, 节区大小等加载
 * 因此, 磁盘文件中的PE与内存中的PE具有不同的形态
 * 将加载到内存中的形态称为"映像"以示区别
 
-##### IAT
+### IAT
 * DLL
     - 16位DOS的时代并不存在DLL(Dynamic Linked Library)的概念, 只有"库(Library)"
     - C语言在使用函数时编译器会先从C库中读取相应函数的二进制代码, 然后插入应用程序
@@ -475,7 +407,7 @@ typedef struct _IMAGE_IMPORT_BY_NAME {
     - 而是直接指向了函数地址
     - [参考资料](https://www.cnblogs.com/night-ride-depart/p/5776107.html)
 
-##### EAT
+### EAT
 + EAT使不同的应用程序可以调用库文件中提供的函数
     * 只有通过EAT才能准确求得从库函数中导出函数的起始地址
     * 与IAT一样, PE文件内的IMAGE_EXPORT_DIRECTORY结构体保存着导出信息
@@ -510,9 +442,9 @@ typedef struct _IMAGE_EXPORT_DIRECTORY {
     * 利用AddressOfFuntions成员转到"函数地址数组"(EAT)
     * 在"函数地址数组"中将刚才的ordinal用作索引, 获得指定函数的起始地址
 
-### 运行时压缩
+# 运行时压缩
 
-##### 数据压缩
+### 数据压缩
 + 无损压缩: 用来缩减文件(数据)的大小, 压缩后的文件更易保管, 移动
     * 最具代表性的无损压缩算法有Run-Length, Lempel-Ziv, Huffman等
     * 此外还有许多其他压缩算法都是在以上三种压缩算法的基础上改造而成的
@@ -521,7 +453,7 @@ typedef struct _IMAGE_EXPORT_DIRECTORY {
     * 有损压缩的数据解压后不能完全恢复原始数据
     * 以mp3为例, 其核心算法通过删除超越人类听觉范围(20~20000Hz)的波长区段来缩减数据大小
 
-##### 运行时压缩器
+### 运行时压缩器
 + 针对可执行文件(PE文件)而言的
     * 运行时压缩文件也是PE文件
     * 内部含有原PE文件与解码程序
@@ -553,7 +485,7 @@ typedef struct _IMAGE_EXPORT_DIRECTORY {
     * 使用现状: 大量应用于对破解很敏感的安全程序; 另一方面, 恶性代码(Trojan, Worm)中也大量使用保护器来防止(或降低)杀毒软件的检测
     * 保护器种类: 有公用程序(UltraProtect, Morphine等), 商业程序(ASProtect, Themida, SVKP等), 还有专门供恶意代码使用的保护器等
 
-##### 跟踪UPX文件
+### 跟踪UPX文件
 + 对于普通的运行时压缩文件, 源文件代码, 数据, 资源解压缩之后, 先设置好IAT再跳转到OEP(源文件的EP: Original Entry Point)
 + 快速查找UPX OEP方法:
     * 在POPAD指令后的JMP指令处设置断点
@@ -565,9 +497,9 @@ typedef struct _IMAGE_EXPORT_DIRECTORY {
         + 硬件断点是CPU支持的断点, 最多可以设置4个. 与普通断点不同的是, 设置断点的指令执行完成后才暂停调试. 程序在执行POPAD的瞬间访问设有硬件断点的地址, 然后暂停调试, 其下方即是跳转到OEP的JMP指令
 
 
-### 基址重定位表
+# 基址重定位表
 
-##### PE重定位
+### PE重定位
 + PE重定位是指PE文件无法加载到ImageBase所指的位置, 而是被加载到其他地址时发生的一系列处理行为
 + 使用SDK(Software Development Kit)或Visual C++创建PE文件时, exe默认的ImageBase为00400000, dll默认的ImageBase为10000000; 使用DDK(Driver Development Kit)创建的sys文件默认的ImageBase为10000
 + 创建好进程后, exe文件会首先加载到内存, 所以在exe中无须考虑重定位问题
@@ -620,27 +552,27 @@ typedef struct _IMAGE_EXPORT_DIRECTORY {
     * 重定位表以NULL结构体结束(即IMAGE_BASE_RELOCATION结构体成员的值全为NULL)
 
 
-### 从可执行文件中删除.reloc节区
+# 从可执行文件中删除.reloc节区
 
-##### .reloc节区
+### .reloc节区
 + 一般的exe文件中, "基址重定位表"项对运行没什么影响(exe中无须考虑重定位问题)
 + VC++中生成的PE文件的重定位节区名为.reloc, 删除该节区后文件照常运行, 且大小将缩减.
 + .reloc节区一般位于所有节区的最后
 
-##### 删除.reloc节区的操作
+### 删除.reloc节区的操作
 + 整理.reloc节区头
 + 删除.reloc节区
 + 修改IMAGE_FILE_HEADER
 + 修改IMAGE_OPTIONAL_HEADER
 
 
-### UPack PE文件头详细分析
+# UPack PE文件头详细分析
 
-##### UPack
+### UPack
 + UPack(Ultimate PE压缩器)是一款PE文件的运行时压缩器, 其特点是用一种非常独特的方式对PE头进行变形
 + UPack对PE头的读条处理使大多数PE实用程序(调试器, PE View等)无法正常运行; 使用Stud_PE工具进行分析
 
-##### 分析UPack的PE文件头
+### 分析UPack的PE文件头
 + 重叠文件头
     * 重叠文件头也是其他压缩器常用的技法, 借助该方法可以把MZ(IMAGE_DOS_HEADERH)文件头与PE文件头(IMAGE_NT_HEADERS)巧妙的重叠
     * 根据PE文件规范, IMAGE_NT_HEADERS的起始位置是可变的, 由e_lfanew的值决定, 一般在一个正常的程序中, e_lfanew拥有如下值: `e_lfanew = MZ文件头大小(40) + DOS存根大小(可变: VC++下为A0) = E0`
@@ -680,7 +612,7 @@ typedef struct _IMAGE_EXPORT_DIRECTORY {
     * 详见教材18.5.8
 
 
-### 内嵌补丁
+# 内嵌补丁
 + "内嵌补丁"是"内嵌代码补丁"(Inline Code Patch)的简称
     * 常用于对象程序经过运行时压缩(或加密处理)而难以直接修改的情况
     * 典型的运行时压缩代码结构: [EP] jmp→ [OEP]
@@ -692,9 +624,9 @@ typedef struct _IMAGE_EXPORT_DIRECTORY {
     * 添加新的节区后设置
     * 补丁代码较少时, 使用第一种方法, 其他情况使用方法2或3, 补丁代码所在节区一定要有可写属性(节区头添加)
 
-### Windows消息钩取
+# Windows消息钩取
 
-##### 消息钩子
+### 消息钩子
 + 常规Windows消息流
     * 发生事件时, 消息被添加到[OS message queue]
     * OS判断哪个应用程序发生了事件, 然后从[OS message queue]取出消息, 添加到相应应用程序的[application message queue]中
@@ -846,15 +778,15 @@ typedef struct _IMAGE_EXPORT_DIRECTORY {
     }
     ```
 
-### dll注入
+# dll注入
 
-##### dll注入
+### dll注入
 + 实现方法:
     * 创建远程线程(CreateRemoteThread() API)
     * 使用注册表(AppInit_DLLs)值
     * 消息钩取(SetWindowsHookEx() API)
 
-##### CreateRemoteThread() 
+### CreateRemoteThread() 
 + 示例代码:
 ```
 //myhack.cpp
@@ -1048,20 +980,20 @@ int main(int argc, char *argv[]) {
 // 就可以驱使目标进程加载指定的dll文件
 ```
 
-##### AppInit_DLLs
+### AppInit_DLLs
 * Windows操作系统的注册表中默认提供了AppInit_DLLs与LoadAppInit_DLLs两个项
 * 在注册表编辑器中, 将要注入的dll路径字符串写入AppInit_DLLs项, 然后把LoadAppInit_DLLs的项目值设置为1, 重启后, 指定的DLL会注入所有运行进程
 * 原理: User32.dll被加载到进程时, 会读取AppInit_DLLs注册表项, 若有值, 则调用LoadLibrary() API加载用户dll, 所以, 严格的说, 相应的dll只是加载至所有加载user32.dll的进程
 * 注: Windows XP会忽略LoadAppInit_DLLs注册表项
 * AppInit_DLLs注册表键几乎可以向所有进程注入dll文件, 若被注入的dll出现问题(bug), 则有可能导致Windows无法正常启动
 
-##### SetWindowsHookEx()
+### SetWindowsHookEx()
 * 详见[消息钩子](#%E6%B6%88%E6%81%AF%E9%92%A9%E5%AD%90)
 
 
-### dll卸载
+# dll卸载
 
-##### dll卸载
+### dll卸载
 + dll卸载是将强制插入进程的dll弹出的技术, 其基本工作原理与使用CreateRemoteThread() API进行dll注入类似
 + 原理:
     * 将FreeLibrary() API的地址传递给CreateRemoteThread() API的lpStartAddress参数, 并把要卸载的dll的句柄传递给lpParameter参数
@@ -1072,7 +1004,7 @@ int main(int argc, char *argv[]) {
     * 因此, 卸载dll时要充分考虑引用计数因素
 + 使用FreeLibrary()卸载dll的方法仅适用于卸载自己强制注入的dll文件, PE文件直接导入的dll文件是无法再进程运行过程中卸载的
 
-##### dll卸载实例
+### dll卸载实例
 ```
 // EjectDll.cpp :
 
@@ -1265,9 +1197,9 @@ int _tmain(int argc, TCHAR* argv[])
     * pThreadProc参数是FreeLibrary() API地址, me.modBaseAddr参数是要卸载的dll的加载地址
 
 
-### 通过修改PE加载dll
+# 通过修改PE加载dll
 
-##### 准备
+### 准备
 1. 查看IDT是否拥有足够空间
     + IDT由IID(IMAGE_IMPORT_DESCRIPTOR)组成的数组, 以NULL结束
     + 每个导入的DLL文件都对应1个IID结构体(0x14字节)
@@ -1280,7 +1212,7 @@ int _tmain(int argc, TCHAR* argv[])
         * 在文件末尾添加新的节区
     + 选取Null-Padding区域时, 应注意, 并不是所有的区域都会被无条件加载到进程的虚拟内存, 只有节区头中明确记录的区域才会被加载
 
-##### 修改
+### 修改
 1. 修改导入表的RVA值, 并且Size在原基础上加0x14字节
 1. 删除绑定导入表(BOUND IMPORT TABLE)
     + 绑定导入表是一种提高dll加载速度的技术
@@ -1296,14 +1228,14 @@ int _tmain(int argc, TCHAR* argv[])
     + 原IAT一样位于没有可写属性的节区, 但是程序能正常运行, 因为在可选头中有指定IAT的RVA, 这样, 即使相应节区不具有可写属性也没关系
 
 
-### 代码注入
+# 代码注入
 
-###### 代码注入
+#### 代码注入
 + 代码注入是一种向目标进程插入独立运行代码并使之运行的技术
 + 一般调用CreateRemoteThread() API以远程线程形式运行
 + 所以也称线程注入
 
-##### dll注入与代码注入
+### dll注入与代码注入
 
 + 采用dll注入技术时, 整个dll会被插入目标进程, 代码与数据共存于内存
 + 代码注入仅向目标进程注入必要的代码, 想要使注入的代码正常运行, 还必须将代码中使用的数据一同注入
@@ -1321,7 +1253,7 @@ int _tmain(int argc, TCHAR* argv[])
         - dll注入技术主要用在代码量大且复杂的时候
         - 代码注入技术则适用于代码量小且简单的情况
 
-###### 示例及分析(CodeInjection.cpp)
+#### 示例及分析(CodeInjection.cpp)
 + main()
 ```
 int main(int argc, char* argv[])
@@ -1456,9 +1388,9 @@ BOOL InjectCode(DWORD dwPID) {
     ```
     
 
-### API钩取
+# API钩取
 
-##### 钩取
+### 钩取
 + 钩取(Hooking)是一种截取信息, 更改程序执行流向, 添加新功能的技术
 + 钩取的流程:
     * 使用反汇编器/调试器把握程序的结构与工作原理
@@ -1467,7 +1399,7 @@ BOOL InjectCode(DWORD dwPID) {
 + 钩取Win32 API的技术被称为API钩取, 与消息钩取共同广泛用于用户模式
 + 钩取技术在没有程序源代码的情况下对程序的分析非常有用
 
-##### API
+### API
 + API(Application Programming Interface)
     * Windows OS中, 用户程序无法直接访问系统资源(内存, 文件, 网络等)
     * 当用户程序需要使用这些资源时, 必须向系统内核(Kernel)申请, 方法就是使用微软提供的Win32 API
@@ -1479,7 +1411,7 @@ BOOL InjectCode(DWORD dwPID) {
     * 首先在程序的代码中调用msvcrt!fopen() API 
     * 然后引发一系列API调用: kernel32!CreateFileW() → ntdll!KiFastSystemCall() → SYSENTER → 进入内核模式
 
-##### API钩取
+### API钩取
 + 通过API钩取技术可以实现对某些Win32 API调用过程的拦截, 并获得相应的控制权限
 + 使用API钩取技术的优势:
     * 在API调用前/后运行用户的"钩子"代码
@@ -1512,9 +1444,9 @@ BOOL InjectCode(DWORD dwPID) {
     + API: 图表最后一列给出各技术具体实现过程中要用的API
 
 
-### 调试法: 记事本WriteFile() API钩取
+# 调试法: 记事本WriteFile() API钩取
 
-##### 关于调试器的说明
+### 关于调试器的说明
 + 功能:
     * 确认被调试者是否正确运行
     * 发现程序错误
@@ -1558,7 +1490,7 @@ BOOL InjectCode(DWORD dwPID) {
 + 调试器必须处理EXCEPTION_BREAKPOINT异常. 其对于汇编为 `INT    3`, IA-32指令为0xcc
 + 调试器实现断点的方法十分简单, 找到要设置断点的代码内存的起始地址处, 把1个字节修改为0xcc, 继续调试时, 恢复原值; 调试法钩取API就是用了这个特性
 
-##### 调试技术流程
+### 调试技术流程
 1. 对想钩取的进程进行附加操作, 使之成为被调试者
 1. "钩子": 将API起始地址的第一字节修改为0xcc
 1. 调用相应API时, 控制权移到调试器
@@ -1567,7 +1499,7 @@ BOOL InjectCode(DWORD dwPID) {
 1. 运行API
 1. 控制权返还被调试者
 
-##### 示例代码
+### 示例代码
 ```
 // hookdbg.cpp
 #include <stdio.h>
@@ -1695,14 +1627,14 @@ bool OnExceptionDebugEvent(LPDEBUG_EVENT pde) {
 
             // 5. 复制WriteFile()缓冲区到临时缓冲区
             ReadProcessMemory(g_cpdi.hProcess, (LPVOID)dwAddrOfBuffer, lpBuffer, dwNumOfBytesToWrite, NULL);
-            printf("\n### original string: %s\n", lpBuffer);
+            printf("\n# original string: %s\n", lpBuffer);
 
             // 6. 大小写互换
             for (i = 0; i < dwNumOfBytesToWrite; i++) {
                 if (isalpha(lpBuffer[i]))
                     lpBuffer[i] ^= 0x20;
             }
-            printf("\n### converted string: %s\n", lpBuffer);
+            printf("\n# converted string: %s\n", lpBuffer);
 
             // 7. 将变换后的缓冲区复制到WriteFile()缓冲区
             WriteProcessMemory(g_cpdi.hProcess, (LPVOID)dwAddrOfBuffer, lpBuffer, dwNumOfBytesToWrite, NULL);
@@ -1733,7 +1665,7 @@ bool OnExceptionDebugEvent(LPDEBUG_EVENT pde) {
 + 如果没有Sleep(0), 在notepad.exe调用WriteFile() API的过程中, hookdbg.exe会尝试设置钩子, 可能导致内存访问异常
 
 
-### IAT钩取: 计算器显示中文数字
+# IAT钩取: 计算器显示中文数字
 ```
 // SetWindowTextWHooking.dll
 #include <windows.h>
@@ -1839,11 +1771,11 @@ bool __stdcall hook_iat(LPCSTR szDllName, PROC src, PROC dest) {
 ```
 
 
-### API代码修改
+# API代码修改
 + 当要钩取的API不在进程的IAT中(即动态加载dll时), IAT技术会失效
 + 而API代码修改技术没有这一限制
 
-##### 原理
+### 原理
 + IAT钩取通过操作进程的特定IAT值来实现API钩取
 + 而API代码修改技术则将API代码的前5个字节修改为JMP XXXXXXXX指令来钩取API
 + 调用执行被钩取的API时, 会跳转到指定的hooking函数
@@ -1859,7 +1791,7 @@ bool __stdcall hook_iat(LPCSTR szDllName, PROC src, PROC dest) {
         - ntdll.ZwQuerySystemInformation() 执行完毕后, 由7c93d93a地址处的 `retn 10` 指令返回到stealth.dll代码区域. 然后, 10001212地址处的 `call hook()` 指令再次钩取ntdll.ZwQuerySystemInformation()
         - stealth.MyZwQuerySystemInformation()函数执行完毕后, 由10001233地址处的 `retn 10` 命令返回到procexp.exe进程代码区域, 继续执行
 
-##### 进程隐藏
+### 进程隐藏
 + 由于进程是内核对象, 所以(用户模式下的程序)只要通过相关API就能检测到它们. 用户模式下检测进程的相关API通常分为如下2类
     * CreateToolhelp32Snapshot() & EnumProcess()
     ```

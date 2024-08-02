@@ -1,35 +1,13 @@
-<!-- MarkdownTOC -->
+# A Tour of Computer Systems
 
-- [A Tour of Computer Systems](#a-tour-of-computer-systems)
-    - [Information Is Bits + Context](#information-is-bits--context)
-    - [Programs Are translated by Other Programs into Different Forms](#programs-are-translated-by-other-programs-into-different-forms)
-    - [Processors Read and Interpret Instructions Stored in Memory](#processors-read-and-interpret-instructions-stored-in-memory)
-    - [Caches Matter](#caches-matter)
-    - [Storage Devices From a Hierarchy](#storage-devices-from-a-hierarchy)
-    - [The Operating System Manages the Hardware](#the-operating-system-manages-the-hardware)
-    - [Systems Communicate With Other Systems Using Networks](#systems-communicate-with-other-systems-using-networks)
-    - [Important Themes](#important-themes)
-- [Representing and Manipulating Information](#representing-and-manipulating-information)
-- [Machine-Level Representation of Programs](#machine-level-representation-of-programs)
-    - [Program Encodings](#program-encodings)
-    - [Accessing Information](#accessing-information)
-    - [Arithmetic and Logical Operations](#arithmetic-and-logical-operations)
-    - [Control](#control)
-
-<!-- /MarkdownTOC -->
-
-
-
-### A Tour of Computer Systems
-
-##### Information Is Bits + Context 
+### Information Is Bits + Context 
 + Files
     * Files that consist exclusively of ASCII characters are known as text files.
     * All other files are known as binary files
     * p.s. According to Wikipedia, "Text File" refers to a type of container , while plain text refers to a type of content. Text files contain plain text, but they are not limit to such.
 + All information in a system is represented as a bunch of bits.
 
-##### Programs Are translated by Other Programs into Different Forms
+### Programs Are translated by Other Programs into Different Forms
 + On a Unix System, the translation from *C source file* to *object file* is performed by a compiler driver: 
 
     <table>
@@ -70,7 +48,7 @@
     + Assembly phase: The assembler translates \*.s into machine-language instructions packages them in a form known as a relocatable object program, and stores the result in the object file \*.o
     + Linking phase: The linker handles the merge between the standard C library and source file. The result is an executable object file that is ready to be loaded into memory and executed by the system.
 
-##### Processors Read and Interpret Instructions Stored in Memory
+### Processors Read and Interpret Instructions Stored in Memory
 + Hardware Organization of a System
     * ![HardwareOrganization](https://github.com/HsuJv/Note/blob/master/Pic/CSAPP2nd/HardwareOrganization.bmp)
     * Bus: Running throughout the system is a collection of electrical conduits called *buses* that carry bytes of information back and forth between the components. 
@@ -91,17 +69,17 @@
     * Using a technique know as *direct memory access* (DMA), the data travels directly from disk to main memory, without passing through the process.
     * Once the code and data are loaded into memory, the processor begins executing the machine-language instructions in the program's main routine.
 
-##### Caches Matter
+### Caches Matter
 + Large storage devices are slower than smaller storage devices, fast devices are more expensive to build than their slower counterparts.
 + Similarly, while the register files access to the CPU 100 times faster than main memory, they can storage only millionth of the main memory. And this *processor-memory* gap increases over time.
 + To deal with this, *cache memories* (or simply caches) is designed, which serve as temporary staging areas for information that the processor expects to access in the near future.
 + Cache is a multi-layer structure, the closer to the processor the smaller but the faster. The idea behind caching is that a system can get effect of both a very large memory and a very fast one by exploiting *locality*.
 
-##### Storage Devices From a Hierarchy
+### Storage Devices From a Hierarchy
 + ![MemoryHierarchy](https://github.com/HsuJv/Note/blob/master/Pic/CSAPP2nd/MemoryHierarchy.bmp)
 + The main idea of a memory hierarchy is that at one level serves as a cache for storage at the next lower level.
 
-##### The Operating System Manages the Hardware
+### The Operating System Manages the Hardware
 + Operating System
     + Operating system is a layer of software interposed between the application program and the hardware.
     * This protects the hardware from misuse by runaway applications
@@ -133,10 +111,10 @@
     * Every I/O device is modeled as a file in Unix Systems.
     * This provides applications with a uniform view of all of the varied I/O devices.
 
-##### Systems Communicate With Other Systems Using Networks
+### Systems Communicate With Other Systems Using Networks
 + Modern system are linked to other systems by networks. The network can be viewed as just another I/O device.
 
-##### Important Themes
+### Important Themes
 + Concurrency and Parallelism
     * *concurrency*: refer to the general concept of a system with multiple, simultaneous activities.
     * *parallelism*: refer to the use of concurrency to make a system run faster.
@@ -150,7 +128,7 @@
     * e.g. while a processor execute an instruction, we do focus on the result of this execution, not on the underlying hardware work.
 
 
-### Representing and Manipulating Information
+# Representing and Manipulating Information
 + Computers encode information as bits, generally organized as sequence of bytes.
 + Most machines use two's-complement encoding of integers and IEEE encoding of floating point.
 + The implicit casting of C gives results that many programmers do not anticipate, often leading program bugs.
@@ -169,16 +147,16 @@
     0 &lt; <code>e</code> &lt; 255 
     </td>
         <td>
-    (-1)<sup><em>s</em></sup> <font face="Verdana, Arial, Helvetica, sans-serif">¡Á</font> 2<sup>e-127</sup> <font face="Verdana, Arial, Helvetica, sans-serif">¡Á</font> 1.<code>f</code> (normal numbers)
+    (-1)<sup><em>s</em></sup> <font face="Verdana, Arial, Helvetica, sans-serif">ï¿½ï¿½</font> 2<sup>e-127</sup> <font face="Verdana, Arial, Helvetica, sans-serif">ï¿½ï¿½</font> 1.<code>f</code> (normal numbers)
     </td>
       </tr>
       <tr>
         <td>
-    <code>e</code> = 0;<code> f</code> <font face="Verdana, Arial, Helvetica, sans-serif">¡Ù</font> 0
+    <code>e</code> = 0;<code> f</code> <font face="Verdana, Arial, Helvetica, sans-serif">ï¿½ï¿½</font> 0
     (at least one bit in <code>f</code> is nonzero) 
     </td>
         <td>
-    (-1)<sup><em>s</em></sup> <font face="Verdana, Arial, Helvetica, sans-serif">¡Á</font> 2<sup>-126</sup> <font face="Verdana, Arial, Helvetica, sans-serif">¡Á</font> 0.<code>f</code> (subnormal numbers)
+    (-1)<sup><em>s</em></sup> <font face="Verdana, Arial, Helvetica, sans-serif">ï¿½ï¿½</font> 2<sup>-126</sup> <font face="Verdana, Arial, Helvetica, sans-serif">ï¿½ï¿½</font> 0.<code>f</code> (subnormal numbers)
     </td>
       </tr>
       <tr>
@@ -187,7 +165,7 @@
     (all bits in <code>f</code> are zero)
     </td>
         <td>
-    (-1)<sup><em>s</em></sup> <font face="Verdana, Arial, Helvetica, sans-serif">¡Á</font> 0.0 (signed zero)
+    (-1)<sup><em>s</em></sup> <font face="Verdana, Arial, Helvetica, sans-serif">ï¿½ï¿½</font> 0.0 (signed zero)
     </td>
       </tr>
       <tr>
@@ -211,7 +189,7 @@
       
     <tr>
         <td>
-    <code>s</code><font size="3" face="Verdana, Arial, Helvetica, sans-serif"> = u; </font><code>e</code><font size="3" face="Verdana, Arial, Helvetica, sans-serif"> = 255;</font><code> f</code><font size="3" face="Verdana, Arial, Helvetica, sans-serif"> </font><font face="Verdana, Arial, Helvetica, sans-serif">¡Ù</font><font size="3" face="Verdana, Arial, Helvetica, sans-serif"> 0
+    <code>s</code><font size="3" face="Verdana, Arial, Helvetica, sans-serif"> = u; </font><code>e</code><font size="3" face="Verdana, Arial, Helvetica, sans-serif"> = 255;</font><code> f</code><font size="3" face="Verdana, Arial, Helvetica, sans-serif"> </font><font face="Verdana, Arial, Helvetica, sans-serif">ï¿½ï¿½</font><font size="3" face="Verdana, Arial, Helvetica, sans-serif"> 0
     </font><font size="3" face="Verdana, Arial, Helvetica, sans-serif"> (at least one bit in </font><code>f</code><font size="3" face="Verdana, Arial, Helvetica, sans-serif"> is nonzero)
     </font></td>
         <td>
@@ -221,9 +199,9 @@
     </tbody>
     </table>
 
-### Machine-Level Representation of Programs
+# Machine-Level Representation of Programs
 
-##### Program Encodings
+### Program Encodings
 + Machine-Level Code:
     * Two important abstractions:
         - *instruction set architecture* (ISA).
@@ -284,7 +262,7 @@
         - The addresses listed along the left -- the linker has shifted the location
         - The `add %eax, 0x8049124` instruction -- the address of accum has been determined.
 
-##### Accessing Information
+### Accessing Information
 + An IA32 CPU contains a set of eight registers storing 32-bit values.
     * ![IA32Registers](https://github.com/HsuJv/Note/blob/master/Pic/CSAPP2nd/IA32Registers.bmp)
     * For the most part, the first six registers can be considered general-purpose registers with no restrictions placed on their use.
@@ -295,7 +273,7 @@
     * The AT&T Assembly-code Grammar is similar to the Intel Assembly-code Grammar,  but the position of the former's destination operands and source operands are exactly the opposite of the latter.
     * ![DataMovementInstructions](https://github.com/HsuJv/Note/blob/master/Pic/CSAPP2nd/DataMovementInstructions.bmp)
 
-##### Arithmetic and Logical Operations
+### Arithmetic and Logical Operations
 + ![IntegerArithmeticOperations](https://github.com/HsuJv/Note/blob/master/Pic/CSAPP2nd/IntegerArithmeticOperations.bmp)
 + Load Effective Address
     * The *load effective address* (leal) instruction is a variant of the movl.
@@ -306,7 +284,7 @@
 + Special Arithmetic Operations
     * ![SpecialArithmeticOperations](https://github.com/HsuJv/Note/blob/master/Pic/CSAPP2nd/SpecialArithmeticOperations.bmp)
 
-##### Control
+### Control
 + Condition Codes
     * A set of single-bit condition code registers is used to be tested to perform conditional branches
     * The most useful are:
@@ -333,72 +311,72 @@
             <tr>
                 <td>sete   D</td>
                 <td>setz</td>
-                <td>D ¡û ZF</td>
+                <td>D ï¿½ï¿½ ZF</td>
                 <td>Equal/zero</td>
             <tr>
                 <td>setne   D</td>
                 <td>setnz</td>
-                <td>D ¡û ~ZF</td>
+                <td>D ï¿½ï¿½ ~ZF</td>
                 <td>Not equal/not zero</td>
             </tr>
             <tr>
                 <td>sets   D</td>
                 <td></td>
-                <td>D ¡û SF</td>
+                <td>D ï¿½ï¿½ SF</td>
                 <td>Negative</td>
             </tr>
             <tr>
                 <td>setns   D</td>
                 <td></td>
-                <td>D ¡û ~SF</td>
+                <td>D ï¿½ï¿½ ~SF</td>
                 <td>Nonnegative</td>
             </tr>
             <tr>
                 <td>setg   D</td>
                 <td>setnle</td>
-                <td>D ¡û ~(SF ^ OF) & ~ZF</td>
+                <td>D ï¿½ï¿½ ~(SF ^ OF) & ~ZF</td>
                 <td>Greater(signed >)</td>
             </tr>
             <tr>
                 <td>setge   D</td>
                 <td>setnl</td>
-                <td>D ¡û ~(SF ^ OF)</td>
+                <td>D ï¿½ï¿½ ~(SF ^ OF)</td>
                 <td>Greater or equal (signed >=)</td>
             </tr>
             <tr>
                 <td>setl   D</td>
                 <td>setnge</td>
-                <td>D ¡û SF ^ OF</td>
+                <td>D ï¿½ï¿½ SF ^ OF</td>
                 <td>Less(signed <)</td>
             </tr>
             <tr>
                 <td>setle   D</td>
                 <td>setng</td>
-                <td>D ¡û (SF ^ OF) | ZF</td>
+                <td>D ï¿½ï¿½ (SF ^ OF) | ZF</td>
                 <td>Less or equal(signed <=)</td>
             </tr>
             <tr>
                 <td>seta   D</td>
                 <td>setnbe</td>
-                <td>D ¡û ~CF & ~ZF</td>
+                <td>D ï¿½ï¿½ ~CF & ~ZF</td>
                 <td>Above(unsigned >)</td>
             </tr>
             <tr>
                 <td>setae   D</td>
                 <td>setnb</td>
-                <td>D ¡û ~CF</td>
+                <td>D ï¿½ï¿½ ~CF</td>
                 <td>Above or equal(unsigned >=)</td>
             </tr>
             <tr>
                 <td>setb   D</td>
                 <td>setnae</td>
-                <td>D ¡û CF</td>
+                <td>D ï¿½ï¿½ CF</td>
                 <td>Below(unsigned <)</td>
             </tr>
             <tr>
                 <td>setbe   D</td>
                 <td>setna</td>
-                <td>D ¡û CF | ZF</td>
+                <td>D ï¿½ï¿½ CF | ZF</td>
                 <td>Below or equal(signed <=)</td>
             </tr>
         </tbody>
